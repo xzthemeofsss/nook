@@ -79,13 +79,10 @@ function saveWindowFrame(frame: { x: number; y: number; width: number; height: n
 	} catch {}
 }
 
-function buildAutoLoginPreload(serverUrl: URL, auth: LocalAuth | null): string | null {
-	if (!auth) return null;
+function buildPreloadScript(serverUrl: URL, auth: LocalAuth | null): string {
 	const originJs = JSON.stringify(serverUrl.origin);
-	const emailJs = JSON.stringify(auth.email);
-	const passwordJs = JSON.stringify(auth.password);
-
-	return `(async () => {
+	const autoLoginPart = auth
+		? `(async () => {
   if (window.location.origin !== ${originJs}) return;
   if (sessionStorage.getItem("__kaneo_autologin_attempted")) return;
   try {
@@ -98,8 +95,8 @@ function buildAutoLoginPreload(serverUrl: URL, auth: LocalAuth | null): string |
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: ${emailJs},
-        password: ${passwordJs},
+        email: ${JSON.stringify(auth.email)},
+        password: ${JSON.stringify(auth.password)},
         rememberMe: true
       })
     });
@@ -107,7 +104,65 @@ function buildAutoLoginPreload(serverUrl: URL, auth: LocalAuth | null): string |
       window.location.replace("/dashboard");
     }
   } catch (_) {}
+})();`
+		: "";
+
+	const titlebarPart = `(() => {
+  const applyChrome = () => {
+    if (!document.head || document.getElementById("__kaneo_desktop_chrome")) return;
+    const style = document.createElement("style");
+    style.id = "__kaneo_desktop_chrome";
+    style.textContent = \`
+      [data-slot="sidebar-header"] {
+        padding-top: 34px !important;
+        -webkit-app-region: drag;
+        --electrobun-app-region: drag;
+      }
+      header {
+        -webkit-app-region: drag;
+        --electrobun-app-region: drag;
+      }
+      [data-slot="sidebar-header"] button,
+      [data-slot="sidebar-header"] a,
+      [data-slot="sidebar-header"] input,
+      [data-slot="sidebar-header"] [role="button"],
+      header button,
+      header a,
+      header input,
+      header textarea,
+      header select,
+      header [role="button"],
+      header [contenteditable="true"] {
+        -webkit-app-region: no-drag;
+        --electrobun-app-region: no-drag;
+      }
+      #__kaneo_drag_strip {
+        position: fixed;
+        top: 0;
+        left: 76px;
+        right: 0;
+        height: 12px;
+        z-index: 9999;
+        -webkit-app-region: drag;
+        --electrobun-app-region: drag;
+      }
+    \`;
+    document.head.appendChild(style);
+    if (document.body && !document.getElementById("__kaneo_drag_strip")) {
+      const strip = document.createElement("div");
+      strip.id = "__kaneo_drag_strip";
+      strip.className = "electrobun-webkit-app-region-drag";
+      document.body.appendChild(strip);
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyChrome, { once: true });
+  } else {
+    applyChrome();
+  }
 })();`;
+
+	return `${autoLoginPart}\n${titlebarPart}`;
 }
 
 function isInternalUrl(rawUrl: string, allowedHost: string): boolean {
@@ -124,7 +179,7 @@ function isInternalUrl(rawUrl: string, allowedHost: string): boolean {
 
 const serverUrl = resolveServerUrl();
 const allowedHost = serverUrl.host;
-const preloadScript = buildAutoLoginPreload(serverUrl, loadLocalAuth());
+const preloadScript = buildPreloadScript(serverUrl, loadLocalAuth());
 
 let mainWindow: BrowserWindow | null = null;
 let currentUrl = serverUrl.toString();
@@ -132,12 +187,13 @@ let currentUrl = serverUrl.toString();
 function createMainWindow(): BrowserWindow {
 	const frame = loadWindowFrame();
 	const win = new BrowserWindow({
-		title: "Kaneo",
+		title: "",
 		url: serverUrl.toString(),
 		frame,
-		titleBarStyle: "default",
+		titleBarStyle: "hiddenInset",
+		trafficLightOffset: { x: 14, y: 12 },
 		preload: preloadScript,
-		sandbox: true,
+		sandbox: false,
 	});
 
 	let saveTimer: ReturnType<typeof setTimeout> | null = null;
