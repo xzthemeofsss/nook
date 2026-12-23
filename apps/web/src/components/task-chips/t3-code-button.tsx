@@ -309,14 +309,14 @@ export function TaskT3CodeButton({
     >
       {hasLinkedThread ? (
         <>
-          <T3CodeWordmark className="h-auto w-[14px] shrink-0" />
+          <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
           {sessionLabel && <span>{sessionLabel}</span>}
           <ArrowUpRightIcon className="-ml-0.5 size-3 shrink-0" />
         </>
       ) : (
         <>
           {runPrefix && <span>{runPrefix}</span>}
-          <T3CodeWordmark className="h-auto w-[14px] shrink-0" />
+          <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
           {runSuffix && <span>{runSuffix}</span>}
         </>
       )}
