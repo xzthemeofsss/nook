@@ -36,7 +36,7 @@ export const EMPTY_T3_CODE_FORM: T3CodeFormValues = {
 };
 
 export type T3StatusRuleGroup = {
-  key: "started" | "waiting" | "settled" | "cancelled";
+  key: "started" | "settled" | "cancelled";
   dotClassName: string;
   allowDone: boolean;
   statuses: readonly T3ThreadStatus[];
@@ -48,12 +48,6 @@ export const T3_STATUS_RULE_GROUPS: readonly T3StatusRuleGroup[] = [
     dotClassName: "bg-blue-500",
     allowDone: false,
     statuses: ["preparing", "queued", "starting", "running"],
-  },
-  {
-    key: "waiting",
-    dotClassName: "bg-amber-500",
-    allowDone: false,
-    statuses: ["waiting", "interrupted", "completed"],
   },
   {
     key: "settled",
@@ -164,7 +158,6 @@ export function suggestDefaultStatusMappings(
     candidates.find((slug) => columns.some((col) => col.slug === slug));
 
   const inProgress = findSlug(["in-progress", "doing"]);
-  const inReview = findSlug(["in-review", "review", "in-progress"]);
   const done =
     findSlug(["done", "completed"]) ??
     columns.find((col) => isDoneColumnOption(col))?.slug;
@@ -173,11 +166,9 @@ export function suggestDefaultStatusMappings(
   let next: T3StatusMappings = {};
   if (inProgress)
     next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[0]!, inProgress);
-  if (inReview)
-    next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[1]!, inReview);
-  if (done) next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[2]!, done);
+  if (done) next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[1]!, done);
   if (canceled)
-    next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[3]!, canceled);
+    next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[2]!, canceled);
 
   return next;
 }

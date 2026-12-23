@@ -15,28 +15,18 @@ const defaultColumns = [
 ];
 
 describe("t3-code status mapping", () => {
-  it("only maps settled to done and keeps completed in review/in-progress", () => {
+  it("maps active runs to in-progress, settled to done, cancelled to canceled, and leaves waiting/completed unmapped", () => {
     const defaults = defaultT3StatusMappingsForColumns(defaultColumns);
 
     expect(defaults.running).toBe("in-progress");
     expect(defaults.queued).toBe("in-progress");
-    expect(defaults.waiting).toBe("in-review");
-    expect(defaults.completed).toBe("in-review");
     expect(defaults.settled).toBe("done");
     expect(defaults.cancelled).toBe("canceled");
+    expect(defaults.waiting).toBeUndefined();
+    expect(defaults.interrupted).toBeUndefined();
+    expect(defaults.completed).toBeUndefined();
     expect(defaults.failed).toBeUndefined();
     expect(defaults.idle).toBeUndefined();
-  });
-
-  it("falls back to in-progress for completed when project has no in-review column", () => {
-    const columnsWithoutReview = defaultColumns.filter(
-      (col) => col.slug !== "in-review",
-    );
-    const defaults = defaultT3StatusMappingsForColumns(columnsWithoutReview);
-
-    expect(defaults.completed).toBe("in-progress");
-    expect(defaults.waiting).toBe("in-progress");
-    expect(defaults.settled).toBe("done");
   });
 
   it("blocks non-settled statuses from moving a task to a Done column even if explicitly configured", () => {

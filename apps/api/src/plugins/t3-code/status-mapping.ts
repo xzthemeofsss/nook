@@ -13,14 +13,6 @@ const ACTIVE_RUN_STATUSES: readonly T3ThreadStatus[] = [
   "running",
 ];
 
-// A T3 thread with status "completed" only finished its latest turn; it is not
-// truly done until the thread is settled.
-const REVIEW_OR_WAITING_STATUSES: readonly T3ThreadStatus[] = [
-  "waiting",
-  "interrupted",
-  "completed",
-];
-
 const CANCELLED_STATUSES: readonly T3ThreadStatus[] = [
   "cancelled",
   "rolled_back",
@@ -48,7 +40,9 @@ function findColumnBySlug(
 
 /**
  * Computes default T3 thread status -> Nook column slug mappings for a
- * project's columns. Only the "settled" state maps to a Done column.
+ * project's columns. Only the "settled" state maps to a Done column;
+ * turn-level states (waiting, interrupted, completed) leave the task column
+ * unchanged.
  */
 export function defaultT3StatusMappingsForColumns(
   columns: readonly ProjectColumnRef[],
@@ -56,11 +50,6 @@ export function defaultT3StatusMappingsForColumns(
   const mappings: T3StatusMappings = {};
 
   const inProgressCol = findColumnBySlug(columns, ["in-progress", "doing"]);
-  const reviewCol = findColumnBySlug(columns, [
-    "in-review",
-    "review",
-    "in-progress",
-  ]);
   const doneCol =
     findColumnBySlug(columns, ["done", "completed"]) ??
     columns.find((col) => isDoneColumn(col));
@@ -69,12 +58,6 @@ export function defaultT3StatusMappingsForColumns(
   if (inProgressCol) {
     for (const status of ACTIVE_RUN_STATUSES) {
       mappings[status] = inProgressCol.slug;
-    }
-  }
-
-  if (reviewCol) {
-    for (const status of REVIEW_OR_WAITING_STATUSES) {
-      mappings[status] = reviewCol.slug;
     }
   }
 

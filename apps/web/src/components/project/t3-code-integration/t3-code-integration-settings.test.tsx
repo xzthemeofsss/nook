@@ -142,7 +142,6 @@ describe("T3CodeIntegrationSettings", () => {
           ],
           statusMappings: expect.objectContaining({
             running: "in-progress",
-            completed: "in-review",
             settled: "done",
           }),
         }),
