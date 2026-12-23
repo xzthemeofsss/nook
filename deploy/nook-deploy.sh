@@ -11,6 +11,8 @@ KEEP_RELEASES="${NOOK_KEEP_RELEASES:-5}"
 KEEP_BACKUPS="${NOOK_KEEP_BACKUPS:-10}"
 LOCK_DIR="${TMPDIR:-/tmp}/nook-deploy.lock"
 LOCK_OWNED=0
+SSH_CONTROL_PATH="${TMPDIR:-/tmp}/nook-deploy-ssh-$$.sock"
+SSH_OPTS=(-o ControlMaster=auto -o ControlPersist=30 -o "ControlPath=$SSH_CONTROL_PATH")
 
 SERVER_PATHS=(apps packages plugins i18n justfile deploy pnpm-lock.yaml pnpm-workspace.yaml patches package.json)
 API_WORKSPACE_PACKAGES=(email permissions importers mcp plugin-sdk plugin-loader cli)
@@ -20,12 +22,17 @@ die() {
   exit 1
 }
 
-release_lock() {
+cleanup() {
+  if [[ -S "$SSH_CONTROL_PATH" ]]; then
+    ssh -o "ControlPath=$SSH_CONTROL_PATH" -O exit "$PVE_HOST" >/dev/null 2>&1 || true
+  fi
   if [[ "$LOCK_OWNED" -eq 1 ]]; then
     rmdir "$LOCK_DIR" 2>/dev/null || true
     LOCK_OWNED=0
   fi
 }
+
+trap cleanup EXIT INT TERM
 
 acquire_lock() {
   local waited=0
@@ -40,15 +47,18 @@ acquire_lock() {
     fi
   done
   LOCK_OWNED=1
-  trap release_lock EXIT INT TERM
+}
+
+pve_ssh() {
+  ssh "${SSH_OPTS[@]}" "$PVE_HOST" "$@"
 }
 
 remote() {
-  ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c $(printf '%q' "$1")"
+  pve_ssh "pct exec $CT_ID -- sh -eu -c $(printf '%q' "$1")"
 }
 
 pg_remote() {
-  ssh "$PVE_HOST" "pct exec $PG_CT_ID -- sh -eu -c $(printf '%q' "$1")"
+  pve_ssh "pct exec $PG_CT_ID -- sh -eu -c $(printf '%q' "$1")"
 }
 
 sha256_stdin() {
@@ -83,38 +93,52 @@ ensure_deps() {
   fi
 }
 
+build_dependencies() {
+  echo "==> Building workspace packages..."
+  ./node_modules/.bin/vp run --fail-if-no-match --filter "./packages/*" --filter "./plugins/*" build
+}
+
 ensure_workspace_packages() {
-  if [[ ! -f packages/importers/dist/index.js || ! -f packages/email/dist/index.js || ! -f packages/plugin-loader/dist/index.js ]]; then
-    echo "==> Building workspace packages..."
-    corepack pnpm build:dependencies
+  if [[ ! -f packages/importers/dist/index.js || ! -f packages/email/dist/index.js || ! -f packages/plugin-loader/dist/index.js || ! -f packages/plugin-sdk/dist/index.js ]]; then
+    build_dependencies
   fi
+}
+
+typecheck_web() {
+  (cd apps/web && ../../node_modules/.bin/tsc --noEmit -p tsconfig.app.json && ../../node_modules/.bin/tsc --noEmit -p tsconfig.node.json)
+}
+
+typecheck_api() {
+  (cd apps/api && ../../node_modules/.bin/tsc --noEmit -p tsconfig.json)
+}
+
+build_web_bundle() {
+  (cd apps/web && ../../node_modules/.bin/vp build)
+  find apps/web/dist -type f -name '*.map' -delete
+}
+
+build_api_bundle() {
+  (cd apps/api && ../../node_modules/.bin/vp run compile)
 }
 
 build_web() {
   ensure_deps
+  ensure_workspace_packages
   echo "==> Building @kaneo/web..."
-  corepack pnpm --filter @kaneo/web build
-  find apps/web/dist -type f -name '*.map' -delete
-}
-
-build_api() {
-  ensure_deps
-  echo "==> Building workspace packages and @kaneo/api..."
-  corepack pnpm build:dependencies
-  corepack pnpm --filter @kaneo/api build
+  build_web_bundle
 }
 
 backup_db() {
   local stamp
   stamp="$(date +%Y%m%d-%H%M%S)"
   echo "==> Backing up PostgreSQL database '$PG_DB' from $PVE_HOST CT $PG_CT_ID to CT $CT_ID..."
-  ssh "$PVE_HOST" "
+  pve_ssh "
     set -euo pipefail
     pct exec $CT_ID -- mkdir -p $REMOTE_DIR/backups
     tmp_file='$REMOTE_DIR/backups/nook-${stamp}.sql.gz.tmp'
     final_file='$REMOTE_DIR/backups/nook-${stamp}.sql.gz'
     pct exec $PG_CT_ID -- su - postgres -c 'pg_dump --no-owner --no-privileges $PG_DB' \
-      | gzip -c \
+      | gzip -1 -c \
       | pct exec $CT_ID -- sh -eu -c \"cat > '\$tmp_file'\"
     pct exec $CT_ID -- sh -eu -c \"
       test -s '\$tmp_file'
@@ -134,7 +158,7 @@ wait_api_healthy() {
         echo '==> nook-api is healthy'
         exit 0
       fi
-      sleep 2
+      sleep 1
     done
     echo 'ERROR: nook-api failed to become healthy' >&2
     journalctl -u nook-api.service -n 50 --no-pager >&2 || true
@@ -222,7 +246,7 @@ sync_runtime_deps() {
     cp "$pkg_json" "$stage/$pkg_json"
   done
 
-  tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
+  tar -cf - -C "$stage" . | gzip -1 | pve_ssh "pct exec $CT_ID -- sh -eu -c '
     mkdir -p $REMOTE_DIR/runtime
     rm -rf $REMOTE_DIR/runtime/patches
     tar --no-same-permissions -xzf - -C $REMOTE_DIR/runtime
@@ -250,7 +274,7 @@ stage_and_activate_web() {
   cp apps/web/env.awk "$stage/env.awk"
 
   echo "==> Deploying web release $version_tag to $PVE_HOST CT $CT_ID (bundle $expected_entry)..."
-  tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
+  tar -cf - -C "$stage" . | gzip -1 | pve_ssh "pct exec $CT_ID -- sh -eu -c '
     rel_tmp=$REMOTE_DIR/web/releases/$version_tag.tmp
     rel_dir=$REMOTE_DIR/web/releases/$version_tag
     rm -rf \"\$rel_tmp\"
@@ -267,7 +291,8 @@ stage_and_activate_web() {
     KANEO_TURNSTILE_SITE_KEY=\"\${KANEO_TURNSTILE_SITE_KEY:-}\"
     export KANEO_API_URL KANEO_CLIENT_URL KANEO_TURNSTILE_SITE_KEY
 
-    find \"\$rel_tmp\" -type f -name \"*.js\" | while IFS= read -r js; do
+    (grep -rlE \"KANEO_(API_URL|CLIENT_URL|TURNSTILE_SITE_KEY)\" \"\$rel_tmp\" --include=\"*.js\" || true) | while IFS= read -r js; do
+      [ -n \"\$js\" ] || continue
       awk -f $REMOTE_DIR/env.awk \"\$js\" > \"\$js.tmp\" && mv \"\$js.tmp\" \"\$js\"
     done
 
@@ -310,7 +335,7 @@ stage_and_activate_api() {
   cp -R plugins/gantt/dist "$stage/plugins/gantt/dist"
 
   echo "==> Deploying API release $version_tag to $PVE_HOST CT $CT_ID..."
-  tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
+  tar -cf - -C "$stage" . | gzip -1 | pve_ssh "pct exec $CT_ID -- sh -eu -c '
     rel_tmp=$REMOTE_DIR/api/releases/$version_tag.tmp
     rel_dir=$REMOTE_DIR/api/releases/$version_tag
     rm -rf \"\$rel_tmp\"
@@ -333,7 +358,7 @@ stage_and_activate_api() {
   '"
   rm -rf "$stage"
 
-  ssh "$PVE_HOST" "pct exec $CT_ID -- su -s /bin/sh nook -c 'cd $REMOTE_DIR/runtime/apps/api && node --input-type=module'" <<'EOF'
+  pve_ssh "pct exec $CT_ID -- su -s /bin/sh nook -c 'cd $REMOTE_DIR/runtime/apps/api && node --input-type=module'" <<'EOF'
 import fs from "node:fs";
 import "@kaneo/plugin-loader";
 import "@kaneo/plugin-sdk";
@@ -393,6 +418,32 @@ deploy_full_payload() {
   echo "==> Deployed full stack release $version_tag to $SITE_URL ($expected_entry)"
 }
 
+run_parallel_jobs() {
+  local log_dir pids=() names=()
+  log_dir="$(mktemp -d)"
+  local idx=0
+  while [[ $# -gt 0 ]]; do
+    local name="$1"
+    local fn="$2"
+    shift 2
+    names+=("$name")
+    "$fn" >"$log_dir/$idx.log" 2>&1 &
+    pids+=($!)
+    idx=$((idx + 1))
+  done
+
+  local failed=0
+  for i in "${!pids[@]}"; do
+    if ! wait "${pids[$i]}"; then
+      echo "ERROR: step '${names[$i]}' failed:" >&2
+      cat "$log_dir/$i.log" >&2
+      failed=1
+    fi
+  done
+  rm -rf "$log_dir"
+  [[ "$failed" -eq 0 ]] || exit 1
+}
+
 cmd_release() {
   local channel="auto"
   local skip_checks=0
@@ -450,14 +501,29 @@ cmd_release() {
   echo "==> Selected channel: $channel"
 
   ensure_deps
-  if [[ "$skip_checks" -eq 0 ]]; then
+  if [[ "$channel" == "full" ]]; then
+    build_dependencies
+  else
     ensure_workspace_packages
-    echo "==> Running typecheck..."
-    corepack pnpm --filter @kaneo/web typecheck
+  fi
+
+  local jobs=()
+  if [[ "$skip_checks" -eq 0 ]]; then
+    jobs+=("typecheck:web" typecheck_web)
     if [[ "$channel" == "full" ]]; then
-      corepack pnpm --filter @kaneo/api typecheck
+      jobs+=("typecheck:api" typecheck_api)
     fi
   fi
+  if [[ "$channel" == "full" ]]; then
+    jobs+=("build:api" build_api_bundle)
+    if [[ "$need_db_backup" -eq 1 ]]; then
+      jobs+=("backup:db" backup_db)
+    fi
+  fi
+  jobs+=("build:web" build_web_bundle)
+
+  echo "==> Running checks and builds in parallel..."
+  run_parallel_jobs "${jobs[@]}"
 
   local stamp sha version_tag
   stamp="$(date +%Y%m%d-%H%M)"
@@ -465,14 +531,8 @@ cmd_release() {
   version_tag="${stamp}-${sha}"
 
   if [[ "$channel" == "full" ]]; then
-    build_api
-    build_web
-    if [[ "$need_db_backup" -eq 1 ]]; then
-      backup_db
-    fi
     deploy_full_payload "$version_tag" 1 "$force_reinstall"
   else
-    build_web
     deploy_web_payload "$version_tag" 1
   fi
 
@@ -602,7 +662,7 @@ cmd_status() {
 }
 
 cmd_logs() {
-  ssh "$PVE_HOST" "pct exec $CT_ID -- journalctl -u nook-api.service -n 100 -f"
+  pve_ssh "pct exec $CT_ID -- journalctl -u nook-api.service -n 100 -f"
 }
 
 case "${1:-}" in
