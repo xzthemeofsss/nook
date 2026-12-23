@@ -2,10 +2,10 @@ import type { ElectrobunConfig } from "electrobun";
 
 export default {
 	app: {
-		name: "Kaneo",
-		identifier: "site.neight.kaneo.electrobun",
+		name: "Nook",
+		identifier: "site.neight.nook.desktop",
 		version: "0.1.0",
-		description: "Electrobun desktop wrapper for self-hosted Kaneo",
+		description: "Desktop client for Nook",
 	},
 	runtime: {
 		exitOnLastWindowClosed: false,

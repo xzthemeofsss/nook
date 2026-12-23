@@ -259,15 +259,15 @@ function createMainWindow(): BrowserWindow {
 
 ApplicationMenu.setApplicationMenu([
 	{
-		label: "Kaneo",
+		label: "Nook",
 		submenu: [
-			{ role: "about", label: "About Kaneo" },
+			{ role: "about", label: "About Nook" },
 			{ type: "separator" },
-			{ role: "hide", label: "Hide Kaneo" },
+			{ role: "hide", label: "Hide Nook" },
 			{ role: "hideOthers", label: "Hide Others" },
 			{ role: "showAll", label: "Show All" },
 			{ type: "separator" },
-			{ role: "quit", label: "Quit Kaneo" },
+			{ role: "quit", label: "Quit Nook" },
 		],
 	},
 	{
