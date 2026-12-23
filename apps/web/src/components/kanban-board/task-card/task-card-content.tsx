@@ -23,6 +23,7 @@ import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { PriorityChip } from "@/components/task-chips/priority-chip";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
+import { TaskT3CodeButton } from "@/components/task-chips/t3-code-button";
 import { TaskParentIndicators } from "@/components/task-chips/task-parent-indicators";
 import { taskChipClass } from "@/components/task-chips/task-chip-class";
 import { useTaskCardFields } from "@/components/custom-fields/use-task-card-fields";
@@ -95,7 +96,7 @@ function TaskCardContent({
   const isTaskFocused = useBulkSelectionStore(
     (state) => state.focusedTaskId === task.id,
   );
-  const showIdRow = showTaskNumbers || showAssignees || isTaskSelected;
+  const showIdRow = true;
 
   const cardFields = useTaskCardFields(task.projectId, task.id);
 
@@ -191,19 +192,26 @@ function TaskCardContent({
                     </span>
                   )}
                 </div>
-                {showAssignees && (
-                  <AssigneeButton
+                <div className="flex shrink-0 items-center gap-1">
+                  <TaskT3CodeButton
                     task={task}
                     workspaceId={workspaceId}
-                    name={assignee?.user?.name ?? task.assigneeName}
-                    image={assignee?.user?.image}
-                    avatarFallbackClassName={cn(
-                      isTaskSelected && "bg-avatar-selected",
-                      taskIsCompleted &&
-                        "bg-avatar-done text-avatar-foreground-done",
-                    )}
+                    projectSlug={projectSlug}
                   />
-                )}
+                  {showAssignees && (
+                    <AssigneeButton
+                      task={task}
+                      workspaceId={workspaceId}
+                      name={assignee?.user?.name ?? task.assigneeName}
+                      image={assignee?.user?.image}
+                      avatarFallbackClassName={cn(
+                        isTaskSelected && "bg-avatar-selected",
+                        taskIsCompleted &&
+                          "bg-avatar-done text-avatar-foreground-done",
+                      )}
+                    />
+                  )}
+                </div>
               </div>
             )}
 

@@ -10,6 +10,7 @@ import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
+import { TaskT3CodeButton } from "@/components/task-chips/t3-code-button";
 import { cn } from "@/lib/cn";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
@@ -110,6 +111,13 @@ export function TaskRowBody({
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}
+
+      <TaskT3CodeButton
+        task={task}
+        workspaceId={workspaceId}
+        projectSlug={projectSlug}
+        className="size-5.5"
+      />
 
       {showAssignees && (
         <AssigneeButton

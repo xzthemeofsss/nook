@@ -1,0 +1,207 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactNode } from "react";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import type Task from "@/types/task";
+import { TaskT3CodeButton } from "./t3-code-button";
+
+const mocks = vi.hoisted(() => ({
+  getTaskT3CodeLinks: vi.fn(),
+  getT3CodeConnection: vi.fn(),
+  getTask: vi.fn(),
+  launchT3CodeTarget: vi.fn(),
+  toastMessage: vi.fn(),
+  toastWarning: vi.fn(),
+  toastError: vi.fn(),
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: vi.fn() },
+}));
+
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { id: "workspace-1", slug: "neight" } }),
+}));
+
+vi.mock("@/fetchers/t3-code-integration/task-links", () => ({
+  getTaskT3CodeLinks: (taskId: string) => mocks.getTaskT3CodeLinks(taskId),
+}));
+
+vi.mock("@/fetchers/t3-code-integration/connection", () => ({
+  getT3CodeConnection: (projectId: string) =>
+    mocks.getT3CodeConnection(projectId),
+}));
+
+vi.mock("@/fetchers/task/get-task", () => ({
+  default: (taskId: string) => mocks.getTask(taskId),
+}));
+
+vi.mock("@/lib/t3-code", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/t3-code")>();
+  return {
+    ...actual,
+    launchT3CodeTarget: (
+      ...args: Parameters<typeof actual.launchT3CodeTarget>
+    ) => mocks.launchT3CodeTarget(...args),
+  };
+});
+
+vi.mock("@/lib/toast", () => ({
+  toast: {
+    message: (...args: unknown[]) => mocks.toastMessage(...args),
+    warning: (...args: unknown[]) => mocks.toastWarning(...args),
+    error: (...args: unknown[]) => mocks.toastError(...args),
+  },
+}));
+
+const baseTask: Task = {
+  id: "task-9",
+  title: "创建 Agent 角色",
+  number: 9,
+  description: "支持在工作区中创建和管理 Agent 角色。",
+  status: "to-do",
+  priority: "medium",
+  startDate: null,
+  dueDate: null,
+  position: 1,
+  createdAt: "2026-12-23T00:00:00.000Z",
+  userId: null,
+  assigneeId: null,
+  assigneeName: null,
+  projectId: "project-1",
+};
+
+function renderWithClient(ui: ReactNode, client?: QueryClient) {
+  const queryClient =
+    client ??
+    new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+  return {
+    queryClient,
+    ...render(
+      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+    ),
+  };
+}
+
+beforeEach(() => {
+  mocks.getTaskT3CodeLinks.mockResolvedValue([]);
+  mocks.getT3CodeConnection.mockResolvedValue(null);
+  mocks.getTask.mockResolvedValue(baseTask);
+  mocks.launchT3CodeTarget.mockImplementation((target, mode = "desktop") => ({
+    ok: true,
+    target,
+    mode,
+    url: target.desktopUrl,
+  }));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe("TaskT3CodeButton", () => {
+  it("makes zero network requests on mount", () => {
+    renderWithClient(
+      <TaskT3CodeButton
+        task={baseTask}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "tasks:t3Code.run" }),
+    ).toBeInTheDocument();
+    expect(mocks.getTaskT3CodeLinks).not.toHaveBeenCalled();
+    expect(mocks.getT3CodeConnection).not.toHaveBeenCalled();
+  });
+
+  it("stops card click propagation and creates a new session with fixed prompt when unbound", async () => {
+    const onCardClick = vi.fn();
+    renderWithClient(
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={onCardClick}
+        onKeyDown={() => {}}
+      >
+        <TaskT3CodeButton
+          task={baseTask}
+          workspaceId="workspace-1"
+          projectSlug="NOK"
+        />
+      </div>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "tasks:t3Code.run" }));
+
+    expect(onCardClick).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(mocks.launchT3CodeTarget).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: "new",
+          prompt: expect.stringContaining("- 任务：NOK-9 - 创建 Agent 角色"),
+        }),
+        "desktop",
+      ),
+    );
+    const target = mocks.launchT3CodeTarget.mock.calls[0]?.[0];
+    expect(target.prompt).toContain("执行要求：");
+  });
+
+  it("jumps directly to a bound T3 Code session when the task has one", async () => {
+    mocks.getTaskT3CodeLinks.mockResolvedValue([
+      {
+        id: "link-1",
+        t3ThreadId: "th-nok-9",
+        environmentId: null,
+        t3ThreadUrl: "t3-thread://th-nok-9",
+        t3Status: "running",
+      },
+    ]);
+    mocks.getT3CodeConnection.mockResolvedValue({
+      environmentId: "env-mac",
+    });
+
+    renderWithClient(
+      <TaskT3CodeButton
+        task={baseTask}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "tasks:t3Code.run" }));
+
+    await waitFor(() =>
+      expect(mocks.launchT3CodeTarget).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: "thread",
+          desktopUrl: "t3code://threads/env-mac/th-nok-9",
+        }),
+        "desktop",
+      ),
+    );
+    expect(mocks.toastMessage).toHaveBeenCalledWith(
+      "tasks:t3Code.openingThread",
+      expect.anything(),
+    );
+  });
+});
