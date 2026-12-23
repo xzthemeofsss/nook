@@ -15,6 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
+import { toolbarIconButtonClass } from "@/components/project/toolbar/toolbar-icon-button-class";
 
 export function DisplayMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -33,7 +34,7 @@ export function DisplayMenu({ children }: { children: ReactNode }) {
                   variant="ghost"
                   size="icon-toolbar"
                   aria-label={title}
-                  className="text-muted-foreground hover:text-foreground data-popup-open:bg-accent"
+                  className={toolbarIconButtonClass}
                 />
               }
             />

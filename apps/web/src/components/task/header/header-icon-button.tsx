@@ -6,6 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { toolbarIconButtonClass } from "@/components/project/toolbar/toolbar-icon-button-class";
 import { cn } from "@/lib/cn";
 import type { ShortcutId } from "@/lib/shortcuts/catalog";
 
@@ -36,10 +37,7 @@ export function HeaderIconButton({
             aria-label={label}
             disabled={disabled}
             onClick={onClick}
-            className={cn(
-              "rounded-md text-muted-foreground hover:text-foreground [&_svg]:size-[15px]",
-              className,
-            )}
+            className={cn(toolbarIconButtonClass, className)}
           />
         }
       >

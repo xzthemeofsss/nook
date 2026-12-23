@@ -83,47 +83,50 @@ export default function TaskDetailsContent({
               />
             ),
         )}
-        {canUpdateTasks() && (
-          <div className="flex flex-wrap items-center gap-1">
-            <Button
-              variant="ghost"
-              size="xs"
-              className="w-fit text-muted-foreground"
-              data-task-action="setParent"
-              onClick={() => setIsLinkingParent(true)}
-            >
-              <Link2 />
-              {t("tasks:subtasks.chooseParent")}
-            </Button>
-            {parentRelations.length > 0 && (
-              <Button
-                variant="ghost"
-                size="xs"
-                className="w-fit text-muted-foreground"
-                data-task-action="promoteSubtask"
-                disabled={promotePending}
-                onClick={() => promoteSubtask({ taskId })}
-              >
-                <ArrowUpRightFromSquare />
-                {t("tasks:actions.promoteToTask")}
-              </Button>
-            )}
-          </div>
-        )}
-        {isLinkingParent && (
-          <SubtaskLinkPicker
-            taskId={taskId}
-            workspaceId={workspaceId}
-            direction="parent"
-            onClose={() => setIsLinkingParent(false)}
-          />
-        )}
         <TaskTitle taskId={taskId} />
       </div>
 
       {properties}
 
       <TaskDescription taskId={taskId} />
+
+      {canUpdateTasks() && (
+        <div className="mt-3 flex flex-wrap items-center gap-1">
+          <Button
+            variant="ghost"
+            size="xs"
+            className="w-fit rounded-full ps-1.5 pe-3 font-medium text-subtle hover:text-foreground"
+            data-task-action="setParent"
+            onClick={() => setIsLinkingParent(true)}
+          >
+            <Link2 />
+            {t("tasks:subtasks.chooseParent")}
+          </Button>
+          {parentRelations.length > 0 && (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="w-fit rounded-full ps-1.5 pe-3 font-medium text-subtle hover:text-foreground"
+              data-task-action="promoteSubtask"
+              disabled={promotePending}
+              onClick={() => promoteSubtask({ taskId })}
+            >
+              <ArrowUpRightFromSquare />
+              {t("tasks:actions.promoteToTask")}
+            </Button>
+          )}
+        </div>
+      )}
+      {isLinkingParent && (
+        <div className="mt-2">
+          <SubtaskLinkPicker
+            taskId={taskId}
+            workspaceId={workspaceId}
+            direction="parent"
+            onClose={() => setIsLinkingParent(false)}
+          />
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col gap-6">
         {task && (

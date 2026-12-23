@@ -46,6 +46,7 @@ import {
   openBoardContextMenu,
 } from "../guard-board-context-menu";
 import TaskCardContextMenuContent from "../task-card-context-menu/task-card-context-menu-content";
+import { cardSurfaceClass } from "./card-surface-class";
 import { useTaskCardClick } from "./use-task-card-click";
 import { useTouchDragMenu } from "./use-touch-drag-menu";
 
@@ -171,17 +172,17 @@ function TaskCardContent({
             onPointerLeave={() => setIsPressed(false)}
             onPointerCancel={() => setIsPressed(false)}
             className={cn(
-              "group group/card relative flex flex-col rounded-[10px] border p-2.5 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
+              "group group/card relative flex flex-col rounded-lg border px-2.75 pt-1.75 pb-2.25 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
               isPressed && "scale-[0.98]",
               disableDragDrop ? "cursor-default" : "cursor-move",
-              taskIsCompleted
-                ? "border-board-card-done-border bg-board-card-done"
-                : "border-board-card-border bg-board-card shadow-board-card",
-              isDragging
-                ? "border-board-card-border-hover bg-board-card shadow-[0_8px_24px_rgb(0_0_0/0.12)]"
-                : !isTaskFocused && "hover:border-board-card-border-hover",
-              isTaskSelected &&
-                "border-board-card-selected-border bg-board-card-selected",
+              cardSurfaceClass({
+                isDragging,
+                isSelected: isTaskSelected,
+                isCompleted: taskIsCompleted,
+              }),
+              !isDragging &&
+                !isTaskFocused &&
+                "hover:border-board-card-border-hover",
               isTaskFocused && "border-board-card-focus",
             )}
           >
@@ -194,7 +195,9 @@ function TaskCardContent({
                   <span
                     className={cn(
                       "truncate text-xs leading-4 tabular-nums",
-                      taskIsCompleted ? "text-board-id-done" : "text-board-id",
+                      taskIsCompleted
+                        ? "text-board-id-done"
+                        : "text-muted-foreground",
                     )}
                   >
                     {projectSlug}-{task.number}
@@ -224,10 +227,10 @@ function TaskCardContent({
               </div>
             </div>
 
-            <div className="mt-1 flex items-start gap-1.5">
+            <div className="mt-1.5 flex items-start gap-1.5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 [&_svg]:size-3.5"
+                className="mt-px shrink-0 [&_svg]:size-3.5"
               >
                 {getColumnIcon(
                   task.status,
@@ -238,7 +241,7 @@ function TaskCardContent({
               </span>
               <div
                 className={cn(
-                  "min-w-0 line-clamp-3 break-words text-[13px] leading-[18px]",
+                  "min-w-0 line-clamp-3 break-words text-[13px] leading-4",
                   taskIsCompleted
                     ? "text-board-title-done"
                     : "font-medium text-board-title",
@@ -248,7 +251,7 @@ function TaskCardContent({
               </div>
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-1 empty:hidden">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1 empty:hidden">
               {!taskIsCompleted && (
                 <>
                   {showPriority && hasPriority && <PriorityChip task={task} />}

@@ -56,7 +56,7 @@ export const columnVariants = cva(
       },
       backgroundImage: {
         true: "border border-border/70 bg-background/75 shadow-md",
-        false: "bg-board-lane",
+        false: "bg-black/[0.01] dark:bg-black/[0.06]",
       },
     },
     compoundVariants: [
@@ -130,8 +130,9 @@ function Column({
             <div
               className={cn(
                 "shrink-0 pe-2 ps-(--row-inset)",
-                background &&
-                  "rounded-t-[calc(var(--radius-xl)-1px)] bg-background",
+                background
+                  ? "rounded-t-[calc(var(--radius-xl)-1px)] bg-background"
+                  : "rounded-t-lg bg-black/[0.008] dark:bg-black/[0.12]",
               )}
             >
               <ColumnHeader

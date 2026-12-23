@@ -127,7 +127,7 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
             placeholder={t("tasks:detail.titlePlaceholder")}
             readOnly={!canEdit}
             className={cn(
-              "block h-auto w-full resize-none appearance-none overflow-hidden border-0 bg-transparent p-0 font-heading font-semibold text-2xl text-foreground leading-[1.25] tracking-[-0.02em] outline-none placeholder:text-foreground/45",
+              "block h-auto w-full resize-none appearance-none overflow-hidden border-0 bg-transparent p-0 font-heading font-semibold text-2xl text-foreground leading-8 tracking-[-0.01em] outline-none placeholder:text-foreground/45",
             )}
             onKeyDown={(e) => {
               // Titles are single-line; Enter commits instead of adding a break.

@@ -86,7 +86,7 @@ const ListColumnSection = memo(function ListColumnSection({
             onToggle(sectionId);
           }}
           aria-expanded={isExpanded}
-          className="touch-hitbox relative flex min-w-0 items-center gap-2 text-[13px] font-medium text-foreground hover:text-foreground transition-colors"
+          className="touch-hitbox relative flex min-w-0 items-center gap-2 text-[13px] font-medium text-subtle hover:text-foreground transition-colors"
         >
           <ChevronRight
             className={cn(
@@ -105,7 +105,7 @@ const ListColumnSection = memo(function ListColumnSection({
               <span className="truncate">
                 {getStatusDisplayLabel(column.slug ?? column.id, column.name)}
               </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
+              <span className="text-[13px] font-normal text-muted-foreground tabular-nums">
                 {column.tasks.length}
               </span>
             </div>

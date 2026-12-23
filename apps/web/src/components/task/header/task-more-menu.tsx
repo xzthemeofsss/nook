@@ -31,6 +31,7 @@ import useGetTask from "@/hooks/queries/task/use-get-task";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
 import type { useT3CodeTaskActions } from "@/hooks/use-t3-code-task-action";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { toolbarIconButtonClass } from "@/components/project/toolbar/toolbar-icon-button-class";
 import type { useTaskCopyActions } from "./use-task-copy-actions";
 
 type TaskMoreMenuProps = {
@@ -77,7 +78,7 @@ export function TaskMoreMenu({
               variant="ghost"
               size="icon-sm"
               aria-label={t("tasks:bulk.moreActions")}
-              className="text-muted-foreground hover:text-foreground data-popup-open:bg-accent [&_svg]:size-[15px]"
+              className={toolbarIconButtonClass}
             />
           }
         >

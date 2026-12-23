@@ -133,7 +133,7 @@ function RouteComponent() {
             taskId={taskId}
             projectId={projectId}
             workspaceId={workspaceId}
-            className="w-72 shrink-0 xl:w-80"
+            className="w-72 shrink-0 xl:w-[min(27.25rem,30vw)]"
           />
         )
       }
@@ -196,7 +196,7 @@ function RouteComponent() {
           taskId={taskId}
           projectId={projectId}
           workspaceId={workspaceId}
-          className="mx-auto w-full max-w-3xl px-(--data-gutter) pt-6 pb-16 lg:pt-14 xl:pb-20"
+          className="mx-auto w-full max-w-[41.75rem] px-(--data-gutter) pt-6 pb-16 lg:pt-14 xl:pb-20"
           properties={
             <PropertyChips
               taskId={taskId}

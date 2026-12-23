@@ -13,7 +13,13 @@ import {
 } from "@dnd-kit/core";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import { Flag } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import {
@@ -42,6 +48,7 @@ import { ArchiveTasksModal } from "../shared/modals/archive-tasks-modal";
 import { useArchiveTasks } from "../shared/modals/use-archive-tasks";
 import CreateTaskModal from "../shared/modals/create-task-modal";
 import ListColumnSection from "./list-column-section";
+import { taskIdChars } from "./task-id-chars";
 
 type ListViewProps = {
   project: ProjectWithTasks;
@@ -368,6 +375,7 @@ function ListView({
         <div
           aria-busy={relationsLoading}
           className="space-y-1 px-(--page-gutter) pb-2"
+          style={{ "--task-id-ch": taskIdChars(project) } as CSSProperties}
         >
           {project.columns.map((column) => (
             <ListColumnSection

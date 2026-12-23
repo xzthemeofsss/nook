@@ -79,7 +79,7 @@ export function TaskRowBody({
         </TaskPriorityPopover>
       )}
       {showTaskNumbers && (
-        <span className="max-w-24 shrink-0 truncate text-muted-foreground text-xs tabular-nums">
+        <span className="min-w-[calc(var(--task-id-ch,0)*0.68em)] max-w-28 shrink-0 truncate text-[13px] text-muted-foreground tabular-nums">
           {projectSlug}-{task.number}
         </span>
       )}

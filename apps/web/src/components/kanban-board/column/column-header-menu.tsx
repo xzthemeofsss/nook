@@ -73,7 +73,7 @@ export function ColumnHeaderMenu({
         <MenuTrigger asChild>
           <button
             type="button"
-            className="flex size-6 cursor-pointer items-center justify-center rounded-md text-chip-icon transition-colors hover:bg-chip-hover hover:text-board-title"
+            className="flex size-6 cursor-pointer items-center justify-center rounded-md text-subtle transition-colors hover:bg-chip-hover hover:text-board-title"
             title={actionLabel}
             aria-label={actionLabel}
           >

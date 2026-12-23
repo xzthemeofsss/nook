@@ -54,10 +54,10 @@ export function ColumnHeader({
         <span className="text-chip-icon">
           {getColumnIcon(column.id, column.isFinal, column.icon, column.color)}
         </span>
-        <span className="truncate font-medium text-[13px] text-board-title leading-5">
+        <span className="truncate font-medium text-[13px] text-subtle leading-5">
           {getStatusDisplayLabel(column.slug ?? column.id, column.name)}
         </span>
-        <span className="text-board-id text-xs tabular-nums">
+        <span className="text-muted-foreground text-[13px] tabular-nums">
           {column.tasks.length}
         </span>
       </div>
@@ -68,21 +68,11 @@ export function ColumnHeader({
             type="button"
             disabled={disableCollectionActions}
             onClick={() => openArchive(column)}
-            className="flex size-6 cursor-pointer items-center justify-center rounded-md text-chip-icon transition-colors hover:bg-chip-hover hover:text-board-title"
+            className="flex size-6 cursor-pointer items-center justify-center rounded-md text-subtle transition-colors hover:bg-chip-hover hover:text-board-title"
             title={t("tasks:listView.archiveAllTooltip")}
             aria-label={t("tasks:listView.archiveAllTooltip")}
           >
             <Archive className="size-3.5" />
-          </button>
-        )}
-        {canCreate && (
-          <button
-            type="button"
-            onClick={onCreateTask}
-            className="flex size-6 cursor-pointer items-center justify-center rounded-md text-chip-icon transition-colors hover:bg-chip-hover hover:text-board-title"
-            title={t("tasks:kanban.addTask")}
-          >
-            <Plus className="size-3.5" />
           </button>
         )}
         {canEditColumns && column.columnId ? (
@@ -95,6 +85,16 @@ export function ColumnHeader({
             onManageColumns={onManageColumns}
           />
         ) : null}
+        {canCreate && (
+          <button
+            type="button"
+            onClick={onCreateTask}
+            className="flex size-6 cursor-pointer items-center justify-center rounded-md text-subtle transition-colors hover:bg-chip-hover hover:text-board-title"
+            title={t("tasks:kanban.addTask")}
+          >
+            <Plus className="size-3.5" />
+          </button>
+        )}
       </div>
 
       <ArchiveTasksModal {...archiveModal} />

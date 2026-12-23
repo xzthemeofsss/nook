@@ -7,6 +7,7 @@ import Layout from "@/components/common/layout";
 import { PageHeader } from "@/components/common/page-chrome/page-header";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { shouldLeaveOnEscape } from "@/components/settings/nav/should-leave-on-escape";
+import { toolbarIconButtonClass } from "@/components/project/toolbar/toolbar-icon-button-class";
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { Button } from "@/components/ui/button";
 import {
@@ -102,7 +103,7 @@ export default function TaskLayout({
       <PageHeader
         actions={
           unavailableReason ? null : (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {headerActions}
               {rail ? (
                 <>
@@ -122,8 +123,9 @@ export default function TaskLayout({
                           aria-pressed={railVisible}
                           onClick={() => setRailVisible((visible) => !visible)}
                           className={cn(
-                            "hidden size-7 rounded-md text-muted-foreground hover:text-foreground lg:inline-flex [&_svg]:size-[15px]",
-                            railVisible && "bg-accent/70 text-foreground",
+                            toolbarIconButtonClass,
+                            "hidden lg:inline-flex",
+                            railVisible && "bg-accent text-foreground",
                           )}
                         >
                           <PanelRight aria-hidden="true" />

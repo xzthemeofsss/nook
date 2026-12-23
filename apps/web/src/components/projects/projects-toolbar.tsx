@@ -17,6 +17,7 @@ import {
 import { DisplayMenu } from "@/components/project/display/display-menu";
 import { DisplaySection } from "@/components/project/display/display-section";
 import { SearchField } from "@/components/project/toolbar/search-field";
+import { toolbarIconButtonClass } from "@/components/project/toolbar/toolbar-icon-button-class";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -200,7 +201,7 @@ export function ProjectsToolbarActions({
                 size="icon-toolbar"
                 aria-label={t("tasks:toolbar.search")}
                 onClick={() => setSearchOpen(true)}
-                className="text-muted-foreground hover:text-foreground"
+                className={toolbarIconButtonClass}
               >
                 <Search className="size-3.5" />
               </Button>
@@ -220,7 +221,8 @@ export function ProjectsToolbarActions({
                       size="icon-toolbar"
                       aria-label={t("common:actions.filter")}
                       className={cn(
-                        "relative text-muted-foreground hover:text-foreground data-popup-open:bg-accent data-popup-open:text-foreground",
+                        toolbarIconButtonClass,
+                        "data-popup-open:text-foreground",
                         activeFilterCount > 0 && "bg-accent text-foreground",
                       )}
                     />

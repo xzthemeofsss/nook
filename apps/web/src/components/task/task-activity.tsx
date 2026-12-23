@@ -27,7 +27,7 @@ export function TaskActivity({
       aria-label={t("tasks:detail.activity")}
       className={cn("flex flex-col gap-1", className)}
     >
-      <h2 className="flex h-7 items-center pb-1 font-medium text-[13px] text-foreground">
+      <h2 className="flex h-8 items-center pb-1 font-semibold text-[15px] text-foreground leading-[23px]">
         {t("tasks:detail.activity")}
       </h2>
 
@@ -38,7 +38,7 @@ export function TaskActivity({
           ))}
         </Timeline>
       ) : (
-        <p className="px-2 py-1 text-muted-foreground text-xs">
+        <p className="py-1 text-muted-foreground text-xs">
           {t("tasks:detail.noActivity")}
         </p>
       )}

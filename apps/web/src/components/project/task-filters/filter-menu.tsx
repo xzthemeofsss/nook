@@ -14,6 +14,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
+import { toolbarIconButtonClass } from "@/components/project/toolbar/toolbar-icon-button-class";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { FilterRootPanel } from "./filter-root-panel";
 import type { FilterSubject } from "./filter-subject";
@@ -41,8 +42,8 @@ export function FilterMenu({ subjects, activeCount }: FilterMenuProps) {
                   size="icon-toolbar"
                   aria-label={label}
                   className={cn(
-                    "text-muted-foreground hover:text-foreground data-popup-open:bg-accent",
-                    activeCount > 0 && "bg-accent",
+                    toolbarIconButtonClass,
+                    activeCount > 0 && "bg-accent text-foreground",
                   )}
                 />
               }

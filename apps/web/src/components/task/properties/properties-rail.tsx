@@ -55,7 +55,7 @@ export function PropertiesRail({
   return (
     <aside
       aria-label={t("tasks:properties.title")}
-      className={cn("flex flex-col gap-4 px-4 pt-14 pb-6", className)}
+      className={cn("flex flex-col gap-4 ps-4 pe-6 pt-17 pb-6", className)}
     >
       <div className="flex flex-col gap-0.5">
         <h2 className="mb-1 px-2 text-[13px] font-medium text-muted-foreground">
@@ -117,7 +117,7 @@ export function PropertiesRail({
             <PropertyValue
               data-task-action="labels"
               shortcutId="changeLabels"
-              className="h-auto min-h-7.5 py-1.25"
+              className="h-auto min-h-7 rounded-lg py-1"
             >
               <LabelsValue labels={labels} />
             </PropertyValue>
@@ -174,7 +174,7 @@ export function PropertiesRail({
               </PropertyValue>
             </TaskMovePopover>
           ) : (
-            <div className="flex h-7.5 min-w-0 items-center gap-2 px-2 font-medium text-[13px] text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+            <div className="flex h-7 min-w-0 items-center gap-1.5 ps-1.5 pe-2.5 font-medium text-[13px] text-subtle [&_svg]:size-3.5 [&_svg]:shrink-0">
               {projectValue}
             </div>
           )}

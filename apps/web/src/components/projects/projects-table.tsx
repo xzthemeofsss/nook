@@ -353,7 +353,7 @@ export function ProjectsTable({
                   onClick={() => onOpenProject(project.id)}
                 >
                   <TableCell className="min-w-48 max-w-0 py-2 ps-(--data-gutter)">
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-3">
                       <ProjectIcon
                         icon={project.icon}
                         className="size-4 shrink-0 text-muted-foreground"
@@ -392,17 +392,13 @@ export function ProjectsTable({
                   {columns.targetDate ? (
                     <TableCell className="py-2">
                       {project.statistics.dueDate ? (
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 text-xs tabular-nums",
-                            overdue
-                              ? "font-medium text-due-overdue"
-                              : "text-muted-foreground",
-                          )}
-                        >
+                        <span className="inline-flex items-center gap-1.5 text-xs text-subtle tabular-nums">
                           <Calendar
                             aria-hidden="true"
-                            className="size-3.5 shrink-0"
+                            className={cn(
+                              "size-3.5 shrink-0",
+                              overdue && "text-due-overdue",
+                            )}
                           />
                           {formatDateMedium(project.statistics.dueDate)}
                         </span>
@@ -416,7 +412,7 @@ export function ProjectsTable({
 
                   {columns.tasks ? (
                     <TableCell className="py-2 text-right">
-                      <span className="text-[13px] text-foreground/80 tabular-nums">
+                      <span className="text-[13px] text-subtle tabular-nums">
                         {project.statistics.totalTasks}
                       </span>
                     </TableCell>

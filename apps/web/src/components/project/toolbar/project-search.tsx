@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { SearchField } from "./search-field";
+import { toolbarIconButtonClass } from "./toolbar-icon-button-class";
 import { useFindShortcut } from "./use-find-shortcut";
 
 type ProjectSearchProps = {
@@ -52,7 +53,7 @@ export function ProjectSearch({ value, onChange }: ProjectSearchProps) {
           <Button
             variant="ghost"
             size="icon-toolbar"
-            className="text-muted-foreground hover:text-foreground"
+            className={toolbarIconButtonClass}
             aria-label={label}
             onClick={() => setOpen(true)}
           />

@@ -60,7 +60,7 @@ export function TaskHeaderActions({
     : t("tasks:t3Code.run");
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1.5">
       <HeaderIconButton
         label={t3CodeLabel}
         disabled={!t3Code.primaryTarget}
