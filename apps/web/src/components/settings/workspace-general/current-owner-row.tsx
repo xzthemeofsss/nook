@@ -21,7 +21,9 @@ export function CurrentOwnerRow({ name, email, image }: CurrentOwnerRowProps) {
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="truncate text-[13px] font-medium">{name || email}</p>
+        <p className="truncate text-[13px] font-medium text-subtle">
+          {name || email}
+        </p>
         <p className="truncate text-xs text-muted-foreground">{email}</p>
       </div>
       <Badge variant="outline" className="shrink-0">

@@ -307,7 +307,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
       className={cn(
-        "relative flex min-h-0 min-w-0 w-full flex-1 flex-col bg-canvas",
+        "relative flex min-h-0 min-w-0 flex-1 flex-col self-stretch bg-canvas",
         "transition-[margin] duration-200 ease-out motion-reduce:transition-none max-md:m-1.5 max-md:rounded-[10px] max-md:border max-md:border-canvas-border md:m-2 md:ms-0 md:rounded-xl md:border md:border-canvas-border md:shadow-canvas md:group-data-[sidebar-state=collapsed]/sidebar-wrapper:ms-2",
         className,
       )}
@@ -480,7 +480,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full cursor-pointer items-center gap-1.5 font-medium overflow-hidden rounded-lg px-2 py-1 text-left text-[13px] outline-hidden ring-sidebar-ring transition-[background-color,color,width,height,padding] duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-(--sidebar-active) data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-popup-open:hover:bg-sidebar-accent data-popup-open:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-3.5 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full cursor-pointer items-center gap-1.5 font-medium overflow-hidden rounded-lg px-2 py-1 text-left text-[13px] leading-4 outline-hidden ring-sidebar-ring transition-[background-color,color,width,height,padding] duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-(--sidebar-active) data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-popup-open:hover:bg-sidebar-accent data-popup-open:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-3.5 [&>svg]:shrink-0",
   {
     defaultVariants: {
       size: "default",
@@ -495,7 +495,7 @@ const sidebarMenuButtonVariants = cva(
       variant: {
         default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         outline:
-          "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
+          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
       },
     },
   },
@@ -689,7 +689,7 @@ function SidebarMenuSubButton({
       "-translate-x-px flex h-7 min-w-0 items-center gap-2 overflow-hidden rounded-lg px-2 text-sidebar-foreground outline-hidden ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
       "data-[active=true]:bg-(--sidebar-active) data-[active=true]:text-sidebar-accent-foreground",
       size === "sm" && "text-xs",
-      size === "md" && "text-sm",
+      size === "md" && "text-[13px]",
       "group-data-[collapsible=icon]:hidden",
       className,
     ),

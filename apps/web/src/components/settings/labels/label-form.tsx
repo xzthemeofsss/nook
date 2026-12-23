@@ -93,11 +93,12 @@ export function LabelForm({ label, workspaceId, onClose }: LabelFormProps) {
       </DialogHeader>
       <DialogPanel className="space-y-5">
         <div className="space-y-2">
-          <Label htmlFor={nameId}>
+          <Label htmlFor={nameId} className="sm:text-[13px]">
             {t("settings:workspaceLabels.nameLabel")}
           </Label>
           <Input
             id={nameId}
+            size="sm"
             value={name}
             placeholder={t("settings:workspaceLabels.namePlaceholder")}
             aria-invalid={error ? true : undefined}
@@ -114,7 +115,7 @@ export function LabelForm({ label, workspaceId, onClose }: LabelFormProps) {
           ) : null}
         </div>
         <div className="space-y-2">
-          <span id={colorId} className="block font-medium text-sm">
+          <span id={colorId} className="block font-medium text-[13px]">
             {t("settings:workspaceLabels.colorLabel")}
           </span>
           <LabelColorSwatches
@@ -126,10 +127,10 @@ export function LabelForm({ label, workspaceId, onClose }: LabelFormProps) {
         <LabelPreview name={name.trim()} color={color} />
       </DialogPanel>
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button type="button" size="sm" variant="outline" onClick={onClose}>
           {t("common:actions.cancel")}
         </Button>
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" size="sm" disabled={isPending}>
           {t(
             isEditing
               ? "settings:workspaceLabels.saveLabel"

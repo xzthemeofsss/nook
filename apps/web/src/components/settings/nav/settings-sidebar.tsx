@@ -40,7 +40,7 @@ export function SettingsSidebar({ nav, onLeave }: SettingsSidebarProps) {
   return (
     <Sidebar collapsible="offcanvas" variant="inset" className="border-none">
       <SettingsSidebarHeader onLeave={onLeave} />
-      <div className="relative mx-2 mt-0.5 mb-2 flex items-center">
+      <div className="relative mx-1 mt-0.5 mb-2 flex items-center">
         <Search
           aria-hidden="true"
           className="pointer-events-none absolute start-2.5 z-10 size-3.5 text-muted-foreground/80"
@@ -52,7 +52,7 @@ export function SettingsSidebar({ nav, onLeave }: SettingsSidebarProps) {
           onChange={(event) => setQuery(event.target.value)}
           aria-label={t("navigation:commandPalette.search")}
           placeholder={t("navigation:commandPalette.search")}
-          className="rounded-[6px] border-border/70 bg-canvas/75 shadow-none [&_[data-slot=input]]:h-7 [&_[data-slot=input]]:ps-7.5 [&_[data-slot=input]]:text-[12.5px]"
+          className="rounded-full border-input bg-card shadow-canvas [&_[data-slot=input]]:ps-7.5"
         />
       </div>
       <SidebarContent className="gap-0 pb-2">

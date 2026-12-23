@@ -80,10 +80,10 @@ export function AvatarRow({
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="truncate text-[13px] font-medium">
+          <p className="truncate text-[13px] font-medium text-subtle">
             {t("settings:informationPage.profilePicture")}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs leading-4.5 text-muted-foreground">
             {managedNote ?? t("settings:informationPage.avatar.hint")}
           </p>
         </div>

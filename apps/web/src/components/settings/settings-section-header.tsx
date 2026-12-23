@@ -13,8 +13,8 @@ export function SettingsSectionHeader({
 }: SettingsSectionHeaderProps) {
   return (
     <div className="flex flex-col items-start gap-2 px-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-      <div className="space-y-1">
-        <h2 className="text-[15px] leading-5 font-medium tracking-normal">
+      <div className="min-w-0 space-y-1">
+        <h2 className="text-[15px] leading-5 font-medium tracking-normal text-subtle">
           {title}
         </h2>
         {description ? (

@@ -17,7 +17,7 @@ export function LabelColorSwatches({
     <div
       role="group"
       aria-labelledby={labelledBy}
-      className="flex flex-wrap items-center gap-2.5"
+      className="flex flex-wrap items-center gap-2.5 sm:justify-between sm:gap-1.5"
     >
       {labelColors.map((color) => {
         const selected = color.value === value;
@@ -31,9 +31,9 @@ export function LabelColorSwatches({
             title={color.label}
             onClick={() => onChange(color.value)}
             className={cn(
-              "flex size-6 cursor-pointer items-center justify-center rounded-full text-white outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
+              "flex size-6 cursor-pointer items-center justify-center rounded-full text-white outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dialog",
               selected &&
-                "ring-2 ring-foreground/70 ring-offset-2 ring-offset-popover",
+                "ring-2 ring-foreground/70 ring-offset-2 ring-offset-dialog",
             )}
             style={{ backgroundColor: color.color }}
           >

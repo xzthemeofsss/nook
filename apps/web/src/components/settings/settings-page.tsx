@@ -19,13 +19,13 @@ export function SettingsPage({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[720px] px-[22px] pt-4 pb-8 sm:px-10 sm:py-16 [--settings-input-width:min(277px,34vw)]",
+        "mx-auto w-full max-w-[720px] px-[22px] pt-4 pb-8 sm:px-10 sm:py-16 [--settings-input-width:200px] lg:[--settings-input-width:277px]",
         className,
       )}
     >
       <header className="mb-6 flex flex-col gap-3 px-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div className="min-w-0 space-y-1">
-          <h1 className="-indent-[0.09rem] text-2xl leading-8 font-medium tracking-[-0.01rem]">
+          <h1 className="-indent-[0.09rem] text-2xl leading-8 font-medium tracking-[-0.01em]">
             {title}
           </h1>
           {description ? (

@@ -51,7 +51,7 @@ export function ProfileDetailsSection({
                 >
                   <Input
                     size="sm"
-                    className="rounded-md sm:w-(--settings-input-width)"
+                    className="sm:w-(--settings-input-width)"
                     autoComplete="name"
                     placeholder={t(
                       "settings:informationPage.fullNamePlaceholder",

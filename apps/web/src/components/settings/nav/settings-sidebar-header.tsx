@@ -34,7 +34,7 @@ export function SettingsSidebarHeader({ onLeave }: SettingsSidebarHeaderProps) {
         </SidebarMenuItem>
       </SidebarMenu>
       <SidebarTrigger
-        className="hidden shrink-0 rounded-md text-sidebar-foreground/65 opacity-60 transition-opacity hover:opacity-100 md:inline-flex sm:size-7"
+        className="hidden shrink-0 rounded-md text-sidebar-foreground hover:text-sidebar-accent-foreground md:inline-flex sm:size-7"
         aria-label={t("navigation:settingsLayout.toggleSidebar")}
       />
     </SidebarHeader>

@@ -96,7 +96,6 @@ export function LabelsSettings() {
   return (
     <>
       <SettingsPage
-        className="max-w-none"
         title={t("settings:workspaceLabels.title")}
         description={
           workspace?.name

@@ -38,11 +38,11 @@ export function SettingsRow({
         {icon ? (
           <SettingsIconTile className={iconClassName}>{icon}</SettingsIconTile>
         ) : null}
-        <div className="min-w-0 flex-1 space-y-[3px]">
+        <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <div
               className={cn(
-                "min-w-0 text-[13px] font-medium leading-[18px] [overflow-wrap:anywhere] [&_label]:text-[13px] [&_label]:leading-[18px]",
+                "min-w-0 text-[13px] text-subtle font-medium leading-[18px] [overflow-wrap:anywhere] [&_label]:text-[13px] [&_label]:text-subtle [&_label]:leading-[18px]",
                 titleClassName,
               )}
             >
@@ -51,7 +51,7 @@ export function SettingsRow({
             {badge}
           </div>
           {description ? (
-            <div className="text-xs leading-[18px] text-muted-foreground">
+            <div className="text-xs leading-4.5 text-muted-foreground [overflow-wrap:anywhere]">
               {description}
             </div>
           ) : null}

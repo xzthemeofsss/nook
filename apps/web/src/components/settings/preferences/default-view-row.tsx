@@ -22,18 +22,12 @@ export function DefaultViewRow() {
         }}
         size="sm"
         aria-label={t("settings:preferencesPage.defaultView")}
-        className="w-full rounded-md border border-input bg-background p-0.5 sm:w-(--settings-input-width) dark:bg-input/32"
+        className="w-full rounded-lg border border-input bg-canvas p-px sm:w-(--settings-input-width) [&_[data-slot=toggle]]:rounded-md [&_[data-slot=toggle]]:text-xs [&_[data-pressed]]:bg-selected"
       >
-        <ToggleGroupItem
-          value="board"
-          className="h-7 flex-1 rounded-[calc(var(--radius-lg)-3px)] sm:h-6"
-        >
+        <ToggleGroupItem value="board" className="h-7 flex-1 sm:h-6">
           {t("settings:preferencesPage.board")}
         </ToggleGroupItem>
-        <ToggleGroupItem
-          value="list"
-          className="h-7 flex-1 rounded-[calc(var(--radius-lg)-3px)] sm:h-6"
-        >
+        <ToggleGroupItem value="list" className="h-7 flex-1 sm:h-6">
           {t("settings:preferencesPage.list")}
         </ToggleGroupItem>
       </ToggleGroup>

@@ -22,7 +22,7 @@ export function SettingsEmpty({
         {icon}
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-medium">{title}</p>
+        <p className="text-[13px] font-medium text-subtle">{title}</p>
         {description ? (
           <p className="text-xs text-muted-foreground">{description}</p>
         ) : null}
