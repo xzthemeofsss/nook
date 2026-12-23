@@ -86,9 +86,12 @@ import {
   Wrench,
   Zap,
 } from "lucide-react-native";
+import { Image as ExpoImage } from "expo-image";
 import { Text } from "react-native";
 import Svg, { Circle as SvgCircle, G, Path } from "react-native-svg";
 
+import { resolveUrl } from "@/lib/api/client";
+import { useSession } from "@/lib/session";
 import { useColors } from "@/theme";
 
 /**
@@ -237,7 +240,7 @@ export function StatusIcon({
   return <Icon size={size} color={color ?? c.muted} strokeWidth={2} />;
 }
 
-/** A project's icon (`project.icon`), supporting built-in icons, `Icon:color`, and emojis. */
+/** A project's icon (`project.icon`), supporting built-in icons, `Icon:color`, emojis, and uploaded images. */
 export function ProjectIcon({
   name,
   size = 16,
@@ -248,9 +251,27 @@ export function ProjectIcon({
   color?: string;
 }) {
   const c = useColors();
+  const session = useSession();
   const trimmed = name?.trim() ?? "";
 
   if (trimmed) {
+    if (trimmed.startsWith("/api/project/icon/")) {
+      const uri = session ? resolveUrl(session.serverUrl, trimmed) : null;
+      if (uri) {
+        return (
+          <ExpoImage
+            source={{ uri }}
+            style={{
+              width: size,
+              height: size,
+              borderRadius: Math.max(3, Math.round(size * 0.25)),
+            }}
+            contentFit="cover"
+          />
+        );
+      }
+    }
+
     const emojiCandidate = trimmed.startsWith("emoji:")
       ? trimmed.slice("emoji:".length).trim()
       : trimmed;

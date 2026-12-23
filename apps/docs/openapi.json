@@ -1069,6 +1069,27 @@
           "url"
         ]
       },
+      "ProjectIcon": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public URL for the stored project icon, served from /api/project/icon/{id}."
+          },
+          "size": {
+            "type": "number",
+            "description": "Decoded size in bytes."
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "size"
+        ]
+      },
       "CalendarFeed": {
         "type": "object",
         "properties": {
@@ -8122,6 +8143,53 @@
         }
       }
     },
+    "/project/icon/{id}": {
+      "get": {
+        "operationId": "getProjectIcon",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Download project icon",
+        "description": "Download a project's uploaded icon image by its icon ID. Public, immutable, and cache-friendly: the id changes whenever the icon is replaced.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project icon image",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "404": {
+            "description": "Project icon not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/config": {
       "get": {
         "operationId": "getConfig",
@@ -11181,8 +11249,8 @@
                   "icon": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 64,
-                    "description": "Project icon identifier: a built-in Lucide icon name (e.g. \"Layout\"), an icon with a color suffix (e.g. \"Rocket:blue\"), or a single emoji (e.g. \"🚀\")."
+                    "maxLength": 128,
+                    "description": "Project icon identifier: a built-in Lucide icon name (e.g. \"Layout\"), an icon with a color suffix (e.g. \"Rocket:blue\"), a single emoji (e.g. \"🚀\"), or an uploaded icon path (e.g. \"/api/project/icon/{id}\")."
                   },
                   "slug": {
                     "type": "string"
@@ -11359,8 +11427,8 @@
                   "icon": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 64,
-                    "description": "Project icon identifier: a built-in Lucide icon name (e.g. \"Layout\"), an icon with a color suffix (e.g. \"Rocket:blue\"), or a single emoji (e.g. \"🚀\")."
+                    "maxLength": 128,
+                    "description": "Project icon identifier: a built-in Lucide icon name (e.g. \"Layout\"), an icon with a color suffix (e.g. \"Rocket:blue\"), a single emoji (e.g. \"🚀\"), or an uploaded icon path (e.g. \"/api/project/icon/{id}\")."
                   },
                   "slug": {
                     "type": "string"
@@ -12112,6 +12180,128 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/project/{id}/icon": {
+      "put": {
+        "operationId": "uploadProjectIcon",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Upload project icon",
+        "description": "Store a base64 encoded icon image (PNG, JPEG, or WebP, up to 512KB) for a project and set its icon URL. Replaces any existing uploaded icon.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "One of image/png, image/jpeg, or image/webp.",
+                    "example": "image/webp"
+                  },
+                  "data": {
+                    "type": "string",
+                    "maxLength": 700076,
+                    "description": "Base64 encoded image bytes."
+                  }
+                },
+                "required": [
+                  "contentType",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Project icon stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectIcon"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported content type, malformed base64, or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Request body timed out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the upload limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
           }
         }
       }

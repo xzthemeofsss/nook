@@ -18,11 +18,20 @@
 		"projectIcon": {
 			"tabs": {
 				"icons": "圖示",
-				"emoji": "Emoji"
+				"emoji": "Emoji",
+				"image": "圖片"
 			},
 			"colorLabel": "圖示顏色",
 			"searchEmojiPlaceholder": "搜尋或貼上 Emoji...",
 			"useCustomEmoji": "使用 {{emoji}}",
+			"customImage": "自訂圖片",
+			"uploadImage": "上傳圖片",
+			"replaceImage": "更換圖片",
+			"uploadHint": "支援 PNG、JPEG、WebP（10MB 以內），可點擊、拖曳或貼上上傳。",
+			"uploadSuccess": "專案圖示已更新",
+			"uploadError": "上傳專案圖示失敗",
+			"invalidImageType": "請選擇圖片檔案。",
+			"imageTooLarge": "圖片大小不能超過 10MB。",
 			"noMatches": "找不到相符的圖示。",
 			"reset": "重設",
 			"colors": {

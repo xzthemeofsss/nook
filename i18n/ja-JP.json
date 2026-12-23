@@ -197,9 +197,18 @@
 			"searchEmojiPlaceholder": "Search or paste an emoji...",
 			"tabs": {
 				"emoji": "Emoji",
-				"icons": "Icons"
+				"icons": "Icons",
+				"image": "Image"
 			},
-			"useCustomEmoji": "Use {{emoji}}"
+			"useCustomEmoji": "Use {{emoji}}",
+			"customImage": "Custom image",
+			"imageTooLarge": "Choose an image smaller than 10MB.",
+			"invalidImageType": "Choose an image file.",
+			"replaceImage": "Replace image",
+			"uploadError": "Failed to upload project icon",
+			"uploadHint": "PNG, JPEG, or WebP up to 10MB. Drop, paste, or browse.",
+			"uploadImage": "Upload image",
+			"uploadSuccess": "Project icon updated"
 		}
 	},
 	"auth": {

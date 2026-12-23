@@ -18,11 +18,20 @@
 		"projectIcon": {
 			"tabs": {
 				"icons": "图标",
-				"emoji": "Emoji"
+				"emoji": "Emoji",
+				"image": "图片"
 			},
 			"colorLabel": "图标颜色",
 			"searchEmojiPlaceholder": "搜索或粘贴 Emoji…",
 			"useCustomEmoji": "使用 {{emoji}}",
+			"customImage": "自定义图片",
+			"uploadImage": "上传图片",
+			"replaceImage": "更换图片",
+			"uploadHint": "支持 PNG、JPEG、WebP（10MB 以内），可点击、拖拽或粘贴上传。",
+			"uploadSuccess": "项目图标已更新",
+			"uploadError": "上传项目图标失败",
+			"invalidImageType": "请选择图片文件。",
+			"imageTooLarge": "图片大小不能超过 10MB。",
 			"noMatches": "未找到匹配的图标。",
 			"reset": "重置",
 			"colors": {

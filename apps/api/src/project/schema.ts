@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { MAX_AVATAR_INPUT_CHARS } from "../user/avatar";
 
 export const projectParam = z.object({ id: z.string() });
 
@@ -11,9 +12,9 @@ export const listProjectsQuery = z.object({
   }),
 });
 
-const projectIconField = z.string().trim().min(1).max(64).openapi({
+const projectIconField = z.string().trim().min(1).max(128).openapi({
   description:
-    'Project icon identifier: a built-in Lucide icon name (e.g. "Layout"), an icon with a color suffix (e.g. "Rocket:blue"), or a single emoji (e.g. "🚀").',
+    'Project icon identifier: a built-in Lucide icon name (e.g. "Layout"), an icon with a color suffix (e.g. "Rocket:blue"), a single emoji (e.g. "🚀"), or an uploaded icon path (e.g. "/api/project/icon/{id}").',
 });
 
 export const createProjectBody = z.object({
@@ -52,3 +53,14 @@ export const finalizeProjectBackgroundBody = z.object({
   size: z.number(),
 });
 export const moveProjectBody = z.object({ workspaceId: z.string().min(1) });
+
+export const uploadProjectIconBody = z.object({
+  contentType: z.string().max(64).openapi({
+    description: "One of image/png, image/jpeg, or image/webp.",
+    example: "image/webp",
+  }),
+  data: z
+    .string()
+    .max(MAX_AVATAR_INPUT_CHARS)
+    .openapi({ description: "Base64 encoded image bytes." }),
+});

@@ -18,11 +18,20 @@
 		"projectIcon": {
 			"tabs": {
 				"icons": "Icons",
-				"emoji": "Emoji"
+				"emoji": "Emoji",
+				"image": "Image"
 			},
 			"colorLabel": "Icon color",
 			"searchEmojiPlaceholder": "Search or paste an emoji...",
 			"useCustomEmoji": "Use {{emoji}}",
+			"customImage": "Custom image",
+			"uploadImage": "Upload image",
+			"replaceImage": "Replace image",
+			"uploadHint": "PNG, JPEG, or WebP up to 10MB. Drop, paste, or browse.",
+			"uploadSuccess": "Project icon updated",
+			"uploadError": "Failed to upload project icon",
+			"invalidImageType": "Choose an image file.",
+			"imageTooLarge": "Choose an image smaller than 10MB.",
 			"noMatches": "No matching icons found.",
 			"reset": "Reset",
 			"colors": {

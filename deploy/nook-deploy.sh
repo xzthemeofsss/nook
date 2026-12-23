@@ -271,9 +271,13 @@ stage_and_activate_web() {
       awk -f $REMOTE_DIR/env.awk \"\$js\" > \"\$js.tmp\" && mv \"\$js.tmp\" \"\$js\"
     done
 
-    leftovers=\$(grep -rnE \"KANEO_(API_URL|CLIENT_URL|TURNSTILE_SITE_KEY)\" \"\$rel_tmp/assets\" 2>/dev/null | wc -l || true)
+    leftovers=\$(grep -rnE \"\\\"KANEO_(API_URL|CLIENT_URL|TURNSTILE_SITE_KEY)(/[-A-Za-z0-9_./]*)?\\\"\" \"\$rel_tmp/assets\" 2>/dev/null | wc -l || true)
     if [ \"\$leftovers\" -ne 0 ]; then
       echo \"ERROR: found \$leftovers unrendered KANEO_* placeholders in \$rel_tmp/assets\" >&2
+      exit 1
+    fi
+    if ! grep -rqF \"\$KANEO_API_URL\" \"\$rel_tmp/assets\"; then
+      echo \"ERROR: rendered KANEO_API_URL not found in \$rel_tmp/assets\" >&2
       exit 1
     fi
 

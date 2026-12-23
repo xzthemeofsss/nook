@@ -65,6 +65,27 @@ describe("parseProjectIcon", () => {
     expect(parseProjectIcon("1️⃣")).toEqual({ kind: "emoji", emoji: "1️⃣" });
   });
 
+  it("parses uploaded project icon URLs and rejects unsafe paths", () => {
+    expect(parseProjectIcon("/api/project/icon/abc123")).toEqual({
+      kind: "image",
+      src: "/api/project/icon/abc123",
+    });
+    expect(parseProjectIcon("blob:https://nook.neight.site/123")).toEqual({
+      kind: "image",
+      src: "blob:https://nook.neight.site/123",
+    });
+    expect(parseProjectIcon("/api/project/icon/bad/path")).toEqual({
+      kind: "lucide",
+      name: DEFAULT_PROJECT_ICON,
+      color: null,
+    });
+    expect(parseProjectIcon("/api/project/icon/")).toEqual({
+      kind: "lucide",
+      name: DEFAULT_PROJECT_ICON,
+      color: null,
+    });
+  });
+
   it("rejects multi-grapheme strings and plain text as emojis", () => {
     expect(extractSingleEmoji("🚀🔥")).toBeNull();
     expect(extractSingleEmoji("hello")).toBeNull();
@@ -101,6 +122,9 @@ describe("formatProjectIcon & helpers", () => {
     expect(getProjectIconColorCss(null)).toBeUndefined();
     expect(getProjectIconLabel("Rocket:blue")).toBe("Rocket");
     expect(getProjectIconLabel("🐝")).toBe("🐝");
+    expect(getProjectIconLabel("/api/project/icon/abc123", "Image")).toBe(
+      "Image",
+    );
     expect(getProjectIconLabel(null)).toBe("Layout");
   });
 });

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { SquarePlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectIconPicker } from "@/components/project-icon/project-icon-picker";
 import {
@@ -21,10 +21,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import useCreateProject from "@/hooks/mutations/project/use-create-project";
+import useUploadProjectIcon from "@/hooks/mutations/project/use-upload-project-icon";
 import { prefetchBoard } from "@/hooks/queries/task/prefetch-board";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useCanImport } from "@/hooks/use-can-import";
 import generateProjectSlug from "@/lib/generate-project-id";
+import { MAX_AVATAR_SOURCE_BYTES } from "@/lib/prepare-avatar-image";
 import { DEFAULT_PROJECT_ICON } from "@/lib/project-icon";
 import { toast } from "@/lib/toast";
 
@@ -39,6 +41,8 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const [slug, setSlug] = useState("");
   const [selectedIcon, setSelectedIcon] =
     useState<string>(DEFAULT_PROJECT_ICON);
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const queryClient = useQueryClient();
   const { data: workspace } = useActiveWorkspace();
@@ -47,15 +51,51 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     name,
     slug,
     workspaceId: workspace?.id ?? "",
-    icon: selectedIcon,
+    icon: pendingImageFile ? DEFAULT_PROJECT_ICON : selectedIcon,
   });
+  const { mutateAsync: uploadProjectIcon } = useUploadProjectIcon(
+    workspace?.id,
+  );
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (pendingImageUrl) URL.revokeObjectURL(pendingImageUrl);
+    };
+  }, [pendingImageUrl]);
+
+  const clearPendingImage = () => {
+    setPendingImageFile(null);
+    setPendingImageUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+  };
 
   const handleClose = () => {
     setName("");
     setSlug("");
     setSelectedIcon(DEFAULT_PROJECT_ICON);
+    clearPendingImage();
     onClose();
+  };
+
+  const handleSelectImage = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error(t("common:projectIcon.invalidImageType"));
+      return false;
+    }
+    if (file.size > MAX_AVATAR_SOURCE_BYTES) {
+      toast.error(t("common:projectIcon.imageTooLarge"));
+      return false;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    setPendingImageFile(file);
+    setPendingImageUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return previewUrl;
+    });
+    return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,6 +105,17 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     setIsSubmitting(true);
     try {
       const { id } = await mutateAsync();
+      if (pendingImageFile) {
+        try {
+          await uploadProjectIcon({ projectId: id, file: pendingImageFile });
+        } catch (uploadError) {
+          toast.error(
+            uploadError instanceof Error
+              ? uploadError.message
+              : t("common:projectIcon.uploadError"),
+          );
+        }
+      }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["projects"] }),
         prefetchBoard(queryClient, id),
@@ -126,8 +177,12 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
             <ProjectIconPicker
               variant="icon"
               align="start"
-              value={selectedIcon}
-              onChange={setSelectedIcon}
+              value={pendingImageUrl ?? selectedIcon}
+              onChange={(next) => {
+                clearPendingImage();
+                setSelectedIcon(next);
+              }}
+              onSelectImage={handleSelectImage}
               triggerTitle={t("common:modals.createProject.pickIcon")}
             />
 

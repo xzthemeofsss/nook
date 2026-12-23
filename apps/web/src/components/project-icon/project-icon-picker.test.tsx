@@ -15,14 +15,17 @@ afterEach(cleanup);
 function Harness({
   initial = "Layout",
   onChangeSpy,
+  onSelectImageSpy,
 }: {
   initial?: string;
   onChangeSpy?: (next: string) => void;
+  onSelectImageSpy?: (file: File) => void;
 }) {
   const [value, setValue] = useState(initial);
   return (
     <ProjectIconPicker
       value={value}
+      onSelectImage={onSelectImageSpy}
       onChange={(next) => {
         setValue(next);
         onChangeSpy?.(next);
@@ -84,5 +87,23 @@ describe("ProjectIconPicker", () => {
       }),
     );
     expect(onChange).toHaveBeenLastCalledWith("🦖");
+  });
+
+  it("uploads a custom image file from the image tab", () => {
+    const onSelectImage = vi.fn();
+    render(<Harness onSelectImageSpy={onSelectImage} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Layout" }));
+    fireEvent.click(
+      screen.getByRole("tab", { name: "common:projectIcon.tabs.image" }),
+    );
+
+    const file = new File([new Uint8Array([1, 2, 3])], "logo.png", {
+      type: "image/png",
+    });
+    const input = screen.getByLabelText("common:projectIcon.uploadImage");
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(onSelectImage).toHaveBeenCalledWith(file);
   });
 });

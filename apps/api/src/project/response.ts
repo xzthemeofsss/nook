@@ -71,6 +71,16 @@ export const projectBackgroundUploadSchema = z
 export const projectBackgroundFinalizeSchema = z
   .object({ url: z.string() })
   .openapi("ProjectBackgroundFinalize");
+export const projectIconSchema = z
+  .object({
+    id: z.string(),
+    url: z.string().openapi({
+      description:
+        "Public URL for the stored project icon, served from /api/project/icon/{id}.",
+    }),
+    size: z.number().openapi({ description: "Decoded size in bytes." }),
+  })
+  .openapi("ProjectIcon");
 export const movedProjectSchema = projectSchema
   .extend({ unassignedTaskCount: z.number() })
   .openapi("MovedProject");

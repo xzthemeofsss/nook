@@ -21,6 +21,8 @@ import {
   isImageContentType,
   validateProjectBackgroundUploadInput,
 } from "../storage/s3";
+import { MAX_AVATAR_BYTES, MAX_AVATAR_REQUEST_BYTES } from "../user/avatar";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
   hasWorkspacePermission,
@@ -35,12 +37,14 @@ import getProjectCtrl from "./controllers/get-project";
 import getProjectsCtrl from "./controllers/get-projects";
 import moveProjectCtrl from "./controllers/move-project";
 import reorderProjectsCtrl from "./controllers/reorder-projects";
+import saveProjectIconCtrl from "./controllers/save-project-icon";
 import unarchiveProjectCtrl from "./controllers/unarchive-project";
 import updateProjectCtrl from "./controllers/update-project";
 import {
   movedProjectSchema,
   projectBackgroundFinalizeSchema,
   projectBackgroundUploadSchema,
+  projectIconSchema,
   projectListSchema,
   projectSchema,
   toPublicProject,
@@ -54,6 +58,7 @@ import {
   reorderProjectsBody,
   updateProjectBody,
   uploadProjectBackgroundBody,
+  uploadProjectIconBody,
   workspaceIdQuery,
 } from "./schema";
 
@@ -381,6 +386,41 @@ const finalizeProjectBackgroundRoute = createRoute({
   },
 });
 
+const uploadProjectIconRoute = createRoute({
+  method: "put",
+  operationId: "uploadProjectIcon",
+  path: "/{id}/icon",
+  tags: ["Projects"],
+  summary: "Upload project icon",
+  description: `Store a base64 encoded icon image (PNG, JPEG, or WebP, up to ${Math.floor(
+    MAX_AVATAR_BYTES / 1024,
+  )}KB) for a project and set its icon URL. Replaces any existing uploaded icon.`,
+  middleware: [
+    workspaceAccess.fromProject(),
+    requireWorkspacePermission({ project: ["update"] }),
+    boundedRequestBody(MAX_AVATAR_REQUEST_BYTES),
+  ] as const,
+  request: {
+    params: projectParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: uploadProjectIconBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Project icon stored", projectIconSchema),
+    400: errorResponse(
+      "Unsupported content type, malformed base64, or too large",
+    ),
+    403: errorResponse(
+      "No access to the project, or missing project:update permission",
+    ),
+    404: errorResponse("Project not found"),
+    408: errorResponse("Request body timed out"),
+    413: errorResponse("Request body exceeds the upload limit"),
+  },
+});
+
 const deleteProjectBackgroundRoute = createRoute({
   method: "delete",
   operationId: "deleteProjectBackground",
@@ -698,6 +738,30 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
       },
       200,
     );
+  })
+  .openapi(uploadProjectIconRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { contentType, data } = c.req.valid("json");
+    const workspaceId = c.get("workspaceId");
+
+    try {
+      const saved = await saveProjectIconCtrl({
+        projectId: id,
+        workspaceId,
+        contentType,
+        data,
+      });
+      await publishEvent("project.updated", { projectId: id });
+      return c.json(saved, 200);
+    } catch (error) {
+      if (error instanceof HTTPException) throw error;
+      throw new HTTPException(400, {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Invalid project icon upload",
+      });
+    }
   })
   .openapi(deleteProjectBackgroundRoute, async (c) => {
     const { id } = c.req.valid("param");

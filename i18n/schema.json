@@ -79,9 +79,12 @@
 								},
 								"emoji": {
 									"type": "string"
+								},
+								"image": {
+									"type": "string"
 								}
 							},
-							"required": ["icons", "emoji"]
+							"required": ["icons", "emoji", "image"]
 						},
 						"colorLabel": {
 							"type": "string"
@@ -90,6 +93,30 @@
 							"type": "string"
 						},
 						"useCustomEmoji": {
+							"type": "string"
+						},
+						"customImage": {
+							"type": "string"
+						},
+						"uploadImage": {
+							"type": "string"
+						},
+						"replaceImage": {
+							"type": "string"
+						},
+						"uploadHint": {
+							"type": "string"
+						},
+						"uploadSuccess": {
+							"type": "string"
+						},
+						"uploadError": {
+							"type": "string"
+						},
+						"invalidImageType": {
+							"type": "string"
+						},
+						"imageTooLarge": {
 							"type": "string"
 						},
 						"noMatches": {
@@ -164,6 +191,14 @@
 						"colorLabel",
 						"searchEmojiPlaceholder",
 						"useCustomEmoji",
+						"customImage",
+						"uploadImage",
+						"replaceImage",
+						"uploadHint",
+						"uploadSuccess",
+						"uploadError",
+						"invalidImageType",
+						"imageTooLarge",
 						"noMatches",
 						"reset",
 						"colors"

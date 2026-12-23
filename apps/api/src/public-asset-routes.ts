@@ -5,6 +5,7 @@ import type { ApiEnvironment } from "./api-environment";
 import db, { schema } from "./database";
 import { createRoute, errorResponse, z } from "./openapi";
 import { getPrivateObject } from "./storage/s3";
+import getProjectIcon from "./project/controllers/get-project-icon";
 import getAvatar from "./user/controllers/get-avatar";
 import {
   authorizeAssetAccess,
@@ -184,6 +185,54 @@ export function registerPublicAssetRoutes(
           "X-Content-Type-Options": "nosniff",
           ETag: etag,
           "Last-Modified": avatar.updatedAt.toUTCString(),
+        },
+      });
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: "get",
+      operationId: "getProjectIcon",
+      path: "/project/icon/{id}",
+      tags: ["Projects"],
+      summary: "Download project icon",
+      description:
+        "Download a project's uploaded icon image by its icon ID. Public, immutable, and cache-friendly: the id changes whenever the icon is replaced.",
+      security: [],
+      request: { params: z.object({ id: z.string() }) },
+      responses: {
+        200: {
+          description: "The project icon image",
+          content: {
+            "image/*": { schema: { type: "string", format: "binary" } },
+          },
+        },
+        304: { description: "Not modified" },
+        404: errorResponse("Project icon not found"),
+      },
+    }),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const icon = await getProjectIcon(id);
+
+      if (!icon) {
+        throw new HTTPException(404, { message: "Project icon not found" });
+      }
+
+      const etag = `"${icon.id}"`;
+      if (c.req.header("If-None-Match") === etag) {
+        return new Response(null, { status: 304, headers: { ETag: etag } });
+      }
+
+      return new Response(new Uint8Array(icon.data) as BodyInit, {
+        headers: {
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "Content-Length": icon.size.toString(),
+          "Content-Type": icon.mimeType,
+          "X-Content-Type-Options": "nosniff",
+          ETag: etag,
+          "Last-Modified": icon.updatedAt.toUTCString(),
         },
       });
     },

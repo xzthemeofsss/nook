@@ -1,6 +1,8 @@
 import icons, { type ProjectIconName } from "@/constants/project-icons";
+import { getApiUrl } from "@/fetchers/get-api-url";
 
 export const DEFAULT_PROJECT_ICON = "Layout" as const;
+export const PROJECT_ICON_URL_PREFIX = "/api/project/icon/";
 
 export const PROJECT_ICON_COLORS = [
   {
@@ -76,6 +78,10 @@ export type ProjectIconSpec =
   | {
       readonly kind: "emoji";
       readonly emoji: string;
+    }
+  | {
+      readonly kind: "image";
+      readonly src: string;
     };
 
 const COLOR_MAP: Record<ProjectIconColor, string> = Object.fromEntries(
@@ -95,6 +101,25 @@ export function isProjectIconName(value: string): value is ProjectIconName {
 
 export function isProjectIconColor(value: string): value is ProjectIconColor {
   return Object.hasOwn(COLOR_MAP, value);
+}
+
+export function isUploadedProjectIconUrl(
+  value: string | null | undefined,
+): boolean {
+  if (!value?.startsWith(PROJECT_ICON_URL_PREFIX)) return false;
+  const iconId = value.slice(PROJECT_ICON_URL_PREFIX.length);
+  return iconId.length > 0 && !/[/?#]/.test(iconId);
+}
+
+function isPreviewBlobUrl(value: string): boolean {
+  return value.startsWith("blob:");
+}
+
+export function resolveProjectIconImageSrc(src: string): string {
+  if (src.startsWith("/api/")) {
+    return getApiUrl(src.slice("/api/".length));
+  }
+  return src;
 }
 
 export function extractSingleEmoji(value: string): string | null {
@@ -122,6 +147,10 @@ export function parseProjectIcon(
   const trimmed = raw?.trim();
   if (!trimmed) {
     return { kind: "lucide", name: DEFAULT_PROJECT_ICON, color: null };
+  }
+
+  if (isUploadedProjectIconUrl(trimmed) || isPreviewBlobUrl(trimmed)) {
+    return { kind: "image", src: trimmed };
   }
 
   if (trimmed.startsWith("emoji:")) {
@@ -156,6 +185,8 @@ export function formatProjectIcon(spec: ProjectIconSpec): string {
   switch (spec.kind) {
     case "emoji":
       return spec.emoji;
+    case "image":
+      return spec.src;
     case "lucide":
       return spec.color ? `${spec.name}:${spec.color}` : spec.name;
     default: {
@@ -180,7 +211,21 @@ export function getProjectIconColorCss(
   return color ? COLOR_MAP[color] : undefined;
 }
 
-export function getProjectIconLabel(raw: string | null | undefined): string {
+export function getProjectIconLabel(
+  raw: string | null | undefined,
+  customImageLabel = "Custom image",
+): string {
   const spec = parseProjectIcon(raw);
-  return spec.kind === "emoji" ? spec.emoji : spec.name;
+  switch (spec.kind) {
+    case "emoji":
+      return spec.emoji;
+    case "image":
+      return customImageLabel;
+    case "lucide":
+      return spec.name;
+    default: {
+      const _exhaustive: never = spec;
+      return _exhaustive;
+    }
+  }
 }

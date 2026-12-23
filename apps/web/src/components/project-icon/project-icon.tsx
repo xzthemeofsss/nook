@@ -1,6 +1,10 @@
 import icons from "@/constants/project-icons";
 import { cn } from "@/lib/cn";
-import { getProjectIconColorCss, parseProjectIcon } from "@/lib/project-icon";
+import {
+  getProjectIconColorCss,
+  parseProjectIcon,
+  resolveProjectIconImageSrc,
+} from "@/lib/project-icon";
 
 type ProjectIconProps = {
   icon?: string | null;
@@ -9,6 +13,18 @@ type ProjectIconProps = {
 
 export function ProjectIcon({ icon, className }: ProjectIconProps) {
   const spec = parseProjectIcon(icon);
+
+  if (spec.kind === "image") {
+    return (
+      <img
+        src={resolveProjectIconImageSrc(spec.src)}
+        alt=""
+        aria-hidden="true"
+        data-project-icon-kind="image"
+        className={cn("size-4 shrink-0 rounded-[4px] object-cover", className)}
+      />
+    );
+  }
 
   if (spec.kind === "emoji") {
     return (

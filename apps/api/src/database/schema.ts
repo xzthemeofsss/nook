@@ -542,6 +542,33 @@ export const projectTable = pgTable(
   ],
 );
 
+export const projectIconTable = pgTable(
+  "project_icon",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .unique("project_icon_project_id_unique")
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    data: bytea("data").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("project_icon_projectId_idx").on(table.projectId)],
+);
+
 export const workspaceMemberAccessTable = pgTable(
   "workspace_member_access",
   {

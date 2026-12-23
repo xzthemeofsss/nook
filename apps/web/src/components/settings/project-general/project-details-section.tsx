@@ -1,15 +1,18 @@
+import { ImageUp } from "lucide-react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { ProjectIconPicker } from "@/components/project-icon/project-icon-picker";
 import { ProjectBackgroundRow } from "@/components/settings/project-general/project-background-row";
 import type { ProjectFormValues } from "@/components/settings/project-general/project-form-values";
-import { ProjectIconPicker } from "@/components/project-icon/project-icon-picker";
 import { SettingsCard } from "@/components/settings/settings-card";
 import { SettingsFormRow } from "@/components/settings/settings-form-row";
 import { SettingsRow } from "@/components/settings/settings-row";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Form, FormField } from "@/components/ui/form";
-import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import useUploadProjectIcon from "@/hooks/mutations/project/use-upload-project-icon";
+import { toast } from "@/lib/toast";
 import type { ProjectWithTasks } from "@/types/project";
 
 type ProjectDetailsSectionProps = {
@@ -26,6 +29,25 @@ export function ProjectDetailsSection({
   const { t } = useTranslation();
   const slug = useWatch({ control: form.control, name: "slug" });
   const icon = useWatch({ control: form.control, name: "icon" });
+  const { mutateAsync: uploadProjectIcon, isPending: isUploadingIcon } =
+    useUploadProjectIcon(project?.workspaceId);
+
+  const handleUploadIcon = async (file: File) => {
+    if (!project?.id) return false;
+    try {
+      const saved = await uploadProjectIcon({ projectId: project.id, file });
+      form.setValue("icon", saved.url, { shouldDirty: false });
+      toast.success(t("common:projectIcon.uploadSuccess"), { icon: ImageUp });
+      return true;
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("common:projectIcon.uploadError"),
+      );
+      return false;
+    }
+  };
 
   return (
     <SettingsSection title={t("settings:projectGeneral.projectInfoTitle")}>
@@ -110,6 +132,8 @@ export function ProjectDetailsSection({
               <ProjectIconPicker
                 value={icon}
                 disabled={!canEdit}
+                isUploadingImage={isUploadingIcon}
+                onSelectImage={project?.id ? handleUploadIcon : undefined}
                 onChange={(next) =>
                   form.setValue("icon", next, {
                     shouldDirty: true,

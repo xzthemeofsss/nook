@@ -1,7 +1,12 @@
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { projectTable } from "../../database/schema";
+import { projectIconTable, projectTable } from "../../database/schema";
+import {
+  extractProjectIconId,
+  isUploadedProjectIconUrl,
+  PROJECT_ICON_URL_PREFIX,
+} from "../icon";
 import {
   findProjectKeyConflict,
   isSameProjectKey,
@@ -57,6 +62,32 @@ async function updateProject(
       }
     }
 
+    if (icon.startsWith(PROJECT_ICON_URL_PREFIX)) {
+      const iconId = extractProjectIconId(icon);
+      if (!iconId) {
+        throw new HTTPException(400, {
+          message: "Invalid uploaded project icon reference",
+        });
+      }
+      if (icon !== existingProject.icon) {
+        const [ownedIcon] = await tx
+          .select({ id: projectIconTable.id })
+          .from(projectIconTable)
+          .where(
+            and(
+              eq(projectIconTable.id, iconId),
+              eq(projectIconTable.projectId, id),
+            ),
+          )
+          .limit(1);
+        if (!ownedIcon) {
+          throw new HTTPException(400, {
+            message: "Invalid uploaded project icon reference",
+          });
+        }
+      }
+    }
+
     const [updatedProject] = await tx
       .update(projectTable)
       .set({
@@ -69,6 +100,15 @@ async function updateProject(
       })
       .where(eq(projectTable.id, id))
       .returning();
+
+    if (
+      isUploadedProjectIconUrl(existingProject.icon) &&
+      icon !== existingProject.icon
+    ) {
+      await tx
+        .delete(projectIconTable)
+        .where(eq(projectIconTable.projectId, id));
+    }
 
     return updatedProject;
   });
