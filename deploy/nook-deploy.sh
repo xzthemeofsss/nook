@@ -13,6 +13,7 @@ LOCK_DIR="${TMPDIR:-/tmp}/nook-deploy.lock"
 LOCK_OWNED=0
 SSH_CONTROL_PATH="${TMPDIR:-/tmp}/nook-deploy-ssh-$$.sock"
 SSH_OPTS=(-o ControlMaster=auto -o ControlPersist=30 -o "ControlPath=$SSH_CONTROL_PATH")
+ACTIVE_CHILD_PIDS=()
 
 SERVER_PATHS=(apps packages plugins i18n justfile deploy pnpm-lock.yaml pnpm-workspace.yaml patches package.json)
 API_WORKSPACE_PACKAGES=(email permissions importers mcp plugin-sdk plugin-loader cli)
@@ -23,6 +24,10 @@ die() {
 }
 
 cleanup() {
+  if [[ "${#ACTIVE_CHILD_PIDS[@]}" -gt 0 ]]; then
+    kill "${ACTIVE_CHILD_PIDS[@]}" >/dev/null 2>&1 || true
+    ACTIVE_CHILD_PIDS=()
+  fi
   if [[ -S "$SSH_CONTROL_PATH" ]]; then
     ssh -o "ControlPath=$SSH_CONTROL_PATH" -O exit "$PVE_HOST" >/dev/null 2>&1 || true
   fi
@@ -86,6 +91,14 @@ compute_deps_hash() {
   done | sha256_stdin
 }
 
+run_pnpm() {
+  if [[ "${CI:-}" == "true" ]] && command -v pnpm >/dev/null 2>&1; then
+    pnpm "$@"
+  else
+    corepack pnpm "$@"
+  fi
+}
+
 ensure_deps() {
   local lock_hash stored_hash=""
   lock_hash="$(sha256_stdin < pnpm-lock.yaml)"
@@ -94,7 +107,7 @@ ensure_deps() {
   fi
   if [[ ! -d node_modules || "$lock_hash" != "$stored_hash" ]]; then
     echo "==> Installing local dependencies..."
-    HUSKY=0 corepack pnpm install --frozen-lockfile --prefer-offline
+    HUSKY=0 run_pnpm install --frozen-lockfile --prefer-offline
     printf '%s\n' "$lock_hash" > node_modules/.nook-lock-hash
   fi
 }
@@ -435,6 +448,7 @@ run_parallel_jobs() {
     names+=("$name")
     "$fn" >"$log_dir/$idx.log" 2>&1 &
     pids+=($!)
+    ACTIVE_CHILD_PIDS+=($!)
     idx=$((idx + 1))
   done
 
@@ -446,8 +460,167 @@ run_parallel_jobs() {
       failed=1
     fi
   done
+  ACTIVE_CHILD_PIDS=()
   rm -rf "$log_dir"
   [[ "$failed" -eq 0 ]] || exit 1
+}
+
+RELEASE_CHANNEL="web"
+RELEASE_NEED_DB_BACKUP=0
+
+resolve_release_plan() {
+  local channel="${1:-auto}"
+  local last_tag changed_files=""
+  RELEASE_NEED_DB_BACKUP=0
+
+  last_tag="$(git tag -l 'deploy/*' --sort=-creatordate | head -n 1)"
+  if [[ -n "$last_tag" ]]; then
+    changed_files="$(git diff --name-only "$last_tag..HEAD")"
+    echo "==> Changes since $last_tag:"
+    if [[ -n "$changed_files" ]]; then
+      printf '    %s\n' $changed_files
+    else
+      echo "    (none)"
+    fi
+  else
+    echo "==> First versioned release (no previous deploy/* tag)"
+  fi
+
+  if [[ "$channel" == "auto" ]]; then
+    if [[ -z "$last_tag" ]] || printf '%s\n' "$changed_files" | grep -qE '^(apps/api/|packages/|plugins/|pnpm-lock\.yaml|pnpm-workspace\.yaml|patches/|package\.json)'; then
+      channel="full"
+    else
+      channel="web"
+    fi
+  fi
+
+  if [[ "$channel" == "full" ]] && printf '%s\n' "$changed_files" | grep -qE '^apps/api/drizzle/'; then
+    RELEASE_NEED_DB_BACKUP=1
+  fi
+
+  RELEASE_CHANNEL="$channel"
+  echo "==> Selected channel: $RELEASE_CHANNEL"
+}
+
+cmd_build_artifact() {
+  local output_path="${1:-}"
+  [[ -n "$output_path" ]] || die "Usage: $0 build-artifact <output.tar.gz> [--web|--full] [--skip-checks]"
+  shift
+
+  local channel="auto"
+  local skip_checks=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --web) channel="web" ;;
+      --full) channel="full" ;;
+      --skip-checks) skip_checks=1 ;;
+      *) die "Unknown flag for build-artifact: $1" ;;
+    esac
+    shift
+  done
+
+  resolve_release_plan "$channel"
+  channel="$RELEASE_CHANNEL"
+
+  ensure_deps
+  if [[ "$channel" == "full" ]]; then
+    build_dependencies
+  else
+    ensure_workspace_packages
+  fi
+
+  local jobs=()
+  if [[ "$skip_checks" -eq 0 ]]; then
+    jobs+=("typecheck:web" typecheck_web)
+    if [[ "$channel" == "full" ]]; then
+      jobs+=("typecheck:api" typecheck_api)
+    fi
+  fi
+  if [[ "$channel" == "full" ]]; then
+    jobs+=("build:api" build_api_bundle)
+  fi
+  jobs+=("build:web" build_web_bundle)
+
+  echo "==> Running checks and builds in parallel..."
+  run_parallel_jobs "${jobs[@]}"
+
+  local commit_sha meta_file
+  commit_sha="$(git rev-parse HEAD)"
+  meta_file="release-meta.env"
+  cat > "$meta_file" <<EOF
+CHANNEL=$channel
+NEED_DB_BACKUP=$RELEASE_NEED_DB_BACKUP
+COMMIT_SHA=$commit_sha
+EOF
+
+  local tar_entries=("$meta_file" "apps/web/dist")
+  if [[ "$channel" == "full" ]]; then
+    tar_entries+=("apps/api/dist" "plugins/gantt/dist")
+    for pkg in "${API_WORKSPACE_PACKAGES[@]}"; do
+      tar_entries+=("packages/$pkg/dist")
+    done
+  fi
+
+  mkdir -p "$(dirname "$output_path")"
+  tar -czf "$output_path" "${tar_entries[@]}"
+  rm -f "$meta_file"
+  echo "==> Packaged $channel release artifact for ${commit_sha:0:7}:"
+  ls -lh "$output_path"
+}
+
+cmd_deploy_artifact() {
+  local input_path="${1:-}"
+  [[ -n "$input_path" ]] || die "Usage: $0 deploy-artifact <input.tar.gz> [--reinstall-deps]"
+  [[ -f "$input_path" ]] || die "Artifact not found: $input_path"
+  shift
+
+  local force_reinstall=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --reinstall-deps) force_reinstall=1 ;;
+      *) die "Unknown flag for deploy-artifact: $1" ;;
+    esac
+    shift
+  done
+
+  acquire_lock
+
+  echo "==> Extracting release artifact $input_path..."
+  tar -xzf "$input_path"
+
+  [[ -f release-meta.env ]] || die "Artifact is missing release-meta.env"
+  local CHANNEL="" NEED_DB_BACKUP=0 COMMIT_SHA=""
+  # shellcheck disable=SC1091
+  . ./release-meta.env
+  rm -f release-meta.env
+
+  local head_sha
+  head_sha="$(git rev-parse HEAD)"
+  if [[ "$COMMIT_SHA" != "$head_sha" ]]; then
+    die "Artifact commit ($COMMIT_SHA) does not match checked out HEAD ($head_sha)"
+  fi
+
+  echo "==> Deploying prebuilt $CHANNEL artifact for ${head_sha:0:7} (db backup: $NEED_DB_BACKUP)..."
+
+  if [[ "$NEED_DB_BACKUP" -eq 1 ]]; then
+    backup_db
+  fi
+
+  local stamp sha version_tag
+  stamp="$(date +%Y%m%d-%H%M)"
+  sha="$(git rev-parse --short=7 HEAD)"
+  version_tag="${stamp}-${sha}"
+
+  if [[ "$CHANNEL" == "full" ]]; then
+    deploy_full_payload "$version_tag" 1 "$force_reinstall"
+  elif [[ "$CHANNEL" == "web" ]]; then
+    deploy_web_payload "$version_tag" 1
+  else
+    die "Unknown artifact channel: $CHANNEL"
+  fi
+
+  git tag -f "deploy/${version_tag}" HEAD
+  echo "==> Tagged local commit: deploy/${version_tag}"
 }
 
 cmd_release() {
@@ -482,33 +655,9 @@ cmd_release() {
     [[ -z "$untracked" ]] || die "Untracked server/web files found:\n$untracked"
   fi
 
-  local last_tag changed_files="" need_db_backup=0
-  last_tag="$(git tag -l 'deploy/*' --sort=-creatordate | head -n 1)"
-  if [[ -n "$last_tag" ]]; then
-    changed_files="$(git diff --name-only "$last_tag..HEAD")"
-    echo "==> Changes since $last_tag:"
-    if [[ -n "$changed_files" ]]; then
-      printf '    %s\n' $changed_files
-    else
-      echo "    (none)"
-    fi
-  else
-    echo "==> First versioned release (no previous deploy/* tag)"
-  fi
-
-  if [[ "$channel" == "auto" ]]; then
-    if printf '%s\n' "$changed_files" | grep -qE '^(apps/api/|packages/|plugins/|pnpm-lock\.yaml|pnpm-workspace\.yaml|patches/|package\.json)'; then
-      channel="full"
-    else
-      channel="web"
-    fi
-  fi
-
-  if [[ "$channel" == "full" ]] && printf '%s\n' "$changed_files" | grep -qE '^apps/api/drizzle/'; then
-    need_db_backup=1
-  fi
-
-  echo "==> Selected channel: $channel"
+  resolve_release_plan "$channel"
+  channel="$RELEASE_CHANNEL"
+  local need_db_backup="$RELEASE_NEED_DB_BACKUP"
 
   ensure_deps
   if [[ "$channel" == "full" ]]; then
@@ -677,11 +826,13 @@ cmd_logs() {
 
 case "${1:-}" in
   release) shift; cmd_release "$@" ;;
+  build-artifact) shift; cmd_build_artifact "$@" ;;
+  deploy-artifact) shift; cmd_deploy_artifact "$@" ;;
   preview) shift; cmd_preview "$@" ;;
   rollback) shift; cmd_rollback "$@" ;;
   backup-db) backup_db ;;
   releases) cmd_releases ;;
   status) cmd_status ;;
   logs) cmd_logs ;;
-  *) die "Usage: $0 {release|preview|rollback|backup-db|releases|status|logs}" ;;
+  *) die "Usage: $0 {release|build-artifact|deploy-artifact|preview|rollback|backup-db|releases|status|logs}" ;;
 esac

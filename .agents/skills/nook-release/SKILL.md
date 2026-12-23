@@ -14,7 +14,7 @@ Production runs natively on **PVE CT 136** (`192.168.31.137`, `/opt/nook`, 2 vCP
 - **Web**: Static assets served directly by native **Caddy** from `/opt/nook/web/current` (`https://nook.neight.site`). Caddy proxies `/api/*` and `/.well-known/oauth-*` to `127.0.0.1:1337`, and `/nook-uploads/*` to MinIO (`192.168.31.142:9000`).
 - **Database**: Shared **PostgreSQL 16** on **PVE CT 111** (`192.168.31.241:5432`, dedicated role and database `nook`).
 
-Deploys run automatically via GitHub Actions ([deploy-nook.yml](../../../.github/workflows/deploy-nook.yml)) on **PVE CT 137** (`nook-runner`, `192.168.31.138`, 4 vCPU / 4 GiB RAM, labels `self-hosted,linux,x64,nook`) whenever commits land on `origin/main`, or manually from the local Mac via [justfile](../../../justfile) and [deploy/nook-deploy.sh](../../../deploy/nook-deploy.sh).
+Deploys run automatically via GitHub Actions ([deploy-nook.yml](../../../.github/workflows/deploy-nook.yml)) whenever commits land on `origin/main`: `build` runs on GitHub-hosted `ubuntu-latest` (typecheck + API/Web bundle -> artifact), and `deploy` runs on **PVE CT 137** (`nook-runner`, `192.168.31.138`, labels `self-hosted,linux,x64,nook`) to push the prebuilt artifact over LAN to CT 136 without building on PVE. You can also deploy manually from the local Mac via [justfile](../../../justfile) and [deploy/nook-deploy.sh](../../../deploy/nook-deploy.sh).
 
 ## Rules
 
