@@ -96,7 +96,7 @@ wait_healthy() {
     cd $REMOTE_DIR
     echo '==> Waiting for kaneo health check...'
     for i in \$(seq 1 45); do
-      if wget -Y off -qO- http://127.0.0.1:5173/api/health >/dev/null 2>&1; then
+      if wget -Y off -T 5 -qO- http://127.0.0.1:5173/api/health >/dev/null 2>&1; then
         echo '==> API is healthy'
         break
       fi
@@ -215,37 +215,65 @@ deploy_full_payload() {
   mkdir -p "$stage/web-dist" "$stage/app/apps/api" "$stage/app/packages" "$stage/app/plugins/gantt"
   cp -R apps/web/dist/. "$stage/web-dist/"
   cp apps/web/nginx.kaneo.conf "$stage/nginx.kaneo.conf"
+  cp apps/api/package.json "$stage/app/apps/api/package.json"
   cp -R apps/api/dist "$stage/app/apps/api/dist"
   cp -R apps/api/drizzle "$stage/app/apps/api/drizzle"
   for pkg in email permissions importers mcp plugin-sdk plugin-loader cli; do
     mkdir -p "$stage/app/packages/$pkg"
+    cp "packages/$pkg/package.json" "$stage/app/packages/$pkg/package.json"
     cp -R "packages/$pkg/dist" "$stage/app/packages/$pkg/dist"
   done
+  cp plugins/gantt/package.json "$stage/app/plugins/gantt/package.json"
   cp -R plugins/gantt/dist "$stage/app/plugins/gantt/dist"
+
+  cat > "$stage/Dockerfile" <<EOF
+FROM $BASE_IMAGE
+USER root
+RUN rm -rf /usr/share/nginx/html/* /app/apps/api/dist /app/apps/api/drizzle
+COPY --chown=appuser:appuser web-dist /usr/share/nginx/html
+COPY --chown=appuser:appuser nginx.kaneo.conf /etc/nginx/conf.d/default.conf
+COPY --chown=appuser:appuser app/apps/api/package.json /app/apps/api/package.json
+COPY --chown=appuser:appuser app/apps/api/dist /app/apps/api/dist
+COPY --chown=appuser:appuser app/apps/api/drizzle /app/apps/api/drizzle
+COPY --chown=appuser:appuser app/packages/email/package.json /app/packages/email/package.json
+COPY --chown=appuser:appuser app/packages/email/dist /app/packages/email/dist
+COPY --chown=appuser:appuser app/packages/permissions/package.json /app/packages/permissions/package.json
+COPY --chown=appuser:appuser app/packages/permissions/dist /app/packages/permissions/dist
+COPY --chown=appuser:appuser app/packages/importers/package.json /app/packages/importers/package.json
+COPY --chown=appuser:appuser app/packages/importers/dist /app/packages/importers/dist
+COPY --chown=appuser:appuser app/packages/mcp/package.json /app/packages/mcp/package.json
+COPY --chown=appuser:appuser app/packages/mcp/dist /app/packages/mcp/dist
+COPY --chown=appuser:appuser app/packages/plugin-sdk/package.json /app/packages/plugin-sdk/package.json
+COPY --chown=appuser:appuser app/packages/plugin-sdk/dist /app/packages/plugin-sdk/dist
+COPY --chown=appuser:appuser app/packages/plugin-loader/package.json /app/packages/plugin-loader/package.json
+COPY --chown=appuser:appuser app/packages/plugin-loader/dist /app/packages/plugin-loader/dist
+COPY --chown=appuser:appuser app/packages/cli/package.json /app/packages/cli/package.json
+COPY --chown=appuser:appuser app/packages/cli/dist /app/packages/cli/dist
+COPY --chown=appuser:appuser app/plugins/gantt/package.json /app/plugins/gantt/package.json
+COPY --chown=appuser:appuser app/plugins/gantt/dist /app/plugins/gantt/dist
+RUN mkdir -p /app/apps/api/node_modules/@kaneo /app/packages/plugin-loader/node_modules/@kaneo && \\
+  ln -sfn ../../../../packages/plugin-sdk /app/apps/api/node_modules/@kaneo/plugin-sdk && \\
+  ln -sfn ../../../../packages/plugin-loader /app/apps/api/node_modules/@kaneo/plugin-loader && \\
+  ln -sfn ../../../../plugins/gantt /app/apps/api/node_modules/@kaneo/gantt && \\
+  ln -sfn ../../../plugin-sdk /app/packages/plugin-loader/node_modules/@kaneo/plugin-sdk && \\
+  semver_dir=\$(ls -d /app/node_modules/.pnpm/semver@*/node_modules/semver 2>/dev/null | head -n 1) && \\
+  if [ -n "\$semver_dir" ]; then \\
+    ln -sfn "\$semver_dir" /app/apps/api/node_modules/semver && \\
+    ln -sfn "\$semver_dir" /app/packages/plugin-loader/node_modules/semver; \\
+  fi && \\
+  chown -h appuser:appuser /app/apps/api/node_modules/@kaneo/plugin-sdk /app/apps/api/node_modules/@kaneo/plugin-loader /app/apps/api/node_modules/@kaneo/gantt /app/packages/plugin-loader/node_modules/@kaneo/plugin-sdk
+USER 1001:0
+RUN cd /app/apps/api && \\
+  node -e "const fs=require('fs');for(const m of ['email','permissions','importers','plugin-sdk','plugin-loader','gantt']){fs.accessSync('node_modules/@kaneo/'+m+'/dist/index.js')}fs.accessSync('node_modules/@kaneo/gantt/dist/web/index.js');fs.accessSync('/app/packages/cli/dist/kaneo.mjs')" && \\
+  node -e "require.resolve('semver')" && \\
+  node --input-type=module -e "import '@kaneo/plugin-loader'; import '@kaneo/plugin-sdk'; import { registerTools } from '@kaneo/mcp/tools'; if (typeof registerTools !== 'function') process.exit(1)"
+EOF
 
   echo "==> Building $target_image on $PVE_HOST CT $CT_ID (FROM $BASE_IMAGE, full stack, bundle $expected_entry)..."
   tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
     rm -rf $REMOTE_DIR/build
     mkdir -p $REMOTE_DIR/build
     tar -xzf - -C $REMOTE_DIR/build
-    cat > $REMOTE_DIR/build/Dockerfile <<\"EOF\"
-FROM $BASE_IMAGE
-USER root
-RUN rm -rf /usr/share/nginx/html/* /app/apps/api/dist /app/apps/api/drizzle
-COPY --chown=appuser:appuser web-dist /usr/share/nginx/html
-COPY --chown=appuser:appuser nginx.kaneo.conf /etc/nginx/conf.d/default.conf
-COPY --chown=appuser:appuser app/apps/api/dist /app/apps/api/dist
-COPY --chown=appuser:appuser app/apps/api/drizzle /app/apps/api/drizzle
-COPY --chown=appuser:appuser app/packages/email/dist /app/packages/email/dist
-COPY --chown=appuser:appuser app/packages/permissions/dist /app/packages/permissions/dist
-COPY --chown=appuser:appuser app/packages/importers/dist /app/packages/importers/dist
-COPY --chown=appuser:appuser app/packages/mcp/dist /app/packages/mcp/dist
-COPY --chown=appuser:appuser app/packages/plugin-sdk/dist /app/packages/plugin-sdk/dist
-COPY --chown=appuser:appuser app/packages/plugin-loader/dist /app/packages/plugin-loader/dist
-COPY --chown=appuser:appuser app/packages/cli/dist /app/packages/cli/dist
-COPY --chown=appuser:appuser app/plugins/gantt/dist /app/plugins/gantt/dist
-USER 1001:0
-EOF
     docker build -t $target_image $REMOTE_DIR/build
     rm -rf $REMOTE_DIR/build
   '"
