@@ -1,6 +1,7 @@
-import { CopyIcon, ExternalLinkIcon, SquareTerminal } from "lucide-react";
+import { CopyIcon, ExternalLinkIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import { generateLink } from "@/lib/generate-link";
 import {
   buildNewT3CodeLaunchTarget,
@@ -141,7 +142,7 @@ export function useT3CodeTaskActions({
               ? t("tasks:t3Code.openingThread")
               : t("tasks:t3Code.opening");
         toast.message(message, {
-          icon: mode === "web" ? ExternalLinkIcon : SquareTerminal,
+          icon: mode === "web" ? ExternalLinkIcon : T3CodeIcon,
           action: {
             label: t("tasks:t3Code.fallbackCopyPrompt"),
             onClick: () => {

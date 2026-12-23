@@ -1,12 +1,7 @@
 import type { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
-import { GitBranch, Link2, SquareTerminal } from "lucide-react";
+import { GitBranch, Link2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import useExternalLinks from "@/hooks/queries/external-link/use-external-links";
 import useGetGithubIntegration from "@/hooks/queries/github-integration/use-get-github-integration";
 import useGetGitlabIntegration from "@/hooks/queries/gitlab-integration/use-get-gitlab-integration";
@@ -60,24 +55,13 @@ export function TaskHeaderActions({
 
   return (
     <div className="flex items-center gap-1">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="outline"
-              size="xs"
-              aria-label={t3CodeLabel}
-              disabled={!t3Code.primaryTarget}
-              onClick={t3Code.launchPrimary}
-              className="gap-1.5 text-muted-foreground hover:text-foreground"
-            />
-          }
-        >
-          <SquareTerminal />
-          <span className="max-sm:hidden">T3 Code</span>
-        </TooltipTrigger>
-        <TooltipContent>{t3CodeLabel}</TooltipContent>
-      </Tooltip>
+      <HeaderIconButton
+        label={t3CodeLabel}
+        disabled={!t3Code.primaryTarget}
+        onClick={t3Code.launchPrimary}
+      >
+        <T3CodeIcon />
+      </HeaderIconButton>
       <HeaderIconButton
         label={t("tasks:properties.copyTaskLink")}
         shortcutId="copyTaskUrl"

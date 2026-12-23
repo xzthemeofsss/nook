@@ -1,8 +1,9 @@
-import { ChevronRight, FolderGit, Link, SquareTerminal, X } from "lucide-react";
+import { ChevronRight, FolderGit, Link, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { GitlabIcon } from "@/components/icons/gitlab-icon";
+import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import { SectionAddButton } from "@/components/task/sections/section-add-button";
 import { SectionHeader } from "@/components/task/sections/section-header";
 import { sectionRowClass } from "@/components/task/sections/section-row-class";
@@ -250,7 +251,7 @@ export function ExternalLinksAccordion({
                         className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch outline-none focus-visible:underline"
                       >
                         {isT3Code ? (
-                          <SquareTerminal className="size-3.5 shrink-0 text-muted-foreground" />
+                          <T3CodeIcon className="size-3.5 shrink-0 text-muted-foreground" />
                         ) : isGiteaResourceLink(link) ? (
                           <FolderGit className="size-3.5 shrink-0 text-muted-foreground" />
                         ) : isGitlabResourceLink(link) ? (

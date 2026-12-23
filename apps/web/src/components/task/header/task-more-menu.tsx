@@ -10,11 +10,11 @@ import {
   HashIcon,
   LinkIcon,
   PlusIcon,
-  SquareTerminal,
   Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import ConvertTaskToProjectModal from "@/components/shared/modals/convert-task-to-project-modal";
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { Button } from "@/components/ui/button";
@@ -88,7 +88,7 @@ export function TaskMoreMenu({
             disabled={!t3Code.primaryTarget}
             onClick={t3Code.launchPrimary}
           >
-            <SquareTerminal />
+            <T3CodeIcon />
             {t3Code.hasLinkedThread
               ? t("tasks:t3Code.openThread")
               : t("tasks:t3Code.run")}

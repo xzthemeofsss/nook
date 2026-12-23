@@ -8,12 +8,12 @@ import {
   FolderKanban,
   LinkIcon,
   Plus,
-  SquareTerminal,
   Trash2,
   UserRound,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   ContextMenuCheckboxItem,
@@ -232,7 +232,7 @@ export default function TaskCardContextMenuContent({
           className="[&>svg]:mx-0"
           onClick={t3Code.launchPrimary}
         >
-          <SquareTerminal className="size-3.5 text-muted-foreground" />
+          <T3CodeIcon className="size-3.5 text-muted-foreground" />
           <span>
             {t3Code.hasLinkedThread
               ? t("tasks:t3Code.openThread")

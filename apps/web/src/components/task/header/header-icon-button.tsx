@@ -12,6 +12,7 @@ import type { ShortcutId } from "@/lib/shortcuts/catalog";
 type HeaderIconButtonProps = {
   label: string;
   shortcutId?: ShortcutId;
+  disabled?: boolean;
   onClick?: () => void;
   className?: string;
   children: ReactNode;
@@ -20,6 +21,7 @@ type HeaderIconButtonProps = {
 export function HeaderIconButton({
   label,
   shortcutId,
+  disabled,
   onClick,
   className,
   children,
@@ -32,6 +34,7 @@ export function HeaderIconButton({
             variant="ghost"
             size="icon-sm"
             aria-label={label}
+            disabled={disabled}
             onClick={onClick}
             className={cn(
               "text-muted-foreground hover:text-foreground [&_svg]:size-[15px]",
