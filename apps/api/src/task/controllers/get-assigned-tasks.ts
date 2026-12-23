@@ -1,14 +1,4 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNull,
-  ne,
-  sql,
-} from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import db from "../../database";
 import {
   columnTable,
@@ -17,7 +7,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
-import { taskIsCompleted } from "../task-is-completed";
+import { taskIsOpen } from "../task-is-completed";
 
 // Home and My tasks render this list whole, so it stays one bounded page.
 export const ASSIGNED_TASKS_LIMIT = 100;
@@ -39,12 +29,7 @@ async function getAssignedTasks(
     eq(projectTable.workspaceId, workspaceId),
     isNull(projectTable.archivedAt),
     eq(taskTable.userId, userId),
-    ne(taskTable.status, "archived"),
-    sql`not coalesce((
-      select ${columnTable.isFinal} from ${columnTable}
-      where ${columnTable.id} = ${taskTable.columnId}
-        and ${columnTable.projectId} = ${taskTable.projectId}
-    ), ${taskIsCompleted})`,
+    taskIsOpen,
     projectAccessCondition(userId, projectTable.id),
   );
 

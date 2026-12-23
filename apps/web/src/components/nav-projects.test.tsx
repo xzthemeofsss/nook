@@ -28,6 +28,14 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   writeText: vi.fn(),
+  projects: [
+    {
+      id: "proj-1",
+      name: "Alpha Project",
+      icon: "Layout",
+      statistics: { completionPercentage: 50, totalTasks: 6, openTasks: 3 },
+    },
+  ],
 }));
 
 vi.mock("@tanstack/react-query", () => ({
@@ -59,14 +67,7 @@ vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
 
 vi.mock("@/hooks/queries/project/use-get-projects", () => ({
   default: () => ({
-    data: [
-      {
-        id: "proj-1",
-        name: "Alpha Project",
-        icon: "Layout",
-        statistics: { completionPercentage: 50 },
-      },
-    ],
+    data: mocks.projects,
   }),
 }));
 
@@ -125,6 +126,14 @@ function openMoreMenu() {
 describe("NavProjects row menus", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.projects = [
+      {
+        id: "proj-1",
+        name: "Alpha Project",
+        icon: "Layout",
+        statistics: { completionPercentage: 50, totalTasks: 6, openTasks: 3 },
+      },
+    ];
     mocks.canDeleteProjects.mockReturnValue(true);
     mocks.deleteProject.mockResolvedValue({});
     Object.defineProperty(Element.prototype, "getAnimations", {
@@ -266,4 +275,58 @@ describe("NavProjects row menus", () => {
       );
     },
   );
+
+  it("renders open task counts with tabular-nums, caps at 99+, and keeps zero quiet without progress rings", () => {
+    mocks.projects = [
+      {
+        id: "proj-1",
+        name: "Alpha Project",
+        icon: "Layout",
+        statistics: { completionPercentage: 50, totalTasks: 6, openTasks: 3 },
+      },
+      {
+        id: "proj-2",
+        name: "Zero Project",
+        icon: "Layout",
+        statistics: { completionPercentage: 100, totalTasks: 4, openTasks: 0 },
+      },
+      {
+        id: "proj-3",
+        name: "Busy Project",
+        icon: "Layout",
+        statistics: {
+          completionPercentage: 10,
+          totalTasks: 130,
+          openTasks: 120,
+        },
+      },
+    ];
+
+    const { container } = renderNavProjects();
+    const counts = container.querySelectorAll(
+      '[data-slot="project-task-count"]',
+    );
+
+    expect(counts).toHaveLength(3);
+    expect(counts[0]).toHaveTextContent("3");
+    expect(counts[0]).not.toHaveAttribute("aria-hidden", "true");
+    expect(counts[0]?.className).toContain("tabular-nums");
+    expect(counts[0]?.className).toContain("group-hover/menu-item:opacity-0");
+    expect(counts[0]?.className).toContain(
+      "group-focus-within/menu-item:opacity-0",
+    );
+    expect(counts[0]?.className).toContain(
+      "group-has-data-popup-open/menu-item:opacity-0",
+    );
+
+    expect(counts[1]).toHaveTextContent("");
+    expect(counts[1]).toHaveAttribute("aria-hidden", "true");
+
+    expect(counts[2]).toHaveTextContent("99+");
+    expect(counts[2]).not.toHaveAttribute("aria-hidden", "true");
+
+    expect(container.querySelectorAll('svg[viewBox="0 0 14 14"]')).toHaveLength(
+      0,
+    );
+  });
 });

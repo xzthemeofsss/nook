@@ -36,7 +36,6 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
-import { ProjectProgress } from "@/components/project-progress";
 import { RowActionsContextMenu } from "@/components/settings/row-actions-context-menu";
 import {
   type RowAction,
@@ -321,6 +320,8 @@ export function NavProjects() {
                           : []),
                       ];
 
+                      const openTasks = project.statistics.openTasks;
+
                       return (
                         <SortableProjectItem
                           key={project.id}
@@ -331,7 +332,7 @@ export function NavProjects() {
                           <SidebarMenuButton
                             isActive={isCurrentProject(project.id)}
                             size="default"
-                            className="h-8 text-sm"
+                            className="h-8 text-sm max-md:pe-8"
                             onClick={() => handleProjectClick(project)}
                             {...boardHoverPrefetch(project.id)}
                           >
@@ -339,13 +340,18 @@ export function NavProjects() {
                             <span className="min-w-0 flex-1 truncate">
                               {project.name}
                             </span>
-                            {/* Gives way to the row menu, which sits here on hover. */}
-                            <ProjectProgress
-                              percentage={
-                                project.statistics.completionPercentage
-                              }
-                              className="text-muted-foreground max-md:hidden group-focus-within/menu-item:opacity-0 group-hover/menu-item:opacity-0 group-has-data-popup-open/menu-item:opacity-0"
-                            />
+                            {/* Reserves the right-hand slot so hover's row menu swaps in without shifting the title. */}
+                            <span
+                              aria-hidden={openTasks === 0 ? true : undefined}
+                              data-slot="project-task-count"
+                              className="flex h-4.5 min-w-4.5 shrink-0 items-center justify-center px-1 font-medium text-[11px] text-muted-foreground tabular-nums max-md:hidden group-focus-within/menu-item:opacity-0 group-hover/menu-item:opacity-0 group-has-data-popup-open/menu-item:opacity-0"
+                            >
+                              {openTasks > 0
+                                ? openTasks > 99
+                                  ? "99+"
+                                  : openTasks
+                                : null}
+                            </span>
                           </SidebarMenuButton>
 
                           <RowActionsMenu

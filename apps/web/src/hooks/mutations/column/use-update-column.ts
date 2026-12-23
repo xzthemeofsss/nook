@@ -28,6 +28,9 @@ export function useUpdateColumn() {
           queryKey: ["tasks", variables.projectId],
           refetchType: "all",
         }),
+        queryClient.invalidateQueries({
+          queryKey: ["projects"],
+        }),
       ]);
     },
   });

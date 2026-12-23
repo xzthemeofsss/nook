@@ -35,6 +35,9 @@ export const projectStatisticsSchema = z
   .object({
     completionPercentage: z.number(),
     totalTasks: z.number(),
+    openTasks: z.number().openapi({
+      description: "Count of non-archived tasks outside final columns.",
+    }),
     dueDate: nullableResponseTimestamp.openapi({
       description: "The soonest due date among the project's open tasks.",
     }),

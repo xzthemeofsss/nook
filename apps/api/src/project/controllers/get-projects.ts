@@ -2,16 +2,19 @@ import { and, count, eq, isNull, min, sql } from "drizzle-orm";
 import db from "../../database";
 import { projectTable, taskTable } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
+import { taskIsOpen } from "../../task/task-is-completed";
 
 type ProjectStatistics = {
   completionPercentage: number;
   totalTasks: number;
+  openTasks: number;
   dueDate: Date | null;
 };
 
 const EMPTY_STATISTICS: ProjectStatistics = {
   completionPercentage: 0,
   totalTasks: 0,
+  openTasks: 0,
   dueDate: null,
 };
 
@@ -32,6 +35,7 @@ async function getProjectStatistics(
     .select({
       projectId: taskTable.projectId,
       totalTasks: count(),
+      openTasks: count(sql`case when ${taskIsOpen} then 1 end`),
       completedTasks: count(
         sql`case when ${taskTable.status} in ('done', 'archived') then 1 end`,
       ),
@@ -52,10 +56,12 @@ async function getProjectStatistics(
 
   for (const row of rows) {
     const totalTasks = Number(row.totalTasks);
+    const openTasks = Number(row.openTasks);
     const completedTasks = Number(row.completedTasks);
 
     statisticsByProject.set(row.projectId, {
       totalTasks,
+      openTasks,
       completionPercentage:
         totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
       dueDate: row.dueDate ?? null,

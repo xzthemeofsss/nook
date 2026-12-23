@@ -101,6 +101,10 @@ export function createProjectMessageHandler({
       });
     }
 
+    if (message.type === "TASK_UPDATED") {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+    }
+
     if (
       (message.type === "TASK_UPDATED" || message.type === "TASK_MOVED") &&
       message.taskId
@@ -263,6 +267,7 @@ export function createProjectMessageHandler({
     }
     if (["TASK_CREATED", "TASK_DELETED", "TASK_MOVED"].includes(message.type)) {
       invalidateProjectFieldValues(queryClient, projectId);
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({
         queryKey: ["integration-sync", projectId],
       });

@@ -1044,6 +1044,10 @@
           "totalTasks": {
             "type": "number"
           },
+          "openTasks": {
+            "type": "number",
+            "description": "Count of non-archived tasks outside final columns."
+          },
           "dueDate": {
             "type": [
               "string",
@@ -1056,6 +1060,7 @@
         "required": [
           "completionPercentage",
           "totalTasks",
+          "openTasks",
           "dueDate"
         ]
       },

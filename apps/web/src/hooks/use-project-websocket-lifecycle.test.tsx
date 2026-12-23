@@ -155,6 +155,44 @@ describe("project WebSocket lifecycle", () => {
     expect(client.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["external-links", "task-a"],
     });
+    expect(client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["projects"],
+    });
+  });
+
+  it.each(["TASK_CREATED", "TASK_DELETED", "TASK_UPDATED"] as const)(
+    "refreshes project counts when %s arrives",
+    (type) => {
+      renderHook(() => useProjectWebSocket("project-a"));
+      act(() =>
+        TestSocket.instances[0].onmessage?.({
+          data: JSON.stringify({
+            type,
+            projectId: "project-a",
+            taskId: "task-a",
+          }),
+        }),
+      );
+      expect(client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["projects"],
+      });
+    },
+  );
+
+  it("does not refresh project counts on comment updates", () => {
+    renderHook(() => useProjectWebSocket("project-a"));
+    act(() =>
+      TestSocket.instances[0].onmessage?.({
+        data: JSON.stringify({
+          type: "COMMENT_UPDATED",
+          projectId: "project-a",
+          taskId: "task-a",
+        }),
+      }),
+    );
+    expect(client.invalidateQueries).not.toHaveBeenCalledWith({
+      queryKey: ["projects"],
+    });
   });
 
   it("preserves bounded exponential reconnects and active message invalidation", () => {

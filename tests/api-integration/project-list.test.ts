@@ -12,6 +12,7 @@ type ProjectListEntry = typeof schema.projectTable.$inferSelect & {
   statistics: {
     completionPercentage: number;
     totalTasks: number;
+    openTasks: number;
     dueDate: string | null;
   };
   tasks?: unknown;
@@ -89,12 +90,59 @@ describe("API integration: project list payload", () => {
     );
     const payload = (await response.json()) as ProjectListEntry[];
 
-    // done + archived count as completed: 2 of 4 => 50%
+    // done + archived count as completed: 2 of 4 => 50%; to-do + in-progress are open => 2
     expect(payload[0].statistics).toMatchObject({
       totalTasks: 4,
+      openTasks: 2,
       completionPercentage: 50,
     });
     expect(new Date(payload[0].statistics.dueDate as string)).toEqual(earliest);
+  });
+
+  it("excludes canceled, archived, and custom final columns from openTasks", async () => {
+    const member = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+
+    const [shippedColumn] = await db
+      .insert(schema.columnTable)
+      .values({
+        projectId: project.id,
+        name: "Shipped",
+        slug: "shipped",
+        position: 5,
+        isFinal: true,
+      })
+      .returning();
+
+    await seedTasks(project.id, [
+      { title: "Backlog", status: "backlog", number: 1 },
+      { title: "Planned", status: "planned", number: 2 },
+      { title: "Done", status: "done", number: 3 },
+      { title: "Canceled", status: "canceled", number: 4 },
+      { title: "Archived", status: "archived", number: 5 },
+    ]);
+    await db.insert(schema.taskTable).values({
+      projectId: project.id,
+      title: "Shipped",
+      status: "shipped",
+      columnId: shippedColumn.id,
+      number: 6,
+    });
+
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+
+    const response = await app.request(
+      `/api/project?workspaceId=${member.workspace.id}`,
+    );
+    const payload = (await response.json()) as ProjectListEntry[];
+
+    expect(payload[0].statistics).toMatchObject({
+      totalTasks: 6,
+      openTasks: 2,
+    });
   });
 
   it("reports zeroed statistics for a project with no tasks", async () => {
@@ -111,6 +159,7 @@ describe("API integration: project list payload", () => {
 
     expect(payload[0].statistics).toMatchObject({
       totalTasks: 0,
+      openTasks: 0,
       completionPercentage: 0,
       dueDate: null,
     });
@@ -147,10 +196,12 @@ describe("API integration: project list payload", () => {
     const byName = new Map(payload.map((p) => [p.name, p]));
     expect(byName.get("Alpha")?.statistics).toMatchObject({
       totalTasks: 2,
+      openTasks: 1,
       completionPercentage: 50,
     });
     expect(byName.get("Beta")?.statistics).toMatchObject({
       totalTasks: 1,
+      openTasks: 0,
       completionPercentage: 100,
     });
   });
