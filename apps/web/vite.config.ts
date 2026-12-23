@@ -6,6 +6,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import packageJson from "../../package.json";
+import { buildVersion } from "./vite-plugins/build-version";
 import { pluginRuntime } from "./vite-plugins/plugin-runtime";
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
@@ -55,6 +56,7 @@ export default defineConfig({
     tailwindcss(),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
+    buildVersion(),
     pluginRuntime(),
     // Hidden when Sentry env vars are absent so local dev does not depend on it.
     ...(uploadSourceMaps

@@ -9,12 +9,37 @@ IMAGE_REPO="nook"
 SITE_URL="${NOOK_SITE_URL:-https://nook.neight.site}"
 KEEP_IMAGES="${NOOK_KEEP_IMAGES:-5}"
 KEEP_BACKUPS="${NOOK_KEEP_BACKUPS:-10}"
+LOCK_DIR="${TMPDIR:-/tmp}/nook-deploy.lock"
+LOCK_OWNED=0
 
 SERVER_PATHS=(apps packages plugins i18n justfile deploy pnpm-lock.yaml Dockerfile.kaneo)
 
 die() {
   echo "ERROR: $*" >&2
   exit 1
+}
+
+release_lock() {
+  if [[ "$LOCK_OWNED" -eq 1 ]]; then
+    rmdir "$LOCK_DIR" 2>/dev/null || true
+    LOCK_OWNED=0
+  fi
+}
+
+acquire_lock() {
+  local waited=0
+  while ! mkdir "$LOCK_DIR" 2>/dev/null; do
+    if [[ "$waited" -eq 0 ]]; then
+      echo "==> Another deploy is in progress, waiting for lock ($LOCK_DIR)..."
+    fi
+    sleep 2
+    waited=$((waited + 2))
+    if [[ "$waited" -ge 300 ]]; then
+      die "Timed out waiting for deploy lock ($LOCK_DIR). Remove it manually if stale."
+    fi
+  done
+  LOCK_OWNED=1
+  trap release_lock EXIT INT TERM
 }
 
 remote() {
@@ -248,6 +273,7 @@ cmd_release() {
   done
 
   local branch
+  acquire_lock
   branch="$(git branch --show-current)"
   [[ "$branch" == "main" ]] || die "Releases must run from main (current: ${branch:-detached}). Use 'just deploy-preview' for branch testing."
 
@@ -323,6 +349,7 @@ cmd_release() {
 }
 
 cmd_preview() {
+  acquire_lock
   local sha target_image
   sha="$(git rev-parse --short=7 HEAD)"
   target_image="${IMAGE_REPO}:preview-${sha}"
@@ -331,6 +358,7 @@ cmd_preview() {
 }
 
 cmd_rollback() {
+  acquire_lock
   local requested="${1:-}"
   local target_image
   if [[ -n "$requested" ]]; then
@@ -357,6 +385,7 @@ cmd_rollback() {
 }
 
 cmd_rollback_upstream() {
+  acquire_lock
   echo "==> Rolling back $PVE_HOST CT $CT_ID to upstream $BASE_IMAGE..."
   switch_image "$BASE_IMAGE" 1
   wait_healthy

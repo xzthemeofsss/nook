@@ -13,9 +13,19 @@ Nook does **not** use GitHub Actions or GHCR. Production runs on **PVE CT 136** 
 ## Rules
 
 1. **Confirm before deploying to production** unless the user explicitly asked to deploy in the current turn.
-2. **Release from clean `main`** in `~/Projects/nook` (not from a feature worktree). Merge feature branches into `main` first.
+2. **Release from clean `main`** in `~/Projects/nook` (not from a feature worktree). Preserve any unrelated uncommitted work in `~/Projects/nook/desktop/`.
 3. Never build Vite inside CT 136 (2 GiB RAM will OOM). Always use the `just` recipes below.
 4. Never restart or reset `postgres` during routine deploys; `just release` recreates only `kaneo`.
+5. `deploy/nook-deploy.sh` acquires a local deploy lock automatically, so concurrent releases wait in order instead of colliding.
+
+## Worktree-to-Main Release Flow
+
+When finishing a task in a T3 worktree:
+1. Commit your verified changes on your worktree branch (`apps/`, `packages/`, `i18n/`, etc.).
+2. Rebase onto the latest local `main` inside your own worktree (`git rebase main`) and resolve any conflicts + re-run tests there.
+3. Fast-forward `main` in the main checkout: `git -C ~/Projects/nook merge --ff-only <your-branch>` (if another task merged first, re-run step 2 and retry).
+4. Release from the main checkout: `cd ~/Projects/nook && just release`.
+5. Running clients (browser and macOS Nook desktop app) automatically reload onto the new build via `/version.json` once idle.
 
 ## Commands
 

@@ -16,6 +16,7 @@ import AuthProvider from "./components/providers/auth-provider";
 import { ThemeProvider } from "./components/providers/theme-provider";
 import { ErrorBoundary } from "./components/ui/error-boundary";
 import { ShortcutListener } from "./lib/shortcuts/shortcut-listener";
+import { startAutoRefresh } from "./lib/auto-refresh";
 import { captureCheckoutIntent } from "./lib/checkout-intent";
 import { preloadRouteComponents } from "./lib/preload-route-components";
 import { AppI18nProvider } from "./lib/i18n/provider";
@@ -26,6 +27,9 @@ import { routeTree } from "./routeTree.gen";
 // router runs and strips it across the sign-up → onboarding redirect chain.
 captureCheckoutIntent();
 installPluginHost();
+if (import.meta.env.PROD) {
+  startAutoRefresh();
+}
 
 console.log(`
                      ////////  
