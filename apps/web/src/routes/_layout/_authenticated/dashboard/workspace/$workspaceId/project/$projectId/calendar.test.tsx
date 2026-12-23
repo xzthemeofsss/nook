@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
   isPending: false,
   fetchStatus: "idle",
   hideChild: false,
+  navigate: vi.fn(),
   updateTask: vi.fn(),
   projectError: false,
   relationsError: true,
@@ -53,9 +54,8 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: object) => ({
     ...options,
     useParams: () => ({ projectId: "p", workspaceId: "w" }),
-    useSearch: () => ({}),
   }),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => state.navigate,
 }));
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
@@ -121,9 +121,6 @@ vi.mock("@/components/project/views/layout-switch", () => ({
   LayoutSwitch: () => null,
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
-vi.mock("@/components/task/task-details-sheet", () => ({
-  default: () => null,
-}));
 vi.mock("@/components/calendar/calendar-toolbar", () => ({
   default: () => null,
 }));
@@ -133,9 +130,11 @@ vi.mock("@/components/project/task-filters/active-filters-bar", () => ({
 vi.mock("@/components/calendar/month-grid", () => ({
   default: ({
     tasks,
+    onOpenTask,
     onMoveTask,
   }: {
     tasks: CalendarTask[];
+    onOpenTask: (id: string) => void;
     onMoveTask?: (id: string, grabbed: Date, target: Date) => void;
   }) => (
     <div aria-label="Grid">
@@ -150,9 +149,9 @@ vi.mock("@/components/calendar/month-grid", () => ({
         </button>
       )}
       {tasks.map((task) => (
-        <p key={task.id}>
+        <button key={task.id} type="button" onClick={() => onOpenTask(task.id)}>
           {task.id}:{task.subtasks?.length ?? 0}
-        </p>
+        </button>
       ))}
     </div>
   ),
@@ -177,6 +176,7 @@ afterEach(() => {
   state.isPending = false;
   state.fetchStatus = "idle";
   state.hideChild = false;
+  state.navigate.mockReset();
   state.updateTask.mockReset();
   state.projectError = false;
   state.relationsError = true;
@@ -268,4 +268,13 @@ it("rejects a parent drop when its subtasks are filtered out", () => {
   expect(screen.getByText("parent:0")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Drop task" }));
   expect(state.updateTask).not.toHaveBeenCalled();
+});
+
+it("navigates to the task page when opening a calendar task", () => {
+  render(<Component />);
+  fireEvent.click(screen.getByRole("button", { name: "parent:0" }));
+  expect(state.navigate).toHaveBeenCalledWith({
+    to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+    params: { workspaceId: "w", projectId: "p", taskId: "parent" },
+  });
 });

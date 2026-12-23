@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Tapşırıq ID-sini kopyala",
 				"copyTaskTitle": "Tapşırıq adını kopyala",
 				"copyAsMarkdown": "Markdown kimi kopyala",
-				"peekTask": "Seçilmiş tapşırığa önbaxış",
 				"selectTask": "Tapşırığı seç",
 				"selectGroup": "Qrupdakı hamısını seç",
 				"copyPageUrl": "Səhifə URL-ni kopyala",
@@ -3387,7 +3386,6 @@
 			"subtaskOf": "Əsas tapşırıq",
 			"activity": "Fəaliyyət",
 			"noActivity": "Fəaliyyət tapılmadı",
-			"openInFullPage": "Tam səhifədə aç",
 			"titlePlaceholder": "Başlıq əlavə etmək üçün klikləyin",
 			"addDescription": "Təsvir əlavə et...",
 			"editor": {

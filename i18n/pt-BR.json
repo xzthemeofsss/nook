@@ -3134,7 +3134,6 @@
 				"copyTaskId": "Copiar ID da tarefa",
 				"copyTaskTitle": "Copiar título da tarefa",
 				"copyAsMarkdown": "Copiar como Markdown",
-				"peekTask": "Pré-visualizar tarefa em foco",
 				"selectTask": "Selecionar tarefa",
 				"selectGroup": "Selecionar tudo no grupo",
 				"copyPageUrl": "Copiar URL da página",
@@ -3441,7 +3440,6 @@
 			"subtaskOf": "Subtarefa de",
 			"activity": "Atividade",
 			"noActivity": "Nenhuma atividade encontrada",
-			"openInFullPage": "Abrir em página inteira",
 			"titlePlaceholder": "Clique para adicionar um título",
 			"addDescription": "Adicionar uma descrição...",
 			"editor": {

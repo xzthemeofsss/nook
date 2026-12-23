@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Taak-ID kopiëren",
 				"copyTaskTitle": "Taaktitel kopiëren",
 				"copyAsMarkdown": "Kopiëren als Markdown",
-				"peekTask": "Voorbeeld van gefocuste taak",
 				"selectTask": "Taak selecteren",
 				"selectGroup": "Alles in groep selecteren",
 				"copyPageUrl": "Pagina-URL kopiëren",
@@ -3387,7 +3386,6 @@
 			"subtaskOf": "Subtaak van",
 			"activity": "Activiteit",
 			"noActivity": "Geen activiteit gevonden",
-			"openInFullPage": "Openen op volledige pagina",
 			"titlePlaceholder": "Klik om een titel toe te voegen",
 			"addDescription": "Beschrijving toevoegen...",
 			"editor": {

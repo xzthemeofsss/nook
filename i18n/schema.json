@@ -12581,9 +12581,6 @@
 								"copyAsMarkdown": {
 									"type": "string"
 								},
-								"peekTask": {
-									"type": "string"
-								},
 								"selectTask": {
 									"type": "string"
 								},
@@ -12757,7 +12754,6 @@
 								"copyTaskId",
 								"copyTaskTitle",
 								"copyAsMarkdown",
-								"peekTask",
 								"selectTask",
 								"selectGroup",
 								"copyPageUrl",
@@ -13823,9 +13819,6 @@
 						"noActivity": {
 							"type": "string"
 						},
-						"openInFullPage": {
-							"type": "string"
-						},
 						"titlePlaceholder": {
 							"type": "string"
 						},
@@ -14261,7 +14254,6 @@
 						"subtaskOf",
 						"activity",
 						"noActivity",
-						"openInFullPage",
 						"titlePlaceholder",
 						"addDescription",
 						"editor"

@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import { PluginBoundary } from "@/components/plugins/plugin-boundary";
@@ -10,7 +9,6 @@ import { ActiveFiltersBar } from "@/components/project/task-filters/active-filte
 import { ProjectToolbar } from "@/components/project/toolbar/project-toolbar";
 import { TaskCount } from "@/components/project/toolbar/task-count";
 import { useProjectTaskView } from "@/components/project/toolbar/use-project-task-view";
-import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { countLayoutTasks } from "@/lib/plugins/host/count-layout-tasks";
@@ -22,25 +20,14 @@ import { pluginsForWorkspace } from "@/lib/plugins/runtime/plugins-for-workspace
 import { findContribution } from "@/lib/plugins/runtime/select-contributions";
 import { usePluginLabel } from "@/lib/plugins/runtime/use-plugin-label";
 
-type PluginViewSearchParams = {
-  taskId?: string;
-};
-
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/plugin/$pluginId/$viewId",
 )({
   component: RouteComponent,
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): PluginViewSearchParams => ({
-    taskId: typeof search.taskId === "string" ? search.taskId : undefined,
-  }),
 });
 
 function RouteComponent() {
   const { workspaceId, projectId, pluginId, viewId } = Route.useParams();
-  const { taskId } = Route.useSearch();
-  const navigate = useNavigate();
   const { plugins, isPending } = usePlugins();
   const { data: projectInfo, isPending: isProjectPending } = useGetProject({
     id: projectId,
@@ -68,10 +55,6 @@ function RouteComponent() {
     error,
   });
   const countsTask = contribution?.item.countsTask;
-
-  const handleCloseTaskSheet = useCallback(() => {
-    navigate({ to: ".", search: {}, replace: true });
-  }, [navigate]);
 
   return (
     <ProjectLayout
@@ -135,13 +118,6 @@ function RouteComponent() {
       ) : (
         <PluginPageStatus status={lookup.status} />
       )}
-
-      <TaskDetailsSheet
-        taskId={taskId}
-        projectId={projectId}
-        workspaceId={workspaceId}
-        onClose={handleCloseTaskSheet}
-      />
     </ProjectLayout>
   );
 }

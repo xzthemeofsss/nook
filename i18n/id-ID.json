@@ -3036,7 +3036,6 @@
 				"copyTaskId": "Salin ID tugas",
 				"copyTaskTitle": "Salin judul tugas",
 				"copyAsMarkdown": "Salin sebagai Markdown",
-				"peekTask": "Pratinjau tugas yang difokuskan",
 				"selectTask": "Pilih tugas",
 				"selectGroup": "Pilih semua dalam grup",
 				"copyPageUrl": "Salin URL halaman",
@@ -3333,7 +3332,6 @@
 			"subtaskOf": "Subtugas dari",
 			"activity": "Aktivitas",
 			"noActivity": "Tidak ada aktivitas ditemukan",
-			"openInFullPage": "Buka di halaman penuh",
 			"titlePlaceholder": "Klik untuk menambahkan judul",
 			"addDescription": "Tambahkan deskripsi...",
 			"editor": {

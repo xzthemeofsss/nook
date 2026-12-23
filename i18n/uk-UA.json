@@ -3183,7 +3183,6 @@
 				"copyTaskId": "Копіювати ID завдання",
 				"copyTaskTitle": "Копіювати назву завдання",
 				"copyAsMarkdown": "Копіювати як Markdown",
-				"peekTask": "Попередній перегляд вибраного завдання",
 				"selectTask": "Вибрати завдання",
 				"selectGroup": "Вибрати все в групі",
 				"copyPageUrl": "Копіювати URL сторінки",
@@ -3495,7 +3494,6 @@
 			"subtaskOf": "Підзавдання",
 			"activity": "Активність",
 			"noActivity": "Активність не знайдено",
-			"openInFullPage": "Відкрити на повну сторінку",
 			"titlePlaceholder": "Натисніть, щоб додати назву",
 			"addDescription": "Додати опис...",
 			"editor": {

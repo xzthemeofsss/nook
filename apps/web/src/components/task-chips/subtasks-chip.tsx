@@ -32,10 +32,6 @@ export function SubtasksChip({
 
   const openTask = (subtask: Pick<Task, "id" | "projectId">) => {
     setOpen(false);
-    if (subtask.projectId === task.projectId) {
-      navigate({ to: ".", search: { taskId: subtask.id } });
-      return;
-    }
     navigate({
       to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
       params: {

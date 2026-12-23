@@ -3191,7 +3191,6 @@
 				"copyTaskId": "Копировать ID задачи",
 				"copyTaskTitle": "Копировать название задачи",
 				"copyAsMarkdown": "Копировать как Markdown",
-				"peekTask": "Предпросмотр выбранной задачи",
 				"selectTask": "Выбрать задачу",
 				"selectGroup": "Выбрать все в группе",
 				"copyPageUrl": "Копировать URL страницы",
@@ -3503,7 +3502,6 @@
 			"subtaskOf": "Подзадача",
 			"activity": "Активность",
 			"noActivity": "Активность не найдена",
-			"openInFullPage": "Открыть на полной странице",
 			"titlePlaceholder": "Нажмите, чтобы добавить название",
 			"addDescription": "Добавить описание...",
 			"editor": {

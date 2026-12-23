@@ -33,9 +33,6 @@ type TaskViewShortcutsOptions = {
   onToggleAllGroups?: () => void;
 };
 
-const peekedTaskId = () =>
-  new URLSearchParams(window.location.search).get("taskId");
-
 export function useTaskViewShortcuts({
   layout,
   selection,
@@ -72,16 +69,12 @@ export function useTaskViewShortcuts({
     void prefetchTask(queryClient, taskId);
     const route = taskRoute(taskId);
     if (route) void router.preloadRoute(route).catch(() => undefined);
-    const peeked = peekedTaskId();
-    if (peeked && peeked !== taskId) {
-      navigate({ to: ".", search: { taskId }, replace: true });
-    }
-    focusTaskElement(taskId, !peeked, rowId);
+    focusTaskElement(taskId, true, rowId);
   };
 
   const step = (direction: FocusDirection) => {
     const groups = getGroups();
-    const taskId = focused() ?? peekedTaskId();
+    const taskId = focused();
     if (layout === "list" && groups.some((group) => group.rows)) {
       const next = stepRowFocus(
         groups,
@@ -109,9 +102,7 @@ export function useTaskViewShortcuts({
       if (!current) return;
       onMove(taskId, overId, current.group.id);
     }
-    requestAnimationFrame(() =>
-      focusTaskElement(taskId, !peekedTaskId(), rowId),
-    );
+    requestAnimationFrame(() => focusTaskElement(taskId, true, rowId));
   };
 
   const withFocusedGroup = (run: (group: TaskGroup) => void) => {
@@ -128,7 +119,7 @@ export function useTaskViewShortcuts({
     if (!enabled) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (isInsidePopup(event.target) || peekedTaskId()) return;
+      if (isInsidePopup(event.target)) return;
       const state = selection.getState();
       if (!state.focusedTaskId || state.selectedTaskIds.size > 0) return;
       event.preventDefault();
@@ -155,21 +146,6 @@ export function useTaskViewShortcuts({
   useShortcut("previousTask", () => step("up"), active);
   useShortcut("focusRight", () => step("right"), board);
   useShortcut("focusLeft", () => step("left"), board);
-
-  useShortcut(
-    "peekTask",
-    () => {
-      const peeked = peekedTaskId();
-      const taskId = focused() ?? peeked;
-      if (!taskId) return;
-      navigate({
-        to: ".",
-        search: peeked === taskId ? {} : { taskId },
-        replace: Boolean(peeked),
-      });
-    },
-    active,
-  );
 
   useShortcut(
     "openFocusedTask",

@@ -3036,7 +3036,6 @@
 				"copyTaskId": "複製任務 ID",
 				"copyTaskTitle": "複製任務標題",
 				"copyAsMarkdown": "複製為 Markdown",
-				"peekTask": "預覽目前任務",
 				"selectTask": "選取任務",
 				"selectGroup": "選取群組內全部",
 				"copyPageUrl": "複製頁面 URL",
@@ -3333,7 +3332,6 @@
 			"subtaskOf": "父任務",
 			"activity": "活動",
 			"noActivity": "目前沒有活動",
-			"openInFullPage": "在完整頁面中開啟",
 			"titlePlaceholder": "點擊以新增標題",
 			"addDescription": "新增描述…",
 			"editor": {

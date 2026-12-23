@@ -143,20 +143,15 @@ function TaskRow({
   };
 
   const openTask = () => {
-    const currentParams = new URLSearchParams(window.location.search);
-    const currentTaskId = currentParams.get("taskId");
-
-    if (currentTaskId === task.id) {
-      navigate({
-        to: ".",
-        search: {},
-      });
-    } else {
-      navigate({
-        to: ".",
-        search: { taskId: task.id },
-      });
-    }
+    if (!workspace) return;
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+      params: {
+        workspaceId: workspace.id,
+        projectId: task.projectId,
+        taskId: task.id,
+      },
+    });
   };
 
   const handleClick = (e: React.MouseEvent) => {
@@ -187,8 +182,7 @@ function TaskRow({
       selectRange(task.id);
       return;
     }
-    // Space activates the non-sortable repeat. Top-level rows leave Space to
-    // the view's peekTask shortcut; this view has no keyboard drag sensor.
+    // Space activates non-sortable rows; this view has no keyboard drag sensor.
     if ((isNestedRepeat || disableDragDrop) && e.key === " ") {
       e.preventDefault();
       setSelectionAnchor(task.id);

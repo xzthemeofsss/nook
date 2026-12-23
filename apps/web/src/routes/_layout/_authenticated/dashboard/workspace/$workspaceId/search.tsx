@@ -129,12 +129,12 @@ function SearchComponent() {
                       onClick={() => {
                         if (result.type === "task" && result.projectId) {
                           navigate({
-                            to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+                            to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
                             params: {
                               workspaceId,
                               projectId: result.projectId,
+                              taskId: result.id,
                             },
-                            search: { taskId: result.id },
                           });
                         }
                       }}

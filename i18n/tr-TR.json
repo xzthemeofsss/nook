@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Talep kimliğini kopyala",
 				"copyTaskTitle": "Talep başlığını kopyala",
 				"copyAsMarkdown": "Markdown olarak kopyala",
-				"peekTask": "Odaktaki talebi önizle",
 				"selectTask": "Talebi seç",
 				"selectGroup": "Gruptakilerin tümünü seç",
 				"copyPageUrl": "Sayfa URL'sini kopyala",
@@ -3387,7 +3386,6 @@
 			"subtaskOf": "Şunun alt talebi:",
 			"activity": "Aktivite",
 			"noActivity": "Aktivite bulunamadı",
-			"openInFullPage": "Tam sayfada aç",
 			"titlePlaceholder": "Başlık eklemek için tıklayın",
 			"addDescription": "Açıklama ekle...",
 			"editor": {

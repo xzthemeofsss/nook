@@ -3085,7 +3085,6 @@
 				"copyTaskId": "कार्य ID कॉपी करें",
 				"copyTaskTitle": "कार्य शीर्षक कॉपी करें",
 				"copyAsMarkdown": "Markdown के रूप में कॉपी करें",
-				"peekTask": "फ़ोकस किए गए कार्य का पूर्वावलोकन",
 				"selectTask": "कार्य चुनें",
 				"selectGroup": "समूह में सब चुनें",
 				"copyPageUrl": "पेज URL कॉपी करें",
@@ -3387,7 +3386,6 @@
 			"subtaskOf": "उप-कार्य",
 			"activity": "गतिविधि",
 			"noActivity": "कोई गतिविधि नहीं मिली",
-			"openInFullPage": "पूरे पेज में खोलें",
 			"titlePlaceholder": "शीर्षक जोड़ने के लिए क्लिक करें",
 			"addDescription": "विवरण जोड़ें...",
 			"editor": {

@@ -32,18 +32,21 @@ describe("legacy Gantt route", () => {
       redirect: {
         to: "/dashboard/workspace/$workspaceId/project/$projectId/plugin/$pluginId/$viewId",
         params: { ...params, pluginId: "gantt", viewId: "timeline" },
-        search: {},
         replace: true,
       },
     });
   });
 
-  it("keeps an open task", () => {
+  it("opens a bookmarked task directly on the task page", () => {
     expect(route.validateSearch({ taskId: "t1", extra: 1 })).toEqual({
       taskId: "t1",
     });
-    expect(redirectFor({ taskId: "t1" })).toMatchObject({
-      redirect: { search: { taskId: "t1" } },
+    expect(redirectFor({ taskId: "t1" })).toEqual({
+      redirect: {
+        to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+        params: { ...params, taskId: "t1" },
+        replace: true,
+      },
     });
   });
 });

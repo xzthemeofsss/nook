@@ -98,9 +98,6 @@ vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("@/components/shared/modals/create-task-modal", () => ({
   default: () => null,
 }));
-vi.mock("@/components/task/task-details-sheet", () => ({
-  default: () => null,
-}));
 afterEach(() => {
   cleanup();
   m.viewMode = "board";

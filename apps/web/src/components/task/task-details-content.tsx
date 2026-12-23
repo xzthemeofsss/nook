@@ -27,7 +27,6 @@ type TaskDetailsContentProps = {
   projectId: string;
   workspaceId: string;
   className?: string;
-  variant?: "sheet" | "page";
   properties?: ReactNode;
 };
 
@@ -36,7 +35,6 @@ export default function TaskDetailsContent({
   projectId,
   workspaceId,
   className,
-  variant = "sheet",
   properties,
 }: TaskDetailsContentProps) {
   const { t } = useTranslation();
@@ -101,7 +99,7 @@ export default function TaskDetailsContent({
             onClose={() => setIsLinkingParent(false)}
           />
         )}
-        <TaskTitle taskId={taskId} size={variant === "page" ? "lg" : "md"} />
+        <TaskTitle taskId={taskId} />
       </div>
 
       {properties}

@@ -102,7 +102,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (!projectId || !task || !isOwnDomEvent(e)) return;
+    if (!projectId || !workspace || !task || !isOwnDomEvent(e)) return;
     if (e.defaultPrevented) return;
 
     if (e.shiftKey) {
@@ -118,20 +118,14 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
     }
 
     setSelectionAnchor(task.id);
-    const currentParams = new URLSearchParams(window.location.search);
-    const currentTaskId = currentParams.get("taskId");
-
-    if (currentTaskId === task.id) {
-      navigate({
-        to: ".",
-        search: {},
-      });
-    } else {
-      navigate({
-        to: ".",
-        search: { taskId: task.id },
-      });
-    }
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+      params: {
+        workspaceId: workspace.id,
+        projectId: task.projectId,
+        taskId: task.id,
+      },
+    });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

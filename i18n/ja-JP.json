@@ -3036,7 +3036,6 @@
 				"copyTaskId": "タスク ID をコピー",
 				"copyTaskTitle": "タスクのタイトルをコピー",
 				"copyAsMarkdown": "Markdown としてコピー",
-				"peekTask": "フォーカス中のタスクをプレビュー",
 				"selectTask": "タスクを選択",
 				"selectGroup": "グループ内をすべて選択",
 				"copyPageUrl": "ページの URL をコピー",
@@ -3333,7 +3332,6 @@
 			"subtaskOf": "親タスク:",
 			"activity": "アクティビティ",
 			"noActivity": "アクティビティはありません",
-			"openInFullPage": "フルページで開く",
 			"titlePlaceholder": "クリックしてタイトルを追加",
 			"addDescription": "説明を追加...",
 			"editor": {

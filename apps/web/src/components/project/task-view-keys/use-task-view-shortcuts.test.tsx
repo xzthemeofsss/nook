@@ -129,39 +129,18 @@ describe("useTaskViewShortcuts", () => {
     expect(focused()).toBe("a");
   });
 
-  it("keeps the open preview on the focused task", async () => {
-    window.history.replaceState({}, "", "/board?taskId=a");
-    renderView();
-    focus("a");
-
-    press({ key: "j", code: "KeyJ" });
-    await nextFrame();
-
-    expect(mocks.navigate).toHaveBeenLastCalledWith({
-      to: ".",
-      search: { taskId: "b" },
-      replace: true,
-    });
-    expect(document.activeElement).toBe(document.body);
-  });
-
-  it("opens and closes the preview with Space", () => {
+  it("opens the focused task page with Enter", () => {
     renderView();
     focus("b");
 
-    press({ key: " ", code: "Space" });
+    press({ key: "Enter", code: "Enter" });
     expect(mocks.navigate).toHaveBeenLastCalledWith({
-      to: ".",
-      search: { taskId: "b" },
-      replace: false,
-    });
-
-    window.history.replaceState({}, "", "/board?taskId=b");
-    press({ key: " ", code: "Space" });
-    expect(mocks.navigate).toHaveBeenLastCalledWith({
-      to: ".",
-      search: {},
-      replace: true,
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+      params: {
+        workspaceId: "workspace-1",
+        projectId: "project-1",
+        taskId: "b",
+      },
     });
   });
 

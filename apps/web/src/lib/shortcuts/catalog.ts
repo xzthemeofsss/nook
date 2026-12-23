@@ -100,7 +100,6 @@ export const SHORTCUTS = {
   copyTaskTitle: { keys: ["mod+shift+'"], category: "tasks", scope: "task" },
   copyAsMarkdown: { keys: ["mod+alt+c"], category: "tasks", scope: "task" },
 
-  peekTask: { keys: ["space"], category: "list", scope: "view" },
   openFocusedTask: { keys: ["enter"], category: "list", scope: "view" },
   selectTask: { keys: ["x"], category: "list", scope: "view" },
   selectGroup: { keys: ["mod+alt+a"], category: "list", scope: "view" },

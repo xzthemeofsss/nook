@@ -1,9 +1,12 @@
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
-import { useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { type ReactNode, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCrumbSelect from "@/components/common/header/task-crumb-select";
 import Layout from "@/components/common/layout";
+import { shouldLeaveOnEscape } from "@/components/settings/nav/should-leave-on-escape";
+import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Tooltip,
@@ -36,6 +39,8 @@ export default function TaskLayout({
 }: TaskLayoutProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const { data: project, error: projectError } = useGetProject({
     id: projectId,
     workspaceId,
@@ -49,6 +54,27 @@ export default function TaskLayout({
     project?.slug && task?.number != null
       ? `${project.slug}-${task.number}`
       : t("tasks:common.selectTask");
+
+  const handleBack = useCallback(() => {
+    if (canGoBack) {
+      router.history.back();
+      return;
+    }
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+      params: { workspaceId, projectId },
+    });
+  }, [canGoBack, navigate, projectId, router, workspaceId]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (shouldLeaveOnEscape(event, document)) handleBack();
+    };
+
+    // Capture runs before overlays handle Escape, while they are still open.
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [handleBack]);
 
   const handleTaskSwitch = (nextTaskId: string) => {
     navigate({
@@ -70,14 +96,34 @@ export default function TaskLayout({
                   </TooltipTrigger>
                   <TooltipContent>
                     <p className="flex items-center gap-2 text-[10px]">
-                      Toggle sidebar
+                      {t("navigation:settingsLayout.toggleSidebar")}
                       <ShortcutKeys id="toggleSidebar" />
                     </p>
                   </TooltipContent>
                 </Tooltip>
-              </TooltipProvider>
 
-              <div className="h-4 w-px shrink-0 bg-border/80" />
+                <div className="h-4 w-px shrink-0 bg-border/80" />
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={handleBack}
+                      aria-label={t("navigation:settingsLayout.back")}
+                      className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                    >
+                      <ArrowLeft className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="flex items-center gap-2 text-[10px]">
+                      {t("navigation:settingsLayout.back")}
+                      <ShortcutKeys id="back" />
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
 
               <div className="min-w-0 items-center gap-1.5 flex">
                 <button

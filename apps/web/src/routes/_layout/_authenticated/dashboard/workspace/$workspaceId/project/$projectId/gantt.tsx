@@ -11,6 +11,17 @@ export const Route = createFileRoute(
     taskId: typeof search.taskId === "string" ? search.taskId : undefined,
   }),
   beforeLoad: ({ params, search }) => {
+    if (search.taskId) {
+      throw redirect({
+        to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+        params: {
+          workspaceId: params.workspaceId,
+          projectId: params.projectId,
+          taskId: search.taskId,
+        },
+        replace: true,
+      });
+    }
     throw redirect({
       to: "/dashboard/workspace/$workspaceId/project/$projectId/plugin/$pluginId/$viewId",
       params: {
@@ -19,7 +30,6 @@ export const Route = createFileRoute(
         pluginId: "gantt",
         viewId: "timeline",
       },
-      search: search.taskId ? { taskId: search.taskId } : {},
       replace: true,
     });
   },

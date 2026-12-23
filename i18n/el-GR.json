@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Αντιγραφή ID εργασίας",
 				"copyTaskTitle": "Αντιγραφή τίτλου εργασίας",
 				"copyAsMarkdown": "Αντιγραφή ως Markdown",
-				"peekTask": "Προεπισκόπηση εργασίας σε εστίαση",
 				"selectTask": "Επιλογή εργασίας",
 				"selectGroup": "Επιλογή όλων στην ομάδα",
 				"copyPageUrl": "Αντιγραφή URL σελίδας",
@@ -3387,7 +3386,6 @@
 			"subtaskOf": "Υποεργασία του",
 			"activity": "Δραστηριότητα",
 			"noActivity": "Δεν βρέθηκε δραστηριότητα",
-			"openInFullPage": "Άνοιγμα σε πλήρη σελίδα",
 			"titlePlaceholder": "Κάντε κλικ για να προσθέσετε τίτλο",
 			"addDescription": "Προσθήκη περιγραφής...",
 			"editor": {

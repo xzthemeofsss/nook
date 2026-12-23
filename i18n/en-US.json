@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Copy task ID",
 				"copyTaskTitle": "Copy task title",
 				"copyAsMarkdown": "Copy as Markdown",
-				"peekTask": "Preview focused task",
 				"selectTask": "Select task",
 				"selectGroup": "Select all in group",
 				"copyPageUrl": "Copy page URL",
@@ -3374,7 +3373,6 @@
 			"subtaskOf": "Subtask of",
 			"activity": "Activity",
 			"noActivity": "No activity found",
-			"openInFullPage": "Open in full page",
 			"titlePlaceholder": "Click to add a title",
 			"addDescription": "Add a description...",
 			"editor": {

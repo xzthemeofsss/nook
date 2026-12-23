@@ -31,20 +31,14 @@ export function useTaskCardClick(task: Task) {
     }
 
     setSelectionAnchor(task.id);
-    const currentParams = new URLSearchParams(window.location.search);
-    const currentTaskId = currentParams.get("taskId");
-
-    if (currentTaskId === task.id) {
-      navigate({
-        to: ".",
-        search: {},
-      });
-    } else {
-      navigate({
-        to: ".",
-        search: { taskId: task.id },
-      });
-    }
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+      params: {
+        workspaceId: workspace.id,
+        projectId: task.projectId,
+        taskId: task.id,
+      },
+    });
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

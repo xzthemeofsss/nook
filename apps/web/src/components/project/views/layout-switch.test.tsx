@@ -129,7 +129,7 @@ it("lists layouts from plugins enabled in the project's workspace", () => {
   });
 });
 
-it("clears the linked layout when manually switching layouts and keeps the open task", () => {
+it("clears the linked layout when manually switching layouts", () => {
   m.linkedLayout = "list";
   renderSwitch({ route: "board", view: "list" });
   fireEvent.click(screen.getByRole("button", { name: "tasks:view.board" }));
@@ -137,8 +137,7 @@ it("clears the linked layout when manually switching layouts and keeps the open 
   expect(m.setViewMode).toHaveBeenCalledWith("board");
   const navigation = m.navigate.mock.lastCall?.[0];
   expect(navigation).toMatchObject({ replace: true });
-  expect(navigation.search({ taskId: "task-1", layout: "list" })).toEqual({
-    taskId: "task-1",
+  expect(navigation.search({ layout: "list" })).toEqual({
     layout: undefined,
   });
 });

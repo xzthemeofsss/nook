@@ -39,7 +39,7 @@ export function useGoToProjectView({
           navigate({
             to: PROJECT_ROUTE_PATHS.board,
             params: { workspaceId, projectId },
-            search: (search: { taskId?: string }) => ({
+            search: (search: Record<string, unknown>) => ({
               ...search,
               layout: undefined,
             }),

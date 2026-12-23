@@ -295,7 +295,14 @@ describe("TaskRow", () => {
         </>,
       );
       fireEvent.click(screen.getByText(task.title));
-      expect(navigate).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+        params: {
+          workspaceId: "workspace-1",
+          projectId: task.projectId,
+          taskId: task.id,
+        },
+      });
       navigate.mockClear();
       fireEvent.click(screen.getByText(otherTask.title), { shiftKey: true });
       expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
@@ -498,7 +505,14 @@ describe("TaskRow", () => {
     // The repeat carries button semantics but none of dnd-kit's keyboard
     // listeners, so Space has to be handled for it to activate like one.
     fireEvent.keyDown(row, { key: " " });
-    expect(navigate).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+      params: {
+        workspaceId: "workspace-1",
+        projectId: task.projectId,
+        taskId: task.id,
+      },
+    });
   });
 
   it("labels the toggle by its resulting state", () => {

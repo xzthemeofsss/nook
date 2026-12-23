@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Копирај ID на задача",
 				"copyTaskTitle": "Копирај наслов на задача",
 				"copyAsMarkdown": "Копирај како Markdown",
-				"peekTask": "Преглед на фокусираната задача",
 				"selectTask": "Избери задача",
 				"selectGroup": "Избери сè во групата",
 				"copyPageUrl": "Копирај URL на страницата",
@@ -3387,7 +3386,6 @@
 			"subtaskOf": "Подзадача на",
 			"activity": "Активност",
 			"noActivity": "Нема пронајдена активност",
-			"openInFullPage": "Отвори на цела страница",
 			"titlePlaceholder": "Кликни за да додадеш наслов",
 			"addDescription": "Додади опис...",
 			"editor": {

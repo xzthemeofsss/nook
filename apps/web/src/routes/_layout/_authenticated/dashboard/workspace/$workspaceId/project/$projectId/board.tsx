@@ -1,8 +1,4 @@
-import {
-  createFileRoute,
-  retainSearchParams,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, retainSearchParams } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ProjectLayout from "@/components/common/project-layout";
@@ -23,7 +19,6 @@ import {
   parseBoardLayout,
 } from "@/components/project/views/project-views";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
-import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
@@ -35,7 +30,6 @@ import { useBackgroundStore } from "@/store/background";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
 type BoardSearchParams = {
-  taskId?: string;
   layout?: BoardLayout;
 };
 
@@ -44,7 +38,6 @@ export const Route = createFileRoute(
 )({
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>): BoardSearchParams => ({
-    taskId: typeof search.taskId === "string" ? search.taskId : undefined,
     layout: parseBoardLayout(search.layout),
   }),
   search: { middlewares: [retainSearchParams(["layout"])] },
@@ -94,8 +87,7 @@ function BoardSkeleton() {
 function RouteComponent() {
   const { t } = useTranslation();
   const { projectId, workspaceId } = Route.useParams();
-  const { taskId, layout } = Route.useSearch();
-  const navigate = useNavigate();
+  const { layout } = Route.useSearch();
   const {
     data: project,
     isError: boardError,
@@ -116,14 +108,6 @@ function RouteComponent() {
   });
   const { descriptionSearch, filters } = view;
   const { filterTasks } = filters;
-
-  const handleCloseTaskSheet = useCallback(() => {
-    navigate({
-      to: ".",
-      search: {},
-      replace: true,
-    });
-  }, [navigate]);
 
   const projectTasks = useCallback(
     (tasks: Task[]) => sortTasks(filterTasks(tasks), sort),
@@ -270,13 +254,6 @@ function RouteComponent() {
           open={isTaskModalOpen}
           projectId={projectId}
           onClose={() => setIsTaskModalOpen(false)}
-        />
-
-        <TaskDetailsSheet
-          taskId={taskId}
-          projectId={projectId}
-          workspaceId={workspaceId}
-          onClose={handleCloseTaskSheet}
         />
       </div>
     </ProjectLayout>

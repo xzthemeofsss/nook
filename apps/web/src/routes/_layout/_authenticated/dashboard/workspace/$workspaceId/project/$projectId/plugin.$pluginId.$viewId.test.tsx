@@ -57,9 +57,7 @@ vi.mock("@tanstack/react-router", () => ({
       pluginId: "planner",
       viewId: "agenda",
     }),
-    useSearch: () => ({}),
   }),
-  useNavigate: () => vi.fn(),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -117,9 +115,6 @@ vi.mock("@/components/project/toolbar/task-count", () => ({
 }));
 vi.mock("@/components/project/task-filters/active-filters-bar", () => ({
   ActiveFiltersBar: () => null,
-}));
-vi.mock("@/components/task/task-details-sheet", () => ({
-  default: () => null,
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 

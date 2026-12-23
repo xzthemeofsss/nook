@@ -229,12 +229,6 @@ describe("backlog row lifecycle", () => {
 
     fireEvent.keyDown(document.body, { key: "k", code: "KeyK" });
     expect(focused()).toBe("planned-0");
-    fireEvent.keyDown(document.body, { key: " ", code: "Space" });
-    expect(navigate).toHaveBeenLastCalledWith({
-      to: ".",
-      search: { taskId: "planned-0" },
-      replace: false,
-    });
 
     fireEvent.keyDown(document.body, { key: "x", code: "KeyX" });
     expect(

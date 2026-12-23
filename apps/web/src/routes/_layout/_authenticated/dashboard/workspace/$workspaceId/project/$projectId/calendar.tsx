@@ -17,7 +17,6 @@ import { ProjectToolbar } from "@/components/project/toolbar/project-toolbar";
 import { TaskCount } from "@/components/project/toolbar/task-count";
 import { useProjectTaskView } from "@/components/project/toolbar/use-project-task-view";
 import { LayoutSwitch } from "@/components/project/views/layout-switch";
-import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import useGetProjectTaskRelations from "@/hooks/queries/task-relation/use-get-project-task-relations";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
@@ -27,17 +26,10 @@ import { toCalendarTasks } from "@/lib/calendar-tasks";
 import { toast } from "@/lib/toast";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
-type CalendarSearchParams = {
-  taskId?: string;
-};
-
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/calendar",
 )({
   component: RouteComponent,
-  validateSearch: (search: Record<string, unknown>): CalendarSearchParams => ({
-    taskId: typeof search.taskId === "string" ? search.taskId : undefined,
-  }),
 });
 
 // By default lanes are capped. The user can expand weeks to fit all tasks;
@@ -48,7 +40,6 @@ const NO_RELATIONS = [] as const;
 function RouteComponent() {
   const { t } = useTranslation();
   const { projectId, workspaceId } = Route.useParams();
-  const { taskId } = Route.useSearch();
   const navigate = useNavigate();
   const {
     data: project,
@@ -139,14 +130,13 @@ function RouteComponent() {
 
   const handleOpenTask = useCallback(
     (nextTaskId: string) => {
-      navigate({ to: ".", search: { taskId: nextTaskId }, replace: true });
+      navigate({
+        to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+        params: { workspaceId, projectId, taskId: nextTaskId },
+      });
     },
-    [navigate],
+    [navigate, projectId, workspaceId],
   );
-
-  const handleCloseTaskSheet = useCallback(() => {
-    navigate({ to: ".", search: {}, replace: true });
-  }, [navigate]);
 
   return (
     <ProjectLayout
@@ -259,13 +249,6 @@ function RouteComponent() {
               onMoveTask={canMoveTask ? handleMoveTask : undefined}
             />
           ))}
-
-        <TaskDetailsSheet
-          taskId={taskId}
-          projectId={projectId}
-          workspaceId={workspaceId}
-          onClose={handleCloseTaskSheet}
-        />
       </div>
     </ProjectLayout>
   );

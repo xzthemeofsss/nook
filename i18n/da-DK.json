@@ -3085,7 +3085,6 @@
 				"copyTaskId": "Kopiér opgave-id",
 				"copyTaskTitle": "Kopiér opgavetitel",
 				"copyAsMarkdown": "Kopiér som Markdown",
-				"peekTask": "Forhåndsvis markeret opgave",
 				"selectTask": "Vælg opgave",
 				"selectGroup": "Vælg alle i gruppen",
 				"copyPageUrl": "Kopiér sidens URL",
@@ -3374,7 +3373,6 @@
 			"subtaskOf": "Underopgave af",
 			"activity": "Aktivitet",
 			"noActivity": "Ingen aktivitet fundet",
-			"openInFullPage": "Åbn i fuld side",
 			"titlePlaceholder": "Klik for at tilføje en titel",
 			"addDescription": "Tilføj en beskrivelse...",
 			"editor": {

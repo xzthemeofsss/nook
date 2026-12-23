@@ -1,9 +1,5 @@
-import {
-  createFileRoute,
-  retainSearchParams,
-  useNavigate,
-} from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { createFileRoute, retainSearchParams } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BacklogListView from "@/components/backlog-list-view";
 import { BacklogToolbarActions } from "@/components/backlog-list-view/backlog-toolbar-actions";
@@ -17,7 +13,6 @@ import { TaskCount } from "@/components/project/toolbar/task-count";
 import { useProjectTaskView } from "@/components/project/toolbar/use-project-task-view";
 import { parseTaskLayout } from "@/components/project/views/project-views";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
-import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
 import { sortTasks } from "@/lib/sort-tasks";
@@ -25,7 +20,6 @@ import { countBacklogTasks } from "@/lib/task-filters/count-tasks";
 import type { TaskLayout } from "@/store/user-preferences";
 
 type BacklogSearchParams = {
-  taskId?: string;
   returnTo?: TaskLayout;
 };
 
@@ -34,7 +28,6 @@ export const Route = createFileRoute(
 )({
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>): BacklogSearchParams => ({
-    taskId: typeof search.taskId === "string" ? search.taskId : undefined,
     returnTo: parseTaskLayout(search.returnTo),
   }),
   search: { middlewares: [retainSearchParams(["returnTo"])] },
@@ -43,8 +36,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { t } = useTranslation();
   const { projectId, workspaceId } = Route.useParams();
-  const { taskId, returnTo } = Route.useSearch();
-  const navigate = useNavigate();
+  const { returnTo } = Route.useSearch();
   const {
     data: project,
     isError: backlogError,
@@ -61,14 +53,6 @@ function RouteComponent() {
     scope: "backlog",
   });
   const { filters } = view;
-
-  const handleCloseTaskSheet = useCallback(() => {
-    navigate({
-      to: ".",
-      search: {},
-      replace: true,
-    });
-  }, [navigate]);
 
   const sortedProject = useMemo(() => {
     const filteredProject = filters.filteredProject;
@@ -159,13 +143,6 @@ function RouteComponent() {
           projectId={projectId}
           onClose={() => setIsTaskModalOpen(false)}
           status="planned"
-        />
-
-        <TaskDetailsSheet
-          taskId={taskId}
-          projectId={projectId}
-          workspaceId={workspaceId}
-          onClose={handleCloseTaskSheet}
         />
       </div>
     </ProjectLayout>

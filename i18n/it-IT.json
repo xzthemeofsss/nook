@@ -3134,7 +3134,6 @@
 				"copyTaskId": "Copia ID attività",
 				"copyTaskTitle": "Copia titolo attività",
 				"copyAsMarkdown": "Copia come Markdown",
-				"peekTask": "Anteprima dell'attività attiva",
 				"selectTask": "Seleziona attività",
 				"selectGroup": "Seleziona tutto nel gruppo",
 				"copyPageUrl": "Copia URL della pagina",
@@ -3441,7 +3440,6 @@
 			"subtaskOf": "Sotto-attività di",
 			"activity": "Attività",
 			"noActivity": "Nessuna attività trovata",
-			"openInFullPage": "Apri a pagina intera",
 			"titlePlaceholder": "Clicca per aggiungere un titolo",
 			"addDescription": "Aggiungi una descrizione...",
 			"editor": {

@@ -3036,7 +3036,6 @@
 				"copyTaskId": "Sao chép ID công việc",
 				"copyTaskTitle": "Sao chép tiêu đề công việc",
 				"copyAsMarkdown": "Sao chép dưới dạng Markdown",
-				"peekTask": "Xem trước công việc đang chọn",
 				"selectTask": "Chọn công việc",
 				"selectGroup": "Chọn tất cả trong nhóm",
 				"copyPageUrl": "Sao chép URL trang",
@@ -3333,7 +3332,6 @@
 			"subtaskOf": "Công việc con của",
 			"activity": "Hoạt động",
 			"noActivity": "Không tìm thấy hoạt động nào",
-			"openInFullPage": "Mở ở trang đầy đủ",
 			"titlePlaceholder": "Nhấp để thêm tiêu đề",
 			"addDescription": "Thêm mô tả...",
 			"editor": {
