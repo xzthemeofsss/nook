@@ -8,15 +8,22 @@ description: >-
 
 # Nook Local Release
 
-Nook does **not** use GitHub Actions or GHCR. Production runs on **PVE CT 136** (`192.168.31.137`, `/opt/kaneo`, 2 vCPU / 2 GiB RAM) behind Caddy at `https://nook.neight.site`. Builds always run on the local Mac and overlay onto CT 136 via [justfile](../../../justfile) and [deploy/nook-deploy.sh](../../../deploy/nook-deploy.sh).
+Nook does **not** use GitHub Actions, GHCR, or Docker. Production runs natively on **PVE CT 136** (`192.168.31.137`, `/opt/nook`, 2 vCPU / 2 GiB RAM):
+
+- **API**: Node 24 managed by `nook-api.service` (`systemd`, listening on `127.0.0.1:1337`, running `/opt/nook/runtime/apps/api/dist/index.js` as user `nook`).
+- **Web**: Static assets served directly by native **Caddy** from `/opt/nook/web/current` (`https://nook.neight.site`). Caddy proxies `/api/*` and `/.well-known/oauth-*` to `127.0.0.1:1337`, and `/nook-uploads/*` to MinIO (`192.168.31.142:9000`).
+- **Database**: Shared **PostgreSQL 16** on **PVE CT 111** (`192.168.31.241:5432`, dedicated role and database `nook`).
+
+Builds always run on the local Mac and deploy to CT 136 via [justfile](../../../justfile) and [deploy/nook-deploy.sh](../../../deploy/nook-deploy.sh).
 
 ## Rules
 
 1. **Confirm before deploying to production** unless the user explicitly asked to deploy in the current turn.
 2. **Release from clean `main`** in `~/Projects/nook` (not from a feature worktree). Preserve any unrelated uncommitted work in `~/Projects/nook/desktop/`.
 3. Never build Vite inside CT 136 (2 GiB RAM will OOM). Always use the `just` recipes below.
-4. Never restart or reset `postgres` during routine deploys; `just release` recreates only `kaneo`.
+4. Never restart or touch other databases on CT 111 (`freshrss`, `jude`, `miniflux`, `n8n`, `windmill`).
 5. `deploy/nook-deploy.sh` acquires a local deploy lock automatically, so concurrent releases wait in order instead of colliding.
+6. Web-only releases flip `/opt/nook/web/current` atomically without restarting `nook-api.service` (zero downtime). Full-stack releases automatically sync production `node_modules` in `/opt/nook/runtime` whenever `pnpm-lock.yaml`, `package.json`, or `patches/` change.
 
 ## Worktree-to-Main Release Flow
 
@@ -31,19 +38,19 @@ When finishing a task in a T3 worktree:
 
 | Goal | Command |
 | :--- | :--- |
-| Standard release (auto-detects web vs API/packages via `deploy/*` git tags, runs typecheck, backs up DB on `drizzle/` changes) | `just release` |
-| Force web-only or full-stack release | `just release-web` / `just release-full` |
-| Temporary preview from a feature worktree (no `deploy/*` tag) | `just deploy-preview` |
-| Roll back to previous deployed `nook:*` tag (or a named tag) | `just rollback` / `just rollback <tag>` |
-| Roll back to upstream `ghcr.io/usekaneo/kaneo:latest` | `just rollback-upstream` |
-| Manual PostgreSQL snapshot on CT 136 | `just backup-db` |
-| Check live image, bundle hash, container status, health | `just status` / `just releases` |
+| Standard release (auto-detects web vs API/packages/deps via `deploy/*` git tags, runs typecheck, backs up DB on `drizzle/` changes) | `just release` |
+| Force web-only release (zero downtime, no API restart) | `just release-web` |
+| Force full-stack release (syncs prod deps if needed, updates API + web, restarts `nook-api`) | `just release-full` |
+| Force reinstall of production `node_modules` on CT 136 | `just release-full --reinstall-deps` |
+| Temporary web preview from a feature worktree (no `deploy/*` tag) | `just deploy-preview` |
+| Roll back to previous deployed release (or a named tag) | `just rollback` / `just rollback <tag>` |
+| Manual PostgreSQL 16 snapshot from CT 111 into `/opt/nook/backups/` on CT 136 | `just backup-db` |
+| Check live services, active web/API releases, CT 111 PG, bundle hash, health | `just status` / `just releases` |
+| Tail `nook-api.service` logs | `just logs` |
 
 ## Verification
 
 After any deploy or rollback, confirm all three:
-1. `just status` shows `kaneo-kaneo-1` healthy and the expected `nook:<timestamp>-<sha>` image.
+1. `just status` shows `nook-api: active`, `caddy: active`, CT 111 PostgreSQL accepting connections, and the expected web/API release tags.
 2. `curl -fsSI https://nook.neight.site/` returns `200` with `cache-control: no-cache`.
 3. Live `/assets/index-*.js` from `https://nook.neight.site/` matches `apps/web/dist/index.html`.
-
-If `pnpm-lock.yaml` or `Dockerfile.kaneo` changed, `just release` stops intentionally because runtime `node_modules` need a fresh base image rebuild rather than a dist overlay.

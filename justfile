@@ -7,7 +7,7 @@ default:
 release *args:
     bash deploy/nook-deploy.sh release {{args}}
 
-# Force web-only release from clean main
+# Force web-only release from clean main (zero-downtime Caddy symlink flip)
 release-web *args:
     bash deploy/nook-deploy.sh release --web {{args}}
 
@@ -19,27 +19,23 @@ release-full *args:
 deploy-preview:
     bash deploy/nook-deploy.sh preview
 
-# Roll back to the previous release (or pass a specific tag, e.g. 20261223-1055-d1d6303)
+# Roll back to the previous release (or pass a specific tag, e.g. 20261223-1136-9dc233f)
 rollback tag="":
     bash deploy/nook-deploy.sh rollback {{tag}}
 
-# Roll back to the upstream ghcr.io/usekaneo/kaneo:latest image
-rollback-upstream:
-    bash deploy/nook-deploy.sh rollback-upstream
-
-# Dump a PostgreSQL snapshot into /opt/kaneo/backups/ on CT 136
+# Dump a PostgreSQL 16 snapshot from CT 111 into /opt/nook/backups/ on CT 136
 backup-db:
     bash deploy/nook-deploy.sh backup-db
 
-# Show release history and local Docker images on CT 136
+# Show release history and retained web/api releases on CT 136
 releases:
     bash deploy/nook-deploy.sh releases
 
-# Show container status, active image, served bundle, and API health
+# Show CT 136 services, active releases, CT 111 PostgreSQL, and public health/bundle
 status:
     bash deploy/nook-deploy.sh status
 
-# Tail production kaneo logs
+# Tail production nook-api systemd logs on CT 136
 logs:
     bash deploy/nook-deploy.sh logs
 

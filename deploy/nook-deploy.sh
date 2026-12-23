@@ -3,16 +3,17 @@ set -euo pipefail
 
 PVE_HOST="${NOOK_PVE_HOST:-pve}"
 CT_ID="${NOOK_CT_ID:-136}"
-REMOTE_DIR="/opt/kaneo"
-BASE_IMAGE="${NOOK_BASE_IMAGE:-ghcr.io/usekaneo/kaneo:latest}"
-IMAGE_REPO="nook"
+PG_CT_ID="${NOOK_PG_CT_ID:-111}"
+PG_DB="${NOOK_PG_DB:-nook}"
+REMOTE_DIR="/opt/nook"
 SITE_URL="${NOOK_SITE_URL:-https://nook.neight.site}"
-KEEP_IMAGES="${NOOK_KEEP_IMAGES:-5}"
+KEEP_RELEASES="${NOOK_KEEP_RELEASES:-5}"
 KEEP_BACKUPS="${NOOK_KEEP_BACKUPS:-10}"
 LOCK_DIR="${TMPDIR:-/tmp}/nook-deploy.lock"
 LOCK_OWNED=0
 
-SERVER_PATHS=(apps packages plugins i18n justfile deploy pnpm-lock.yaml Dockerfile.kaneo)
+SERVER_PATHS=(apps packages plugins i18n justfile deploy pnpm-lock.yaml pnpm-workspace.yaml patches package.json)
+API_WORKSPACE_PACKAGES=(email permissions importers mcp plugin-sdk plugin-loader cli)
 
 die() {
   echo "ERROR: $*" >&2
@@ -46,9 +47,38 @@ remote() {
   ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c $(printf '%q' "$1")"
 }
 
+pg_remote() {
+  ssh "$PVE_HOST" "pct exec $PG_CT_ID -- sh -eu -c $(printf '%q' "$1")"
+}
+
+sha256_stdin() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 | awk '{print $1}'
+  else
+    sha256sum | awk '{print $1}'
+  fi
+}
+
+compute_deps_hash() {
+  local files=()
+  files+=(package.json pnpm-lock.yaml pnpm-workspace.yaml apps/api/package.json plugins/gantt/package.json)
+  while IFS= read -r f; do
+    [[ -n "$f" ]] && files+=("$f")
+  done < <(LC_ALL=C find packages -maxdepth 2 -name package.json | LC_ALL=C sort)
+  if [[ -d patches ]]; then
+    while IFS= read -r f; do
+      [[ -n "$f" ]] && files+=("$f")
+    done < <(LC_ALL=C find patches -type f | LC_ALL=C sort)
+  fi
+  for f in "${files[@]}"; do
+    printf '%s\n' "$f"
+    cat "$f"
+  done | sha256_stdin
+}
+
 ensure_deps() {
   if [[ ! -d node_modules ]]; then
-    echo "==> Installing dependencies..."
+    echo "==> Installing local dependencies..."
     corepack pnpm install --frozen-lockfile --prefer-offline
   fi
 }
@@ -77,224 +107,299 @@ build_api() {
 backup_db() {
   local stamp
   stamp="$(date +%Y%m%d-%H%M%S)"
-  echo "==> Backing up PostgreSQL on $PVE_HOST CT $CT_ID..."
-  remote "
-    cd $REMOTE_DIR
-    mkdir -p backups
-    set -a
-    . ./.env
-    set +a
-    docker compose exec -T postgres pg_dump -U \"\${POSTGRES_USER:-kaneo}\" \"\${POSTGRES_DB:-kaneo}\" | gzip > backups/kaneo-${stamp}.sql.gz
-    ls -1t backups/kaneo-*.sql.gz | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
-    ls -lh backups/kaneo-${stamp}.sql.gz
+  echo "==> Backing up PostgreSQL database '$PG_DB' from $PVE_HOST CT $PG_CT_ID to CT $CT_ID..."
+  ssh "$PVE_HOST" "
+    set -euo pipefail
+    pct exec $CT_ID -- mkdir -p $REMOTE_DIR/backups
+    tmp_file='$REMOTE_DIR/backups/nook-${stamp}.sql.gz.tmp'
+    final_file='$REMOTE_DIR/backups/nook-${stamp}.sql.gz'
+    pct exec $PG_CT_ID -- su - postgres -c 'pg_dump --no-owner --no-privileges $PG_DB' \
+      | gzip -c \
+      | pct exec $CT_ID -- sh -eu -c \"cat > '\$tmp_file'\"
+    pct exec $CT_ID -- sh -eu -c \"
+      test -s '\$tmp_file'
+      mv '\$tmp_file' '\$final_file'
+      chown nook:nook '\$final_file'
+      ls -1t $REMOTE_DIR/backups/nook-*.sql.gz 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
+      ls -lh '\$final_file'
+    \"
   "
 }
 
-wait_healthy() {
-  local expected_entry="${1:-}"
+wait_api_healthy() {
   remote "
-    cd $REMOTE_DIR
-    echo '==> Waiting for kaneo health check...'
+    echo '==> Waiting for nook-api health check...'
     for i in \$(seq 1 45); do
-      if wget -Y off -T 5 -qO- http://127.0.0.1:5173/api/health >/dev/null 2>&1; then
-        echo '==> API is healthy'
-        break
-      fi
-      if [ \"\$i\" -eq 45 ]; then
-        echo 'ERROR: kaneo failed to become healthy' >&2
-        docker compose logs --tail=50 kaneo >&2
-        exit 1
+      if curl -fsS --max-time 5 http://127.0.0.1:1337/api/health >/dev/null 2>&1; then
+        echo '==> nook-api is healthy'
+        exit 0
       fi
       sleep 2
     done
-    if [ -n '$expected_entry' ]; then
-      live_entry=\$(wget -Y off -qO- http://127.0.0.1:5173/ | grep -oE '/assets/index-[^\"]+\.js' | head -n 1)
-      echo \"==> Live bundle: \$live_entry\"
-      if [ \"\$live_entry\" != '$expected_entry' ]; then
-        echo \"ERROR: expected $expected_entry but live server returned \$live_entry\" >&2
-        exit 1
-      fi
-    fi
+    echo 'ERROR: nook-api failed to become healthy' >&2
+    journalctl -u nook-api.service -n 50 --no-pager >&2 || true
+    exit 1
   "
 }
 
-switch_image() {
-  local target_image="$1"
-  local record_history="${2:-1}"
+verify_live_site() {
+  local expected_entry="${1:-}"
+  local live_health live_entry
+  live_health="$(curl -fsS --max-time 10 "$SITE_URL/api/health")" || die "Public health check failed: $SITE_URL/api/health"
+  echo "==> Public health: $live_health"
+  if [[ -n "$expected_entry" ]]; then
+    live_entry="$(curl -fsS --max-time 10 "$SITE_URL/" | grep -oE '/assets/index-[^"]+\.js' | head -n 1)"
+    echo "==> Live bundle: $live_entry"
+    if [[ "$live_entry" != "$expected_entry" ]]; then
+      die "Expected live bundle $expected_entry but $SITE_URL returned ${live_entry:-<empty>}"
+    fi
+  fi
+}
+
+record_release_history() {
+  local version_tag="$1"
   remote "
-    cd $REMOTE_DIR
-    [ -f compose.yml.orig ] || cp compose.yml compose.yml.orig
-    awk -v img='$target_image' '
-      /^  kaneo:/ { in_kaneo = 1 }
-      /^  [a-zA-Z0-9_-]+:/ && !/^  kaneo:/ { in_kaneo = 0 }
-      in_kaneo && /^    image:/ { print \"    image: \" img; next }
-      { print }
-    ' compose.yml > compose.yml.tmp && mv compose.yml.tmp compose.yml
-    docker compose up -d --no-deps --force-recreate kaneo
-    if [ '$record_history' = '1' ]; then
-      touch .release-history
-      last=\$(tail -n 1 .release-history || true)
-      if [ \"\$last\" != '$target_image' ]; then
-        printf '%s\n' '$target_image' >> .release-history
-      fi
+    touch $REMOTE_DIR/.release-history
+    chown nook:nook $REMOTE_DIR/.release-history
+    last=\$(tail -n 1 $REMOTE_DIR/.release-history || true)
+    if [ \"\$last\" != '$version_tag' ]; then
+      printf '%s\n' '$version_tag' >> $REMOTE_DIR/.release-history
     fi
   "
 }
 
-prune_images() {
-  local active_image="$1"
+prune_releases() {
   remote "
     keep_list=\$(mktemp)
-    printf '%s\n' '$active_image' > \"\$keep_list\"
-    if [ -f $REMOTE_DIR/.release-history ]; then
-      tail -n $KEEP_IMAGES $REMOTE_DIR/.release-history >> \"\$keep_list\"
+    if [ -L $REMOTE_DIR/web/current ]; then
+      basename \"\$(readlink -f $REMOTE_DIR/web/current)\" >> \"\$keep_list\"
     fi
-    docker images --format '{{.Repository}}:{{.Tag}}' '$IMAGE_REPO' | while read -r img; do
-      [ -z \"\$img\" ] && continue
-      if ! grep -Fxq \"\$img\" \"\$keep_list\"; then
-        docker rmi \"\$img\" >/dev/null 2>&1 || true
-      fi
+    if [ -f $REMOTE_DIR/api/current-release ]; then
+      cat $REMOTE_DIR/api/current-release >> \"\$keep_list\"
+    fi
+    if [ -f $REMOTE_DIR/.release-history ]; then
+      tail -n $KEEP_RELEASES $REMOTE_DIR/.release-history >> \"\$keep_list\"
+    fi
+    for kind in web api; do
+      dir=$REMOTE_DIR/\$kind/releases
+      [ -d \"\$dir\" ] || continue
+      for entry in \"\$dir\"/*; do
+        [ -e \"\$entry\" ] || continue
+        name=\$(basename \"\$entry\")
+        if ! grep -Fxq \"\$name\" \"\$keep_list\"; then
+          rm -rf \"\$entry\"
+        fi
+      done
     done
     rm -f \"\$keep_list\"
   "
 }
 
-current_running_image() {
-  remote "docker inspect kaneo-kaneo-1 --format '{{.Config.Image}}' 2>/dev/null || echo '$BASE_IMAGE'"
-}
+sync_runtime_deps() {
+  local force_reinstall="${1:-0}"
+  local local_hash remote_hash stage
+  local_hash="$(compute_deps_hash)"
+  remote_hash="$(remote "cat $REMOTE_DIR/runtime/.deps-hash 2>/dev/null || true")"
 
-deploy_web_payload() {
-  local target_image="$1"
-  local record_history="${2:-1}"
-  local expected_entry stage parent_image
-  expected_entry="$(grep -oE '/assets/index-[^"]+\.js' apps/web/dist/index.html | head -n 1)"
-  [[ -n "$expected_entry" ]] || die "Could not find /assets/index-*.js in apps/web/dist/index.html"
-
-  parent_image="$(current_running_image)"
-  if [[ "$parent_image" != ${IMAGE_REPO}:[0-9]* ]]; then
-    parent_image="$BASE_IMAGE"
+  if [[ "$force_reinstall" -eq 0 && "$local_hash" == "$remote_hash" ]]; then
+    echo "==> Runtime node_modules up to date (hash ${local_hash:0:12})"
+    return 0
   fi
 
+  echo "==> Syncing runtime manifests and installing production node_modules on CT $CT_ID..."
   stage="$(mktemp -d)"
-  mkdir -p "$stage/web-dist"
-  cp -R apps/web/dist/. "$stage/web-dist/"
-  cp apps/web/nginx.kaneo.conf "$stage/nginx.kaneo.conf"
+  chmod 755 "$stage"
+  cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$stage/"
+  if [[ -d patches ]]; then
+    cp -R patches "$stage/patches"
+  fi
+  mkdir -p "$stage/apps/api" "$stage/plugins/gantt"
+  cp apps/api/package.json "$stage/apps/api/package.json"
+  cp plugins/gantt/package.json "$stage/plugins/gantt/package.json"
+  for pkg_json in packages/*/package.json; do
+    pkg_dir="$(dirname "$pkg_json")"
+    mkdir -p "$stage/$pkg_dir"
+    cp "$pkg_json" "$stage/$pkg_json"
+  done
 
-  echo "==> Building $target_image on $PVE_HOST CT $CT_ID (FROM $parent_image, bundle $expected_entry)..."
   tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
-    rm -rf $REMOTE_DIR/build
-    mkdir -p $REMOTE_DIR/build
-    tar -xzf - -C $REMOTE_DIR/build
-    cat > $REMOTE_DIR/build/Dockerfile <<\"EOF\"
-FROM $parent_image
-USER root
-RUN rm -rf /usr/share/nginx/html/*
-COPY --chown=appuser:appuser web-dist /usr/share/nginx/html
-COPY --chown=appuser:appuser nginx.kaneo.conf /etc/nginx/conf.d/default.conf
-USER 1001:0
-EOF
-    docker build -t $target_image $REMOTE_DIR/build
-    rm -rf $REMOTE_DIR/build
+    mkdir -p $REMOTE_DIR/runtime
+    rm -rf $REMOTE_DIR/runtime/patches
+    tar --no-same-permissions -xzf - -C $REMOTE_DIR/runtime
+    chown nook:nook $REMOTE_DIR/runtime
+    chmod 755 $REMOTE_DIR/runtime
+    chown -R nook:nook $REMOTE_DIR/runtime/package.json $REMOTE_DIR/runtime/pnpm-lock.yaml $REMOTE_DIR/runtime/pnpm-workspace.yaml $REMOTE_DIR/runtime/apps $REMOTE_DIR/runtime/packages $REMOTE_DIR/runtime/plugins
+    [ -d $REMOTE_DIR/runtime/patches ] && chown -R nook:nook $REMOTE_DIR/runtime/patches
+    su -s /bin/sh nook -c \"export HOME=$REMOTE_DIR; cd $REMOTE_DIR/runtime && HUSKY=0 NODE_ENV=production pnpm install --prod --frozen-lockfile --no-optional\"
+    printf \"%s\n\" \"$local_hash\" > $REMOTE_DIR/runtime/.deps-hash
+    chown nook:nook $REMOTE_DIR/runtime/.deps-hash
   '"
   rm -rf "$stage"
-
-  switch_image "$target_image" "$record_history"
-  wait_healthy "$expected_entry"
-  prune_images "$target_image"
-  echo "==> Deployed $target_image to $SITE_URL ($expected_entry)"
 }
 
-deploy_full_payload() {
-  local target_image="$1"
-  local record_history="${2:-1}"
+stage_and_activate_web() {
+  local version_tag="$1"
   local expected_entry stage
   expected_entry="$(grep -oE '/assets/index-[^"]+\.js' apps/web/dist/index.html | head -n 1)"
   [[ -n "$expected_entry" ]] || die "Could not find /assets/index-*.js in apps/web/dist/index.html"
 
   stage="$(mktemp -d)"
-  mkdir -p "$stage/web-dist" "$stage/app/apps/api" "$stage/app/packages" "$stage/app/plugins/gantt"
+  chmod 755 "$stage"
+  mkdir -p "$stage/web-dist"
   cp -R apps/web/dist/. "$stage/web-dist/"
-  cp apps/web/nginx.kaneo.conf "$stage/nginx.kaneo.conf"
-  cp apps/api/package.json "$stage/app/apps/api/package.json"
-  cp -R apps/api/dist "$stage/app/apps/api/dist"
-  cp -R apps/api/drizzle "$stage/app/apps/api/drizzle"
-  for pkg in email permissions importers mcp plugin-sdk plugin-loader cli; do
-    mkdir -p "$stage/app/packages/$pkg"
-    cp "packages/$pkg/package.json" "$stage/app/packages/$pkg/package.json"
-    cp -R "packages/$pkg/dist" "$stage/app/packages/$pkg/dist"
-  done
-  cp plugins/gantt/package.json "$stage/app/plugins/gantt/package.json"
-  cp -R plugins/gantt/dist "$stage/app/plugins/gantt/dist"
+  cp apps/web/env.awk "$stage/env.awk"
 
-  cat > "$stage/Dockerfile" <<EOF
-FROM $BASE_IMAGE
-USER root
-RUN rm -rf /usr/share/nginx/html/* /app/apps/api/dist /app/apps/api/drizzle
-COPY --chown=appuser:appuser web-dist /usr/share/nginx/html
-COPY --chown=appuser:appuser nginx.kaneo.conf /etc/nginx/conf.d/default.conf
-COPY --chown=appuser:appuser app/apps/api/package.json /app/apps/api/package.json
-COPY --chown=appuser:appuser app/apps/api/dist /app/apps/api/dist
-COPY --chown=appuser:appuser app/apps/api/drizzle /app/apps/api/drizzle
-COPY --chown=appuser:appuser app/packages/email/package.json /app/packages/email/package.json
-COPY --chown=appuser:appuser app/packages/email/dist /app/packages/email/dist
-COPY --chown=appuser:appuser app/packages/permissions/package.json /app/packages/permissions/package.json
-COPY --chown=appuser:appuser app/packages/permissions/dist /app/packages/permissions/dist
-COPY --chown=appuser:appuser app/packages/importers/package.json /app/packages/importers/package.json
-COPY --chown=appuser:appuser app/packages/importers/dist /app/packages/importers/dist
-COPY --chown=appuser:appuser app/packages/mcp/package.json /app/packages/mcp/package.json
-COPY --chown=appuser:appuser app/packages/mcp/dist /app/packages/mcp/dist
-COPY --chown=appuser:appuser app/packages/plugin-sdk/package.json /app/packages/plugin-sdk/package.json
-COPY --chown=appuser:appuser app/packages/plugin-sdk/dist /app/packages/plugin-sdk/dist
-COPY --chown=appuser:appuser app/packages/plugin-loader/package.json /app/packages/plugin-loader/package.json
-COPY --chown=appuser:appuser app/packages/plugin-loader/dist /app/packages/plugin-loader/dist
-COPY --chown=appuser:appuser app/packages/cli/package.json /app/packages/cli/package.json
-COPY --chown=appuser:appuser app/packages/cli/dist /app/packages/cli/dist
-COPY --chown=appuser:appuser app/plugins/gantt/package.json /app/plugins/gantt/package.json
-COPY --chown=appuser:appuser app/plugins/gantt/dist /app/plugins/gantt/dist
-RUN mkdir -p /app/apps/api/node_modules/@kaneo /app/packages/plugin-loader/node_modules/@kaneo && \\
-  ln -sfn ../../../../packages/plugin-sdk /app/apps/api/node_modules/@kaneo/plugin-sdk && \\
-  ln -sfn ../../../../packages/plugin-loader /app/apps/api/node_modules/@kaneo/plugin-loader && \\
-  ln -sfn ../../../../plugins/gantt /app/apps/api/node_modules/@kaneo/gantt && \\
-  ln -sfn ../../../plugin-sdk /app/packages/plugin-loader/node_modules/@kaneo/plugin-sdk && \\
-  semver_dir=\$(ls -d /app/node_modules/.pnpm/semver@*/node_modules/semver 2>/dev/null | head -n 1) && \\
-  if [ -n "\$semver_dir" ]; then \\
-    ln -sfn "\$semver_dir" /app/apps/api/node_modules/semver && \\
-    ln -sfn "\$semver_dir" /app/packages/plugin-loader/node_modules/semver; \\
-  fi && \\
-  chown -h appuser:appuser /app/apps/api/node_modules/@kaneo/plugin-sdk /app/apps/api/node_modules/@kaneo/plugin-loader /app/apps/api/node_modules/@kaneo/gantt /app/packages/plugin-loader/node_modules/@kaneo/plugin-sdk
-USER 1001:0
-RUN cd /app/apps/api && \\
-  node -e "const fs=require('fs');for(const m of ['email','permissions','importers','plugin-sdk','plugin-loader','gantt']){fs.accessSync('node_modules/@kaneo/'+m+'/dist/index.js')}fs.accessSync('node_modules/@kaneo/gantt/dist/web/index.js');fs.accessSync('/app/packages/cli/dist/kaneo.mjs')" && \\
-  node -e "require.resolve('semver')" && \\
-  node --input-type=module -e "import '@kaneo/plugin-loader'; import '@kaneo/plugin-sdk'; import { registerTools } from '@kaneo/mcp/tools'; if (typeof registerTools !== 'function') process.exit(1)"
-EOF
-
-  echo "==> Building $target_image on $PVE_HOST CT $CT_ID (FROM $BASE_IMAGE, full stack, bundle $expected_entry)..."
+  echo "==> Deploying web release $version_tag to $PVE_HOST CT $CT_ID (bundle $expected_entry)..."
   tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
-    rm -rf $REMOTE_DIR/build
-    mkdir -p $REMOTE_DIR/build
-    tar -xzf - -C $REMOTE_DIR/build
-    docker build -t $target_image $REMOTE_DIR/build
-    rm -rf $REMOTE_DIR/build
+    rel_tmp=$REMOTE_DIR/web/releases/$version_tag.tmp
+    rel_dir=$REMOTE_DIR/web/releases/$version_tag
+    rm -rf \"\$rel_tmp\"
+    mkdir -p \"\$rel_tmp\"
+    tar --no-same-permissions -xzf - -C \"\$rel_tmp\"
+    mv \"\$rel_tmp/env.awk\" $REMOTE_DIR/env.awk
+    chown nook:nook $REMOTE_DIR/env.awk
+    cp -a \"\$rel_tmp/web-dist/.\" \"\$rel_tmp/\"
+    rm -rf \"\$rel_tmp/web-dist\"
+
+    set -a
+    . $REMOTE_DIR/.env
+    set +a
+    KANEO_TURNSTILE_SITE_KEY=\"\${KANEO_TURNSTILE_SITE_KEY:-}\"
+    export KANEO_API_URL KANEO_CLIENT_URL KANEO_TURNSTILE_SITE_KEY
+
+    find \"\$rel_tmp\" -type f -name \"*.js\" | while IFS= read -r js; do
+      awk -f $REMOTE_DIR/env.awk \"\$js\" > \"\$js.tmp\" && mv \"\$js.tmp\" \"\$js\"
+    done
+
+    leftovers=\$(grep -rnE \"KANEO_(API_URL|CLIENT_URL|TURNSTILE_SITE_KEY)\" \"\$rel_tmp/assets\" 2>/dev/null | wc -l || true)
+    if [ \"\$leftovers\" -ne 0 ]; then
+      echo \"ERROR: found \$leftovers unrendered KANEO_* placeholders in \$rel_tmp/assets\" >&2
+      exit 1
+    fi
+
+    awk -v mode=resource -f $REMOTE_DIR/env.awk </dev/null > \"\$rel_tmp/mcp-oauth-resource.json\"
+    awk -v mode=authorization -f $REMOTE_DIR/env.awk </dev/null > \"\$rel_tmp/mcp-oauth-authorization.json\"
+
+    chown -R nook:nook \"\$rel_tmp\"
+    chmod 755 \"\$rel_tmp\"
+    chmod -R a+rX \"\$rel_tmp\"
+    rm -rf \"\$rel_dir\"
+    mv \"\$rel_tmp\" \"\$rel_dir\"
+    ln -sfn \"\$rel_dir\" $REMOTE_DIR/web/current
+    chown -h nook:nook $REMOTE_DIR/web/current
+  '"
+  rm -rf "$stage"
+}
+
+stage_and_activate_api() {
+  local version_tag="$1"
+  local stage
+  stage="$(mktemp -d)"
+  chmod 755 "$stage"
+  mkdir -p "$stage/apps/api" "$stage/packages" "$stage/plugins/gantt"
+  cp -R apps/api/dist "$stage/apps/api/dist"
+  cp -R apps/api/drizzle "$stage/apps/api/drizzle"
+  for pkg in "${API_WORKSPACE_PACKAGES[@]}"; do
+    mkdir -p "$stage/packages/$pkg"
+    cp -R "packages/$pkg/dist" "$stage/packages/$pkg/dist"
+  done
+  cp -R plugins/gantt/dist "$stage/plugins/gantt/dist"
+
+  echo "==> Deploying API release $version_tag to $PVE_HOST CT $CT_ID..."
+  tar -czf - -C "$stage" . | ssh "$PVE_HOST" "pct exec $CT_ID -- sh -eu -c '
+    rel_tmp=$REMOTE_DIR/api/releases/$version_tag.tmp
+    rel_dir=$REMOTE_DIR/api/releases/$version_tag
+    rm -rf \"\$rel_tmp\"
+    mkdir -p \"\$rel_tmp\"
+    tar --no-same-permissions -xzf - -C \"\$rel_tmp\"
+    chown -R nook:nook \"\$rel_tmp\"
+    chmod 755 \"\$rel_tmp\"
+    rm -rf \"\$rel_dir\"
+    mv \"\$rel_tmp\" \"\$rel_dir\"
+
+    rm -rf $REMOTE_DIR/runtime/apps/api/dist $REMOTE_DIR/runtime/apps/api/drizzle
+    cp -a \"\$rel_dir/apps/api/dist\" $REMOTE_DIR/runtime/apps/api/dist
+    cp -a \"\$rel_dir/apps/api/drizzle\" $REMOTE_DIR/runtime/apps/api/drizzle
+    for pkg in ${API_WORKSPACE_PACKAGES[*]}; do
+      rm -rf \"$REMOTE_DIR/runtime/packages/\$pkg/dist\"
+      cp -a \"\$rel_dir/packages/\$pkg/dist\" \"$REMOTE_DIR/runtime/packages/\$pkg/dist\"
+    done
+    rm -rf $REMOTE_DIR/runtime/plugins/gantt/dist
+    cp -a \"\$rel_dir/plugins/gantt/dist\" $REMOTE_DIR/runtime/plugins/gantt/dist
   '"
   rm -rf "$stage"
 
-  switch_image "$target_image" "$record_history"
-  wait_healthy "$expected_entry"
-  prune_images "$target_image"
-  echo "==> Deployed full stack $target_image to $SITE_URL ($expected_entry)"
+  ssh "$PVE_HOST" "pct exec $CT_ID -- su -s /bin/sh nook -c 'cd $REMOTE_DIR/runtime/apps/api && node --input-type=module'" <<'EOF'
+import fs from "node:fs";
+import "@kaneo/plugin-loader";
+import "@kaneo/plugin-sdk";
+import { registerTools } from "@kaneo/mcp/tools";
+
+for (const m of ["email", "permissions", "importers", "plugin-sdk", "plugin-loader", "gantt"]) {
+  fs.accessSync(`node_modules/@kaneo/${m}/dist/index.js`);
+}
+fs.accessSync("node_modules/@kaneo/gantt/dist/web/index.js");
+fs.accessSync("/opt/nook/runtime/packages/cli/dist/kaneo.mjs");
+if (typeof registerTools !== "function") {
+  process.exit(1);
+}
+EOF
+
+  remote "
+    printf '%s\n' '$version_tag' > $REMOTE_DIR/api/current-release
+    chown nook:nook $REMOTE_DIR/api/current-release
+  "
+}
+
+deploy_web_payload() {
+  local version_tag="$1"
+  local record_history="${2:-1}"
+  local expected_entry
+  expected_entry="$(grep -oE '/assets/index-[^"]+\.js' apps/web/dist/index.html | head -n 1)"
+
+  stage_and_activate_web "$version_tag"
+  if [[ "$record_history" == "1" ]]; then
+    record_release_history "$version_tag"
+  fi
+  wait_api_healthy
+  verify_live_site "$expected_entry"
+  prune_releases
+  echo "==> Deployed web release $version_tag to $SITE_URL ($expected_entry, zero-downtime)"
+}
+
+deploy_full_payload() {
+  local version_tag="$1"
+  local record_history="${2:-1}"
+  local force_reinstall="${3:-0}"
+  local expected_entry
+  expected_entry="$(grep -oE '/assets/index-[^"]+\.js' apps/web/dist/index.html | head -n 1)"
+
+  sync_runtime_deps "$force_reinstall"
+  stage_and_activate_api "$version_tag"
+  stage_and_activate_web "$version_tag"
+  if [[ "$record_history" == "1" ]]; then
+    record_release_history "$version_tag"
+  fi
+
+  echo "==> Restarting nook-api.service on $PVE_HOST CT $CT_ID..."
+  remote "systemctl restart nook-api.service"
+  wait_api_healthy
+  verify_live_site "$expected_entry"
+  prune_releases
+  echo "==> Deployed full stack release $version_tag to $SITE_URL ($expected_entry)"
 }
 
 cmd_release() {
   local channel="auto"
   local skip_checks=0
-  local allow_lockfile=0
+  local force_reinstall=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --web) channel="web" ;;
       --full) channel="full" ;;
       --skip-checks) skip_checks=1 ;;
-      --allow-lockfile) allow_lockfile=1 ;;
+      --reinstall-deps) force_reinstall=1 ;;
+      --allow-lockfile) ;; # Legacy flag kept as no-op: runtime deps sync automatically
       *) die "Unknown flag for release: $1" ;;
     esac
     shift
@@ -326,12 +431,8 @@ cmd_release() {
     echo "==> First versioned release (no previous deploy/* tag)"
   fi
 
-  if [[ "$allow_lockfile" -eq 0 ]] && printf '%s\n' "$changed_files" | grep -qE '^(pnpm-lock\.yaml|Dockerfile\.kaneo)$'; then
-    die "pnpm-lock.yaml or Dockerfile.kaneo changed since $last_tag. Rebuild the base image first (or pass --allow-lockfile if runtime deps did not change)."
-  fi
-
   if [[ "$channel" == "auto" ]]; then
-    if printf '%s\n' "$changed_files" | grep -qE '^(apps/api/|packages/|plugins/)'; then
+    if printf '%s\n' "$changed_files" | grep -qE '^(apps/api/|packages/|plugins/|pnpm-lock\.yaml|pnpm-workspace\.yaml|patches/|package\.json)'; then
       channel="full"
     else
       channel="web"
@@ -354,11 +455,10 @@ cmd_release() {
     fi
   fi
 
-  local stamp sha version_tag target_image
+  local stamp sha version_tag
   stamp="$(date +%Y%m%d-%H%M)"
   sha="$(git rev-parse --short=7 HEAD)"
   version_tag="${stamp}-${sha}"
-  target_image="${IMAGE_REPO}:${version_tag}"
 
   if [[ "$channel" == "full" ]]; then
     build_api
@@ -366,103 +466,148 @@ cmd_release() {
     if [[ "$need_db_backup" -eq 1 ]]; then
       backup_db
     fi
-    deploy_full_payload "$target_image" 1
+    deploy_full_payload "$version_tag" 1 "$force_reinstall"
   else
     build_web
-    deploy_web_payload "$target_image" 1
+    deploy_web_payload "$version_tag" 1
   fi
 
-  git tag "deploy/${version_tag}" HEAD
+  git tag -f "deploy/${version_tag}" HEAD
   echo "==> Tagged local commit: deploy/${version_tag}"
 }
 
 cmd_preview() {
   acquire_lock
-  local sha target_image
+  local sha version_tag
   sha="$(git rev-parse --short=7 HEAD)"
-  target_image="${IMAGE_REPO}:preview-${sha}"
+  version_tag="preview-${sha}"
   build_web
-  deploy_web_payload "$target_image" 0
+  deploy_web_payload "$version_tag" 0
 }
 
 cmd_rollback() {
   acquire_lock
   local requested="${1:-}"
-  local target_image
+  local target_tag
   if [[ -n "$requested" ]]; then
-    if [[ "$requested" == *:* ]]; then
-      target_image="$requested"
-    else
-      target_image="${IMAGE_REPO}:${requested}"
-    fi
+    target_tag="${requested#nook:}"
   else
-    target_image="$(remote "
-      cd $REMOTE_DIR
-      if [ -f .release-history ] && [ \$(wc -l < .release-history) -ge 2 ]; then
-        tail -n 2 .release-history | head -n 1
-      else
-        echo '$BASE_IMAGE'
+    target_tag="$(remote "
+      if [ -f $REMOTE_DIR/.release-history ] && [ \$(wc -l < $REMOTE_DIR/.release-history) -ge 2 ]; then
+        tail -n 2 $REMOTE_DIR/.release-history | head -n 1
       fi
     ")"
+    [[ -n "$target_tag" ]] || die "No previous release found in $REMOTE_DIR/.release-history"
   fi
 
-  echo "==> Rolling back $PVE_HOST CT $CT_ID to $target_image..."
-  switch_image "$target_image" 1
-  wait_healthy
-  echo "==> Rolled back to $target_image"
-}
+  echo "==> Rolling back $PVE_HOST CT $CT_ID to $target_tag..."
+  remote "
+    has_web=0
+    has_api=0
+    [ -d $REMOTE_DIR/web/releases/$target_tag ] && has_web=1
+    [ -d $REMOTE_DIR/api/releases/$target_tag ] && has_api=1
+    if [ \"\$has_web\" -eq 0 ] && [ \"\$has_api\" -eq 0 ]; then
+      echo 'ERROR: release $target_tag not found on CT $CT_ID' >&2
+      echo 'Available web releases:' >&2
+      ls -1 $REMOTE_DIR/web/releases >&2 || true
+      echo 'Available api releases:' >&2
+      ls -1 $REMOTE_DIR/api/releases >&2 || true
+      exit 1
+    fi
 
-cmd_rollback_upstream() {
-  acquire_lock
-  echo "==> Rolling back $PVE_HOST CT $CT_ID to upstream $BASE_IMAGE..."
-  switch_image "$BASE_IMAGE" 1
-  wait_healthy
-  echo "==> Rolled back to $BASE_IMAGE"
+    if [ \"\$has_api\" -eq 1 ]; then
+      echo '==> Restoring API release $target_tag...'
+      rm -rf $REMOTE_DIR/runtime/apps/api/dist $REMOTE_DIR/runtime/apps/api/drizzle
+      cp -a $REMOTE_DIR/api/releases/$target_tag/apps/api/dist $REMOTE_DIR/runtime/apps/api/dist
+      cp -a $REMOTE_DIR/api/releases/$target_tag/apps/api/drizzle $REMOTE_DIR/runtime/apps/api/drizzle
+      for pkg in ${API_WORKSPACE_PACKAGES[*]}; do
+        rm -rf \"$REMOTE_DIR/runtime/packages/\$pkg/dist\"
+        cp -a \"$REMOTE_DIR/api/releases/$target_tag/packages/\$pkg/dist\" \"$REMOTE_DIR/runtime/packages/\$pkg/dist\"
+      done
+      rm -rf $REMOTE_DIR/runtime/plugins/gantt/dist
+      cp -a $REMOTE_DIR/api/releases/$target_tag/plugins/gantt/dist $REMOTE_DIR/runtime/plugins/gantt/dist
+      printf '%s\n' '$target_tag' > $REMOTE_DIR/api/current-release
+      chown nook:nook $REMOTE_DIR/api/current-release
+    fi
+
+    if [ \"\$has_web\" -eq 1 ]; then
+      echo '==> Switching Web release to $target_tag...'
+      ln -sfn $REMOTE_DIR/web/releases/$target_tag $REMOTE_DIR/web/current
+      chown -h nook:nook $REMOTE_DIR/web/current
+    fi
+
+    if [ \"\$has_api\" -eq 1 ]; then
+      systemctl restart nook-api.service
+    fi
+  "
+
+  record_release_history "$target_tag"
+  wait_api_healthy
+  verify_live_site
+  echo "==> Rolled back to $target_tag"
 }
 
 cmd_releases() {
   remote "
-    cd $REMOTE_DIR
-    echo '=== Current image ==='
-    docker inspect kaneo-kaneo-1 --format '{{.Config.Image}} (created {{.Created}})' 2>/dev/null || true
+    echo '=== Active releases ==='
+    echo -n 'Web: '
+    if [ -L $REMOTE_DIR/web/current ]; then basename \"\$(readlink -f $REMOTE_DIR/web/current)\"; else echo '(unset)'; fi
+    echo -n 'API: '
+    cat $REMOTE_DIR/api/current-release 2>/dev/null || echo '(unset)'
     echo '=== Release history ==='
-    if [ -f .release-history ]; then
-      tail -n 10 .release-history
+    if [ -f $REMOTE_DIR/.release-history ]; then
+      tail -n 10 $REMOTE_DIR/.release-history
     else
       echo '(no history yet)'
     fi
-    echo '=== Local images ==='
-    docker images --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedSince}}' '$IMAGE_REPO'
+    echo '=== Web releases on disk ==='
+    ls -1t $REMOTE_DIR/web/releases 2>/dev/null || true
+    echo '=== API releases on disk ==='
+    ls -1t $REMOTE_DIR/api/releases 2>/dev/null || true
   "
 }
 
 cmd_status() {
   remote "
-    cd $REMOTE_DIR
-    docker compose ps
+    echo '=== CT $CT_ID Services ==='
+    printf 'nook-api: %s\n' \"\$(systemctl is-active nook-api.service || true)\"
+    printf 'caddy:    %s\n' \"\$(systemctl is-active caddy.service || true)\"
     echo '---'
-    echo -n 'Image:  '
-    docker inspect kaneo-kaneo-1 --format '{{.Config.Image}}' 2>/dev/null || true
-    echo -n 'Bundle: '
-    wget -Y off -qO- http://127.0.0.1:5173/ | grep -oE '/assets/index-[^\"]+\.js' | head -n 1
-    echo -n 'Health: '
-    wget -Y off -qO- http://127.0.0.1:5173/api/health
+    echo -n 'Web release: '
+    if [ -L $REMOTE_DIR/web/current ]; then basename \"\$(readlink -f $REMOTE_DIR/web/current)\"; else echo '(unset)'; fi
+    echo -n 'API release: '
+    cat $REMOTE_DIR/api/current-release 2>/dev/null || echo '(unset)'
+    echo -n 'Local API:   '
+    curl -fsS --max-time 5 http://127.0.0.1:1337/api/health || echo 'UNHEALTHY'
     echo
+    echo -n 'CT Memory:   '
+    free -h | awk 'NR==2{print \$3\" / \"\$2\" (avail \"\$7\")\"}'
   "
+  pg_remote "
+    echo '=== CT $PG_CT_ID PostgreSQL ==='
+    pg_isready -q && echo 'Status:  accepting connections' || echo 'Status:  UNAVAILABLE'
+    echo -n 'DB Size: '
+    su - postgres -c \"psql -At -c \\\"SELECT pg_size_pretty(pg_database_size('$PG_DB'));\\\"\"
+  "
+  echo "=== Public ($SITE_URL) ==="
+  echo -n "Bundle:  "
+  curl -fsS --max-time 10 "$SITE_URL/" | grep -oE '/assets/index-[^"]+\.js' | head -n 1
+  echo -n "Health:  "
+  curl -fsS --max-time 10 "$SITE_URL/api/health"
+  echo
 }
 
 cmd_logs() {
-  remote "cd $REMOTE_DIR && docker compose logs -f --tail=100 kaneo"
+  ssh "$PVE_HOST" "pct exec $CT_ID -- journalctl -u nook-api.service -n 100 -f"
 }
 
 case "${1:-}" in
   release) shift; cmd_release "$@" ;;
   preview) shift; cmd_preview "$@" ;;
   rollback) shift; cmd_rollback "$@" ;;
-  rollback-upstream) cmd_rollback_upstream ;;
   backup-db) backup_db ;;
   releases) cmd_releases ;;
   status) cmd_status ;;
   logs) cmd_logs ;;
-  *) die "Usage: $0 {release|preview|rollback|rollback-upstream|backup-db|releases|status|logs}" ;;
+  *) die "Usage: $0 {release|preview|rollback|backup-db|releases|status|logs}" ;;
 esac
