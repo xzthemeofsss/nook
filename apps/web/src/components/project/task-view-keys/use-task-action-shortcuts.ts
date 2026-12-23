@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDaysIcon,
   CopyIcon,
+  FileTextIcon,
   HashIcon,
   LinkIcon,
   type LucideIcon,
@@ -34,7 +35,14 @@ const findTask = (project: ProjectWithTasks | undefined, taskId: string) =>
     ...project.archivedTasks,
   ].find((task) => task.id === taskId);
 
-export function useTaskActionShortcuts(selection: TaskSelectionStore) {
+type TaskActionShortcutOptions = {
+  onRenameTask?: (task: Task) => void;
+};
+
+export function useTaskActionShortcuts(
+  selection: TaskSelectionStore,
+  { onRenameTask }: TaskActionShortcutOptions = {},
+) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -96,6 +104,14 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
     if (task) act(task);
   };
 
+  const singleTargetTask = (): Task | undefined => {
+    const { focusedTaskId, selectedTaskIds } = selection.getState();
+    const taskId =
+      focusedTaskId ??
+      (selectedTaskIds.size === 1 ? [...selectedTaskIds][0] : null);
+    return taskId ? findTask(project, taskId) : undefined;
+  };
+
   const view = { scope: "view" as const };
   const edit = { ...view, enabled: canUpdateTasks() };
   const assign = { ...view, enabled: canAssignTasks() };
@@ -108,6 +124,14 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
   useShortcut("changeLabels", () => request("labels"), labels);
   useShortcut("setDueDate", () => request("dueDate"), edit);
   useShortcut("deleteTask", () => request("delete"), remove);
+  useShortcut(
+    "renameTask",
+    () => {
+      const task = singleTargetTask();
+      if (task) onRenameTask?.(task);
+    },
+    { ...view, enabled: canUpdateTasks() && Boolean(onRenameTask) },
+  );
 
   useShortcut(
     "assignToMe",
@@ -155,6 +179,17 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
         (task) =>
           void copy(task.title, t("tasks:shortcuts.titleCopied"), CopyIcon),
       ),
+    view,
+  );
+  useShortcut(
+    "copyAsMarkdown",
+    () =>
+      withFocusedTask((task) => {
+        const markdown = [`# ${task.title}`, task.description?.trim()]
+          .filter(Boolean)
+          .join("\n\n");
+        void copy(markdown, t("tasks:shortcuts.markdownCopied"), FileTextIcon);
+      }),
     view,
   );
   useShortcut(

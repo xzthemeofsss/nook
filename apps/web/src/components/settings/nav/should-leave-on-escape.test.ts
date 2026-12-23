@@ -127,4 +127,19 @@ describe("shouldLeaveOnEscape", () => {
 
     expect(shouldLeaveOnEscape(event, document)).toBe(false);
   });
+
+  it("does not leave on Escape during IME composition", () => {
+    expect(
+      shouldLeaveOnEscape(
+        escapeFrom(document.body, { isComposing: true }),
+        document,
+      ),
+    ).toBe(false);
+    expect(
+      shouldLeaveOnEscape(
+        escapeFrom(document.body, { keyCode: 229 }),
+        document,
+      ),
+    ).toBe(false);
+  });
 });

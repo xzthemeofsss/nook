@@ -10,6 +10,7 @@ import type { AssignedTask } from "@/fetchers/task/get-assigned-tasks";
 import { useLocalDay } from "@/hooks/use-local-day";
 import { cn } from "@/lib/cn";
 import type { MyTasksGroupBy } from "./my-tasks-group-by";
+import { useMyTasksShortcuts } from "./use-my-tasks-shortcuts";
 
 type MyTasksListProps = {
   tasks: AssignedTask[];
@@ -33,6 +34,14 @@ export function MyTasksList({
         : groupAssignedTasksByDueDate(tasks, new Date(day)),
     [tasks, groupBy, day],
   );
+  const orderedTasks = useMemo(
+    () => groups.flatMap((group) => group.tasks),
+    [groups],
+  );
+  const { focusedTaskId, setFocusedTaskId } = useMyTasksShortcuts({
+    tasks: orderedTasks,
+    workspaceId,
+  });
 
   const bucketTitles: Record<DueBucket, string> = {
     overdue: t("workspace:myWork.due.overdue"),
@@ -68,6 +77,8 @@ export function MyTasksList({
                 task={task}
                 workspaceId={workspaceId}
                 showLabels
+                focused={focusedTaskId === task.id}
+                onFocus={() => setFocusedTaskId(task.id)}
               />
             ))}
           </div>

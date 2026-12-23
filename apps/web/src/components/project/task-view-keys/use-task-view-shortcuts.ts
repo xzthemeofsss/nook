@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { isInsidePopup } from "@/components/bulk-selection/use-bulk-selection-keys";
 import { prefetchTask } from "@/hooks/queries/task/prefetch-task";
+import { isComposing } from "@/lib/is-composing";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { toast } from "@/lib/toast";
 import { focusTaskElement } from "./focus-task-element";
@@ -118,7 +119,12 @@ export function useTaskViewShortcuts({
   useEffect(() => {
     if (!enabled) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposing(event)
+      )
+        return;
       if (isInsidePopup(event.target)) return;
       const state = selection.getState();
       if (!state.focusedTaskId || state.selectedTaskIds.size > 0) return;

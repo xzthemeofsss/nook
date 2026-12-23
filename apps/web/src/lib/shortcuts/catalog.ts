@@ -36,6 +36,12 @@ export const SHORTCUTS = {
     allowInPopup: true,
   },
   openSearch: { keys: ["/"], category: "general" },
+  findInProject: {
+    keys: ["mod+f"],
+    category: "general",
+    scope: "view",
+    handledElsewhere: true,
+  },
   openShortcuts: {
     keys: ["?", "mod+/"],
     category: "general",
@@ -53,6 +59,7 @@ export const SHORTCUTS = {
   goToInbox: { keys: ["g i"], category: "navigation" },
   goToMyTasks: { keys: ["g m"], category: "navigation" },
   goToProjects: { keys: ["g p"], category: "navigation" },
+  goToBoard: { keys: ["g b"], category: "navigation" },
   goToSettings: { keys: ["g s"], category: "navigation" },
   goToProject: {
     keys: projectDigits,
@@ -66,6 +73,9 @@ export const SHORTCUTS = {
   createProject: { keys: ["n p"], category: "create" },
 
   toggleLayout: { keys: ["mod+b"], category: "views", scope: "view" },
+  viewBoard: { keys: ["v b"], category: "views", scope: "view" },
+  viewList: { keys: ["v l"], category: "views", scope: "view" },
+  viewCalendar: { keys: ["v c"], category: "views", scope: "view" },
 
   changeStatus: { keys: ["s"], category: "tasks", scope: "task" },
   changePriority: { keys: ["p"], category: "tasks", scope: "task" },

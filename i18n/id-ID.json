@@ -3122,7 +3122,12 @@
 				"editorNumberedList": "Daftar bernomor",
 				"editorCodeBlock": "Blok kode",
 				"editorUndo": "Urungkan",
-				"editorRedo": "Ulangi"
+				"editorRedo": "Ulangi",
+				"findInProject": "Find in project",
+				"goToBoard": "Go to board",
+				"viewBoard": "Board view",
+				"viewCalendar": "Calendar view",
+				"viewList": "List view"
 			},
 			"title": "Pintasan Keyboard",
 			"searchPlaceholder": "Cari berdasarkan aksi atau tombol",
@@ -3978,6 +3983,12 @@
 		"promote": {
 			"error": "Failed to convert subtask to task",
 			"success": "Subtask converted to standalone task"
+		},
+		"rename": {
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task",
+			"title": "Rename task"
 		}
 	},
 	"invitations": {

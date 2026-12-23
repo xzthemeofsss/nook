@@ -80,5 +80,44 @@ describe("useBulkSelectionKeys", () => {
     expect(selectAll).toHaveBeenCalledTimes(1);
     press(document.body, { key: "a", ctrlKey: true, altKey: true });
     expect(selectAll).toHaveBeenCalledTimes(1);
+    press(document.body, { key: "A", ctrlKey: true, shiftKey: true });
+    expect(selectAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores keys during IME composition", () => {
+    const selectAll = vi.fn();
+    const clearSelection = vi.fn();
+    renderHook(() =>
+      useBulkSelectionKeys({
+        hasSelection: true,
+        selectAll,
+        clearSelection,
+      }),
+    );
+
+    press(document.body, { key: "a", ctrlKey: true, isComposing: true });
+    press(document.body, { key: "Escape", isComposing: true });
+    expect(selectAll).not.toHaveBeenCalled();
+    expect(clearSelection).not.toHaveBeenCalled();
+  });
+
+  it("blocks Mod+A while inside or behind an open dialog", () => {
+    const selectAll = vi.fn();
+    renderHook(() =>
+      useBulkSelectionKeys({
+        hasSelection: false,
+        selectAll,
+        clearSelection: vi.fn(),
+      }),
+    );
+    document.body.innerHTML =
+      '<div role="dialog"><button id="inside">OK</button></div>';
+
+    press(document.getElementById("inside") as Element, {
+      key: "a",
+      ctrlKey: true,
+    });
+    press(document.body, { key: "a", metaKey: true });
+    expect(selectAll).not.toHaveBeenCalled();
   });
 });

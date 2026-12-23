@@ -28,6 +28,7 @@ import { getModifierKeyText } from "@/lib/shortcuts/platform";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { authClient } from "@/lib/auth-client";
 import { hasInstanceAdminRole } from "@/lib/instance-admin";
+import { isComposing } from "@/lib/is-composing";
 import type { Workspace } from "@/types/workspace";
 import CreateWorkspaceModal from "./shared/modals/create-workspace-modal";
 
@@ -76,6 +77,14 @@ export function WorkspaceSwitcher() {
     if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        isComposing(event) ||
+        event.altKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
       if (!workspaces || workspaces.length === 0) return;
 
       if (

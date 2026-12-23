@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -58,7 +59,10 @@ export function ProjectSearch({ value, onChange }: ProjectSearchProps) {
       >
         <Search />
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent className="flex items-center gap-2">
+        <span>{label}</span>
+        <ShortcutKeys id="findInProject" tone="tooltip" />
+      </TooltipContent>
     </Tooltip>
   );
 }

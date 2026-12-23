@@ -6,6 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import type { ShortcutId } from "@/lib/shortcuts/catalog";
 import { barButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import type { BulkPicker } from "./bulk-request-store";
@@ -19,6 +20,7 @@ type BulkOptionPopoverProps = {
   onSelect: (value: string) => void;
   className?: string;
   picker?: BulkPicker;
+  shortcutId?: ShortcutId;
   onDismiss?: () => void;
   returnFocus?: () => HTMLElement | null;
 };
@@ -31,6 +33,7 @@ export function BulkOptionPopover({
   onSelect,
   className,
   picker,
+  shortcutId,
   onDismiss,
   returnFocus,
 }: BulkOptionPopoverProps) {
@@ -57,7 +60,7 @@ export function BulkOptionPopover({
         onDismiss?.();
       }}
     >
-      <BarTooltip label={label}>
+      <BarTooltip label={label} shortcutId={shortcutId}>
         <PopoverTrigger
           render={
             <button

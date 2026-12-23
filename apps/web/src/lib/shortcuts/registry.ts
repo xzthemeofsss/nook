@@ -19,7 +19,9 @@ const CONTROL =
   "button, a[href], select, summary, [role='button'], [role='link'], [role='menuitem'], [role='option'], [role='checkbox'], [role='switch'], [role='tab']";
 const CONTROL_KEYS = new Set(["enter", "space"]);
 const POPUP =
-  "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']";
+  "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-slot='dialog-popup'], [data-slot='alert-dialog-popup'], [data-slot='command-dialog-popup'], [data-slot='sheet-popup'], [data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='combobox-popup'], [data-slot='autocomplete-popup']";
+const BLOCKING_MODAL =
+  "[role='dialog'], [role='alertdialog'], [data-slot='dialog-popup'], [data-slot='alert-dialog-popup'], [data-slot='command-dialog-popup'], [data-slot='sheet-popup']";
 
 export type ShortcutListing = {
   label: string;
@@ -55,14 +57,31 @@ export function isEditableTarget(target: EventTarget | null) {
   return Boolean(target.closest(EDITABLE));
 }
 
-function isInsideBlockingPopup(target: EventTarget | null) {
-  if (!(target instanceof Element)) return false;
-  const popup = target.closest(POPUP);
-  return Boolean(
-    popup &&
-    !popup.hasAttribute("data-closed") &&
-    !popup.closest("[data-shortcuts='allow']"),
-  );
+export function isInsideBlockingPopup(target: EventTarget | null): boolean {
+  if (target instanceof Element) {
+    if (target.closest("[data-shortcuts='allow']")) return false;
+    const popup = target.closest(POPUP);
+    if (
+      popup &&
+      !popup.hasAttribute("data-closed") &&
+      !popup.closest("[hidden]")
+    ) {
+      return true;
+    }
+    if (target !== document.body && target !== document.documentElement) {
+      return false;
+    }
+  }
+  for (const modal of document.querySelectorAll(BLOCKING_MODAL)) {
+    if (
+      !modal.hasAttribute("data-closed") &&
+      !modal.closest("[hidden]") &&
+      !modal.closest("[data-shortcuts='allow']")
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function createShortcutRegistry(isMac: boolean, sequenceTimeout = 2000) {

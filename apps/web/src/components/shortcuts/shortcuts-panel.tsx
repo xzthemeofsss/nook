@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
+import { isComposing } from "@/lib/is-composing";
 import {
   SHORTCUT_CATEGORIES,
   SHORTCUTS,
@@ -41,8 +42,10 @@ export function ShortcutsPanel() {
     () => NO_LISTED,
   );
 
-  useShortcut("openShortcuts", () =>
-    setOpen(!useShortcutsPanelStore.getState().open),
+  useShortcut(
+    "openShortcuts",
+    () => setOpen(!useShortcutsPanelStore.getState().open),
+    { scope: open ? "overlay" : "global" },
   );
 
   const isHighlighted = capMatcher(query);
@@ -84,7 +87,6 @@ export function ShortcutsPanel() {
       }}
     >
       <DialogPopup
-        data-shortcuts="allow"
         initialFocus={searchRef}
         showCloseButton={false}
         className="max-h-[min(38rem,82vh)] max-w-lg overflow-hidden p-0"
@@ -120,6 +122,11 @@ export function ShortcutsPanel() {
               ref={searchRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && isComposing(event.nativeEvent)) {
+                  event.stopPropagation();
+                }
+              }}
               placeholder={t("navigation:shortcuts.searchPlaceholder")}
               aria-label={t("navigation:shortcuts.searchPlaceholder")}
               className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"

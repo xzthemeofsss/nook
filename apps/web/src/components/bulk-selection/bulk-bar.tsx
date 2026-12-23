@@ -188,6 +188,7 @@ export function BulkBar({
               options={options.columnOptions}
               onSelect={(value) => void actions.changeStatus(value)}
               picker="status"
+              shortcutId="changeStatus"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />
@@ -200,6 +201,7 @@ export function BulkBar({
               options={options.priorityOptions}
               onSelect={(value) => void actions.setPriority(value)}
               picker="priority"
+              shortcutId="changePriority"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />
@@ -212,6 +214,7 @@ export function BulkBar({
               options={options.memberOptions}
               onSelect={(value) => void actions.assign(value)}
               picker="assignee"
+              shortcutId="assignTask"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />
@@ -224,6 +227,7 @@ export function BulkBar({
               options={options.labelOptions}
               onSelect={(value) => void actions.addLabel(value)}
               picker="labels"
+              shortcutId="changeLabels"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />
@@ -231,6 +235,7 @@ export function BulkBar({
           {can.edit && (
             <BulkDueDatePopover
               onSelect={(date) => void actions.setDueDate(date ?? undefined)}
+              shortcutId="setDueDate"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />

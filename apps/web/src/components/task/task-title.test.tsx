@@ -86,6 +86,21 @@ describe("TaskTitle", () => {
     await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledOnce());
   });
 
+  it("blurs on Escape unless IME composition is active", () => {
+    const { container } = render(<TaskTitle taskId="task-1" />);
+    const textarea = getTextarea(container);
+    textarea.focus();
+
+    fireEvent.keyDown(textarea, { key: "Escape", isComposing: true });
+    expect(textarea).toHaveFocus();
+
+    fireEvent.keyDown(textarea, { key: "Escape", keyCode: 229 });
+    expect(textarea).toHaveFocus();
+
+    fireEvent.keyDown(textarea, { key: "Escape" });
+    expect(textarea).not.toHaveFocus();
+  });
+
   it("does not save on blur when the title is unchanged", async () => {
     const { container } = render(<TaskTitle taskId="task-1" />);
 

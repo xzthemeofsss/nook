@@ -12624,6 +12624,9 @@
 								"openSearch": {
 									"type": "string"
 								},
+								"findInProject": {
+									"type": "string"
+								},
 								"openShortcuts": {
 									"type": "string"
 								},
@@ -12660,6 +12663,9 @@
 								"goToProjects": {
 									"type": "string"
 								},
+								"goToBoard": {
+									"type": "string"
+								},
 								"goToSettings": {
 									"type": "string"
 								},
@@ -12679,6 +12685,15 @@
 									"type": "string"
 								},
 								"toggleLayout": {
+									"type": "string"
+								},
+								"viewBoard": {
+									"type": "string"
+								},
+								"viewList": {
+									"type": "string"
+								},
+								"viewCalendar": {
 									"type": "string"
 								},
 								"deleteTask": {
@@ -12895,6 +12910,7 @@
 							"required": [
 								"openCommandMenu",
 								"openSearch",
+								"findInProject",
 								"openShortcuts",
 								"submit",
 								"back",
@@ -12907,6 +12923,7 @@
 								"goToInbox",
 								"goToMyTasks",
 								"goToProjects",
+								"goToBoard",
 								"goToSettings",
 								"goToProject",
 								"openTask",
@@ -12914,6 +12931,9 @@
 								"createTask",
 								"createProject",
 								"toggleLayout",
+								"viewBoard",
+								"viewList",
+								"viewCalendar",
 								"deleteTask",
 								"copyTaskUrl",
 								"copyBranchName",
@@ -16541,6 +16561,25 @@
 						"pageUrlCopied"
 					]
 				},
+				"rename": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"placeholder": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						}
+					},
+					"required": ["title", "placeholder", "save", "saveError"]
+				},
 				"due": {
 					"type": "object",
 					"additionalProperties": false,
@@ -16927,6 +16966,7 @@
 				"filterBar",
 				"filterMenu",
 				"shortcuts",
+				"rename",
 				"due",
 				"datePicker",
 				"dateFilter",

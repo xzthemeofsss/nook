@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
-import SearchCommandMenu from "@/components/search-command-menu";
+import { useSearchMenuStore } from "@/components/search-command-menu/search-menu-store";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import CreateWorkspaceModal from "@/components/shared/modals/create-workspace-modal";
 import {
@@ -75,7 +75,6 @@ function CommandPalette() {
   const canCreateWorkspace =
     isAdmin || (config !== undefined && !config.disableWorkspaceCreation);
   const [open, setOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
@@ -93,10 +92,16 @@ function CommandPalette() {
       : null;
 
   const openShortcutsPanel = useShortcutsPanelStore((state) => state.setOpen);
+  const openSearchMenu = useSearchMenuStore((state) => state.setOpen);
+  const hasWorkspace = { enabled: Boolean(workspace?.id) };
 
   useShortcut("openCommandMenu", () => setOpen((prev) => !prev));
-  useShortcut("createTask", () => setIsCreateTaskOpen(true));
-  useShortcut("createProject", () => setIsCreateProjectOpen(true));
+  useShortcut("createTask", () => setIsCreateTaskOpen(true), hasWorkspace);
+  useShortcut(
+    "createProject",
+    () => setIsCreateProjectOpen(true),
+    hasWorkspace,
+  );
 
   const runCommand = useCallback((command: () => void) => {
     command();
@@ -186,7 +191,7 @@ function CommandPalette() {
             value: "search",
             label: t("navigation:commandPalette.search"),
             shortcutId: "openSearch",
-            onRun: () => setIsSearchOpen(true),
+            onRun: () => openSearchMenu(true),
           },
           {
             value: "members",
@@ -259,6 +264,7 @@ function CommandPalette() {
       t,
       workspace?.id,
       canCreateWorkspace,
+      openSearchMenu,
       openShortcutsPanel,
       pluginGroups,
       projectGroups,
@@ -344,7 +350,6 @@ function CommandPalette() {
         </CommandDialogPopup>
       </CommandDialog>
 
-      <SearchCommandMenu open={isSearchOpen} setOpen={setIsSearchOpen} />
       <CreateTaskModal
         open={isCreateTaskOpen}
         projectId={projectIdFromRoute}

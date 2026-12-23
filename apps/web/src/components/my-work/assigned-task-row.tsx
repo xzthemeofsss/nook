@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import type { FocusEventHandler } from "react";
 import type { AssignedTask } from "@/fetchers/task/get-assigned-tasks";
+import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
@@ -10,18 +12,28 @@ type AssignedTaskRowProps = {
   task: AssignedTask;
   workspaceId: string;
   showLabels?: boolean;
+  focused?: boolean;
+  onFocus?: FocusEventHandler<HTMLAnchorElement>;
 };
 
 export function AssignedTaskRow({
   task,
   workspaceId,
   showLabels = false,
+  focused = false,
+  onFocus,
 }: AssignedTaskRowProps) {
   return (
     <Link
       to="/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId"
       params={{ workspaceId, projectId: task.projectId, taskId: task.id }}
-      className="flex h-11 items-center gap-2.5 border-border/50 border-b px-1 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50"
+      data-task-id={task.id}
+      data-shortcut-surface=""
+      onFocus={onFocus}
+      className={cn(
+        "flex h-11 items-center gap-2.5 border-border/50 border-b px-1 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50",
+        focused && "ring-1 ring-board-card-focus ring-inset",
+      )}
     >
       <span className="flex w-4 shrink-0 justify-center [&_svg]:size-3.5">
         {getPriorityIcon(task.priority)}

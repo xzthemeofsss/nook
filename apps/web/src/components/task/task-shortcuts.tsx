@@ -35,10 +35,12 @@ export function TaskShortcuts({
   const { mutateAsync: updateAssignee } = useUpdateTaskAssignee();
   const { mutateAsync: updateDueDate } = useUpdateTaskDueDate();
   const openRelationPicker = useRelationPickerStore((state) => state.open);
-  const { canUpdateTasks, canAssignTasks } = useWorkspacePermission();
+  const { canUpdateTasks, canAssignTasks, canUpdateLabels } =
+    useWorkspacePermission();
   const active = { enabled: enabled && Boolean(task) };
   const editable = { enabled: active.enabled && canUpdateTasks() };
   const assignable = { enabled: active.enabled && canAssignTasks() };
+  const labelable = { enabled: active.enabled && canUpdateLabels() };
 
   const openTask = (
     linked: { id: string; projectId: string } | null | undefined,
@@ -53,7 +55,7 @@ export function TaskShortcuts({
   useShortcut("changeStatus", () => clickTaskAction("status"), editable);
   useShortcut("changePriority", () => clickTaskAction("priority"), editable);
   useShortcut("assignTask", () => clickTaskAction("assignee"), assignable);
-  useShortcut("changeLabels", () => clickTaskAction("labels"), editable);
+  useShortcut("changeLabels", () => clickTaskAction("labels"), labelable);
   useShortcut("setDueDate", () => clickTaskAction("dueDate"), editable);
   useShortcut("moveToProject", () => clickTaskAction("move"), editable);
   useShortcut("addLink", () => clickTaskAction("addLink"), editable);

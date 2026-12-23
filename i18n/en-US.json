@@ -3083,6 +3083,7 @@
 			"items": {
 				"openCommandMenu": "Open command menu",
 				"openSearch": "Search",
+				"findInProject": "Find in project",
 				"openShortcuts": "Keyboard shortcuts",
 				"submit": "Save or submit",
 				"back": "Close or go back",
@@ -3095,6 +3096,7 @@
 				"goToInbox": "Go to inbox",
 				"goToMyTasks": "Go to my tasks",
 				"goToProjects": "Go to projects",
+				"goToBoard": "Go to board",
 				"goToSettings": "Go to settings",
 				"goToProject": "Go to project 1–9",
 				"openTask": "Open task",
@@ -3102,6 +3104,9 @@
 				"createTask": "Create task",
 				"createProject": "Create project",
 				"toggleLayout": "Switch between board and list",
+				"viewBoard": "Board view",
+				"viewList": "List view",
+				"viewCalendar": "Calendar view",
 				"deleteTask": "Delete task",
 				"copyTaskUrl": "Copy task URL",
 				"copyBranchName": "Copy branch name",
@@ -3978,6 +3983,12 @@
 			"markdownCopied": "Copied as Markdown",
 			"copyFailed": "Couldn't copy to the clipboard.",
 			"pageUrlCopied": "Copied page URL"
+		},
+		"rename": {
+			"title": "Rename task",
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task"
 		},
 		"due": {
 			"overdueDays_one": "{{count}}d overdue",

@@ -131,7 +131,10 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
             )}
             onKeyDown={(e) => {
               // Titles are single-line; Enter commits instead of adding a break.
-              if (e.key === "Enter" && !isComposing(e.nativeEvent)) {
+              if (
+                (e.key === "Enter" || e.key === "Escape") &&
+                !isComposing(e.nativeEvent)
+              ) {
                 e.preventDefault();
                 e.currentTarget.blur();
               }

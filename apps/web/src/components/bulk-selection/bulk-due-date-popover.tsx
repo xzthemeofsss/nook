@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import type { ShortcutId } from "@/lib/shortcuts/catalog";
 import { barButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import { useBulkPickerRequest } from "./use-bulk-picker-request";
@@ -15,10 +16,12 @@ export function BulkDueDatePopover({
   onSelect,
   onDismiss,
   returnFocus,
+  shortcutId,
 }: {
   onSelect: (date: Date | null) => void;
   onDismiss?: () => void;
   returnFocus?: () => HTMLElement | null;
+  shortcutId?: ShortcutId;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -42,7 +45,7 @@ export function BulkDueDatePopover({
         else onDismiss?.();
       }}
     >
-      <BarTooltip label={label}>
+      <BarTooltip label={label} shortcutId={shortcutId}>
         <PopoverTrigger
           render={<button type="button" className={barButtonClass} />}
         >

@@ -3277,7 +3277,12 @@
 				"editorNumberedList": "Нумерованный список",
 				"editorCodeBlock": "Блок кода",
 				"editorUndo": "Отменить",
-				"editorRedo": "Повторить"
+				"editorRedo": "Повторить",
+				"findInProject": "Find in project",
+				"goToBoard": "Go to board",
+				"viewBoard": "Board view",
+				"viewCalendar": "Calendar view",
+				"viewList": "List view"
 			},
 			"title": "Сочетания клавиш",
 			"searchPlaceholder": "Поиск по действию или клавише",
@@ -4252,6 +4257,12 @@
 		"promote": {
 			"error": "Failed to convert subtask to task",
 			"success": "Subtask converted to standalone task"
+		},
+		"rename": {
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task",
+			"title": "Rename task"
 		}
 	},
 	"invitations": {

@@ -3171,7 +3171,12 @@
 				"editorNumberedList": "Nömrəli siyahı",
 				"editorCodeBlock": "Kod bloku",
 				"editorUndo": "Geri al",
-				"editorRedo": "Təkrarla"
+				"editorRedo": "Təkrarla",
+				"findInProject": "Find in project",
+				"goToBoard": "Go to board",
+				"viewBoard": "Board view",
+				"viewCalendar": "Calendar view",
+				"viewList": "List view"
 			},
 			"title": "Klaviatura qısayolları",
 			"searchPlaceholder": "Əməliyyat və ya düymə ilə axtar",
@@ -4052,6 +4057,12 @@
 		"promote": {
 			"error": "Failed to convert subtask to task",
 			"success": "Subtask converted to standalone task"
+		},
+		"rename": {
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task",
+			"title": "Rename task"
 		}
 	},
 	"invitations": {

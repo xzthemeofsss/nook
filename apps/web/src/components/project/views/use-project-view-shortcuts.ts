@@ -11,4 +11,7 @@ export function useProjectViewShortcuts(
     () => goToView(currentView === "list" ? "board" : "list"),
     { enabled },
   );
+  useShortcut("viewBoard", () => goToView("board"), { enabled });
+  useShortcut("viewList", () => goToView("list"), { enabled });
+  useShortcut("viewCalendar", () => goToView("calendar"), { enabled });
 }

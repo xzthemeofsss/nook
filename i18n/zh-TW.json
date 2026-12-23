@@ -3034,6 +3034,7 @@
 			"items": {
 				"openCommandMenu": "開啟指令面板",
 				"openSearch": "全域搜尋",
+				"findInProject": "在專案中尋找",
 				"openShortcuts": "顯示鍵盤快速鍵",
 				"submit": "儲存或送出",
 				"back": "關閉對話框／彈出選單",
@@ -3046,6 +3047,7 @@
 				"goToInbox": "前往收件匣",
 				"goToMyTasks": "前往我的任務",
 				"goToProjects": "前往專案",
+				"goToBoard": "返回看板",
 				"goToSettings": "前往設定",
 				"goToProject": "前往專案 1–9",
 				"openTask": "開啟任務",
@@ -3053,6 +3055,9 @@
 				"createTask": "建立任務",
 				"createProject": "建立專案",
 				"toggleLayout": "在看板與清單之間切換",
+				"viewBoard": "看板檢視",
+				"viewList": "列表檢視",
+				"viewCalendar": "行事曆檢視",
 				"deleteTask": "刪除任務",
 				"copyTaskUrl": "複製任務連結",
 				"copyBranchName": "複製任務分支",
@@ -3923,6 +3928,12 @@
 			"markdownCopied": "已複製為 Markdown",
 			"copyFailed": "無法複製到剪貼簿。",
 			"pageUrlCopied": "已複製頁面 URL"
+		},
+		"rename": {
+			"title": "重新命名任務",
+			"placeholder": "任務標題",
+			"save": "儲存",
+			"saveError": "重新命名任務失敗"
 		},
 		"due": {
 			"overdueDays_other": "逾期 {{count}} 天",

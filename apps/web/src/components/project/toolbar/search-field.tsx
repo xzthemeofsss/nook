@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
+import { isComposing } from "@/lib/is-composing";
 
 type SearchFieldProps = {
   ref?: Ref<HTMLInputElement>;
@@ -38,7 +39,7 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
+          if (event.key !== "Escape" || isComposing(event.nativeEvent)) return;
           if (value) {
             onChange("");
           } else {

@@ -3083,9 +3083,10 @@
 			"items": {
 				"openCommandMenu": "打开命令面板",
 				"openSearch": "全局搜索",
+				"findInProject": "在项目中查找",
 				"openShortcuts": "显示键盘快捷键",
 				"submit": "保存或提交",
-				"back": "关闭弹窗/弹层",
+				"back": "关闭或返回",
 				"switchWorkspace": "切换工作区",
 				"logOut": "退出登录",
 				"showDisplayOptions": "显示选项",
@@ -3095,6 +3096,7 @@
 				"goToInbox": "前往收件箱",
 				"goToMyTasks": "前往我的任务",
 				"goToProjects": "前往项目",
+				"goToBoard": "返回看板",
 				"goToSettings": "前往设置",
 				"goToProject": "前往项目 1–9",
 				"openTask": "打开任务",
@@ -3102,6 +3104,9 @@
 				"createTask": "创建任务",
 				"createProject": "创建项目",
 				"toggleLayout": "在看板和列表之间切换",
+				"viewBoard": "看板视图",
+				"viewList": "列表视图",
+				"viewCalendar": "日历视图",
 				"deleteTask": "删除任务",
 				"copyTaskUrl": "复制任务链接",
 				"copyBranchName": "复制任务分支",
@@ -3992,6 +3997,12 @@
 			"markdownCopied": "已复制为 Markdown",
 			"copyFailed": "无法复制到剪贴板。",
 			"pageUrlCopied": "已复制页面 URL"
+		},
+		"rename": {
+			"title": "重命名任务",
+			"placeholder": "任务标题",
+			"save": "保存",
+			"saveError": "重命名任务失败"
 		},
 		"due": {
 			"overdueDays_one": "逾期 {{count}} 天",

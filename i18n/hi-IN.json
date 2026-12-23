@@ -3171,7 +3171,12 @@
 				"editorNumberedList": "क्रमांकित सूची",
 				"editorCodeBlock": "कोड ब्लॉक",
 				"editorUndo": "पूर्ववत करें",
-				"editorRedo": "फिर से करें"
+				"editorRedo": "फिर से करें",
+				"findInProject": "Find in project",
+				"goToBoard": "Go to board",
+				"viewBoard": "Board view",
+				"viewCalendar": "Calendar view",
+				"viewList": "List view"
 			},
 			"title": "कीबोर्ड शॉर्टकट",
 			"searchPlaceholder": "क्रिया या कुंजी से खोजें",
@@ -4052,6 +4057,12 @@
 		"promote": {
 			"error": "Failed to convert subtask to task",
 			"success": "Subtask converted to standalone task"
+		},
+		"rename": {
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task",
+			"title": "Rename task"
 		}
 	},
 	"invitations": {

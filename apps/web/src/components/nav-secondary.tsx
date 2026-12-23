@@ -1,8 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Settings, UserPlus } from "lucide-react";
+import { Keyboard, Settings, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useShortcutsPanelStore } from "@/components/shortcuts/shortcuts-panel-store";
 import InviteTeamMemberModal from "@/components/team/invite-team-member-modal";
+import { Kbd } from "@/components/ui/kbd";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -31,6 +33,19 @@ export function NavSecondary() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         )}
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            size="default"
+            className="h-8 text-sm"
+            onClick={() => useShortcutsPanelStore.getState().setOpen(true)}
+          >
+            <Keyboard aria-hidden="true" />
+            <span>{t("navigation:shortcuts.title")}</span>
+            <Kbd tone="muted" aria-hidden="true" className="ml-auto">
+              ?
+            </Kbd>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
             size="default"

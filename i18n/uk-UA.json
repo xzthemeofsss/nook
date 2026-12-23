@@ -3269,7 +3269,12 @@
 				"editorNumberedList": "Нумерований список",
 				"editorCodeBlock": "Блок коду",
 				"editorUndo": "Скасувати",
-				"editorRedo": "Повторити"
+				"editorRedo": "Повторити",
+				"findInProject": "Find in project",
+				"goToBoard": "Go to board",
+				"viewBoard": "Board view",
+				"viewCalendar": "Calendar view",
+				"viewList": "List view"
 			},
 			"title": "Гарячі клавіші",
 			"searchPlaceholder": "Пошук за дією або клавішею",
@@ -4200,6 +4205,12 @@
 		"promote": {
 			"error": "Failed to convert subtask to task",
 			"success": "Subtask converted to standalone task"
+		},
+		"rename": {
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task",
+			"title": "Rename task"
 		}
 	},
 	"invitations": {

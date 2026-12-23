@@ -3171,7 +3171,12 @@
 				"editorNumberedList": "Numaralı liste",
 				"editorCodeBlock": "Kod bloğu",
 				"editorUndo": "Geri al",
-				"editorRedo": "Yinele"
+				"editorRedo": "Yinele",
+				"findInProject": "Find in project",
+				"goToBoard": "Go to board",
+				"viewBoard": "Board view",
+				"viewCalendar": "Calendar view",
+				"viewList": "List view"
 			},
 			"title": "Klavye Kısayolları",
 			"searchPlaceholder": "Eylem veya tuşa göre ara",
@@ -4052,6 +4057,12 @@
 		"promote": {
 			"error": "Failed to convert subtask to task",
 			"success": "Subtask converted to standalone task"
+		},
+		"rename": {
+			"placeholder": "Task title",
+			"save": "Save",
+			"saveError": "Failed to rename task",
+			"title": "Rename task"
 		}
 	},
 	"invitations": {

@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
   canUpdateTasks: vi.fn(),
   canAssignTasks: vi.fn(),
+  onRenameTask: vi.fn(),
 }));
 
 vi.mock("@/hooks/queries/task/use-cached-project", () => ({
@@ -58,15 +59,18 @@ vi.mock("@/lib/toast", () => ({
   toast: { message: mocks.message, error: mocks.error },
 }));
 
-const task = (id: string, number: number) => ({
+const task = (id: string, number: number, description?: string) => ({
   id,
   number,
   title: `Task ${number}`,
+  description,
   projectId: "project-1",
 });
 
 function Harness() {
-  useTaskActionShortcuts(useBulkSelectionStore);
+  useTaskActionShortcuts(useBulkSelectionStore, {
+    onRenameTask: mocks.onRenameTask,
+  });
   return null;
 }
 
@@ -88,7 +92,9 @@ beforeEach(() => {
     id: "project-1",
     slug: "KAN",
     workspaceId: "workspace-1",
-    columns: [{ id: "todo", tasks: [task("a", 1), task("b", 2)] }],
+    columns: [
+      { id: "todo", tasks: [task("a", 1, "  Details here  "), task("b", 2)] },
+    ],
     plannedTasks: [task("c", 3)],
     archivedTasks: [],
   } as unknown as ProjectWithTasks;
@@ -227,5 +233,57 @@ describe("useTaskActionShortcuts", () => {
     await act(async () => {});
 
     expect(mocks.writeText.mock.calls).toEqual([["KAN-2"], ["Task 2"]]);
+  });
+
+  it("copies the focused task as Markdown", async () => {
+    act(() => selection().setFocusedTask("a"));
+    press({ key: "c", code: "KeyC", ctrlKey: true, altKey: true });
+    await act(async () => {});
+    expect(mocks.writeText).toHaveBeenLastCalledWith(
+      "# Task 1\n\nDetails here",
+    );
+
+    act(() => selection().setFocusedTask("b"));
+    press({ key: "c", code: "KeyC", ctrlKey: true, altKey: true });
+    await act(async () => {});
+    expect(mocks.writeText).toHaveBeenLastCalledWith("# Task 2");
+  });
+
+  it("opens rename for the focused task or a single selected task with Shift+R", () => {
+    act(() => selection().setFocusedTask("a"));
+    press({ key: "R", code: "KeyR", shiftKey: true });
+    expect(mocks.onRenameTask).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "a", title: "Task 1" }),
+    );
+
+    mocks.onRenameTask.mockClear();
+    act(() => {
+      selection().clearFocus();
+      selection().selectTasks(["b"]);
+    });
+    press({ key: "R", code: "KeyR", shiftKey: true });
+    expect(mocks.onRenameTask).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "b", title: "Task 2" }),
+    );
+
+    mocks.onRenameTask.mockClear();
+    act(() => selection().selectTasks(["a", "b"]));
+    press({ key: "R", code: "KeyR", shiftKey: true });
+    expect(mocks.onRenameTask).not.toHaveBeenCalled();
+  });
+
+  it("blocks rename when the user lacks update permission", () => {
+    cleanup();
+    mocks.canUpdateTasks.mockReturnValue(false);
+    render(
+      <ShortcutTestWrapper>
+        <Harness />
+      </ShortcutTestWrapper>,
+    );
+    act(() => selection().setFocusedTask("a"));
+
+    press({ key: "R", code: "KeyR", shiftKey: true });
+
+    expect(mocks.onRenameTask).not.toHaveBeenCalled();
   });
 });

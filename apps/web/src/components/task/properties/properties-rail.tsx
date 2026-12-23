@@ -139,6 +139,7 @@ export function PropertiesRail({
             <TaskDueDatePopover task={task}>
               <PropertyValue
                 data-task-action="dueDate"
+                shortcutId="setDueDate"
                 className={cn("flex-none", dueDateTextClass[dueStatus])}
               >
                 <Calendar

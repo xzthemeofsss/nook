@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-
-const TYPING = "input, textarea, [contenteditable='true'], .ProseMirror";
-const POPUP =
-  "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']";
+import { isComposing } from "@/lib/is-composing";
+import {
+  isEditableTarget,
+  isInsideBlockingPopup,
+} from "@/lib/shortcuts/registry";
 
 export function isInsidePopup(target: EventTarget | null) {
-  return target instanceof Element && Boolean(target.closest(POPUP));
+  return isInsideBlockingPopup(target);
 }
 
 type Selection = {
@@ -21,20 +22,22 @@ export function useBulkSelectionKeys({
 }: Selection) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || isComposing(event)) return;
       const target = event.target;
       if (
         (event.metaKey || event.ctrlKey) &&
         !event.altKey &&
-        event.key === "a"
+        !event.shiftKey &&
+        event.key.toLowerCase() === "a"
       ) {
-        if (target instanceof Element && target.closest(TYPING)) return;
+        if (isEditableTarget(target) || isInsideBlockingPopup(target)) return;
         event.preventDefault();
         selectAll();
       }
 
       if (event.key === "Escape") {
         if (!hasSelection) return;
-        if (event.defaultPrevented || isInsidePopup(target)) return;
+        if (isInsideBlockingPopup(target)) return;
         event.preventDefault();
         clearSelection();
       }

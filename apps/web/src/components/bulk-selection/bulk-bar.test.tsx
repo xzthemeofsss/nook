@@ -173,6 +173,9 @@ it("deletes only the tasks confirmed before selecting all with the keyboard", as
   expect(bulkDelete).not.toHaveBeenCalled();
 
   fireEvent.keyDown(confirm, { key: "a", ctrlKey: true });
+  expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(1);
+
+  act(() => useBulkSelectionStore.getState().selectAll());
   expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(3);
   expect(dialog).toHaveAccessibleName("tasks:bulk.deleteConfirmTitle 1");
 

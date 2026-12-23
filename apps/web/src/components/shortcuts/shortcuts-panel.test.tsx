@@ -117,4 +117,48 @@ describe("ShortcutsPanel", () => {
     fireEvent.change(search(), { target: { value: "" } });
     expect(hasRow("Timeline")).toBe(false);
   });
+
+  it("blocks background single-key shortcuts while open", async () => {
+    const createHandler = vi.fn();
+    const unregister = shortcutRegistry.register({
+      id: "createTask",
+      bindings: [parseBinding("c")],
+      scope: "global",
+      handler: createHandler,
+    });
+    useShortcutsPanelStore.setState({ open: true });
+    renderPanel();
+    await screen.findByLabelText("navigation:shortcuts.searchPlaceholder");
+
+    fireEvent.keyDown(document.body, { key: "c", code: "KeyC" });
+    expect(createHandler).not.toHaveBeenCalled();
+
+    unregister();
+  });
+
+  it("closes when pressing mod+/ while open", async () => {
+    useShortcutsPanelStore.setState({ open: true });
+    renderPanel();
+    const input = await screen.findByLabelText(
+      "navigation:shortcuts.searchPlaceholder",
+    );
+
+    fireEvent.keyDown(input, { key: "/", code: "Slash", ctrlKey: true });
+    await act(async () => {});
+    expect(useShortcutsPanelStore.getState().open).toBe(false);
+  });
+
+  it("does not clear search or close on Escape during IME composition", async () => {
+    useShortcutsPanelStore.setState({ open: true });
+    renderPanel();
+    const input = await screen.findByLabelText(
+      "navigation:shortcuts.searchPlaceholder",
+    );
+    fireEvent.change(input, { target: { value: "inbox" } });
+
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    await act(async () => {});
+    expect(search()).toHaveValue("inbox");
+    expect(useShortcutsPanelStore.getState().open).toBe(true);
+  });
 });

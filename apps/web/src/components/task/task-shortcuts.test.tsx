@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
   canUpdateTasks: vi.fn(),
   canAssignTasks: vi.fn(),
+  canUpdateLabels: vi.fn(),
   task: {
     id: "task-1",
     number: 42,
@@ -96,6 +97,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canUpdateTasks: mocks.canUpdateTasks,
     canAssignTasks: mocks.canAssignTasks,
+    canUpdateLabels: mocks.canUpdateLabels,
   }),
 }));
 vi.mock("@/lib/toast", () => ({
@@ -103,12 +105,14 @@ vi.mock("@/lib/toast", () => ({
 }));
 
 const onStatus = vi.fn();
+const onLabels = vi.fn();
 
 function renderTaskShortcuts(enabled = true) {
   return render(
     <ShortcutTestWrapper>
       <div data-task-view>
         <button type="button" data-task-action="status" onClick={onStatus} />
+        <button type="button" data-task-action="labels" onClick={onLabels} />
       </div>
       <TaskShortcuts
         taskId="task-1"
@@ -127,6 +131,7 @@ function press(init: KeyboardEventInit) {
 beforeEach(() => {
   mocks.canUpdateTasks.mockReturnValue(true);
   mocks.canAssignTasks.mockReturnValue(true);
+  mocks.canUpdateLabels.mockReturnValue(true);
   mocks.updateAssignee.mockResolvedValue({});
   mocks.updateDueDate.mockResolvedValue({});
   mocks.writeText.mockResolvedValue(undefined);
@@ -269,6 +274,15 @@ describe("TaskShortcuts", () => {
     await act(async () => {});
 
     expect(mocks.updateAssignee).not.toHaveBeenCalled();
+  });
+
+  it("gates changeLabels on canUpdateLabels permission", () => {
+    mocks.canUpdateLabels.mockReturnValue(false);
+    renderTaskShortcuts();
+
+    press({ key: "l", code: "KeyL" });
+
+    expect(onLabels).not.toHaveBeenCalled();
   });
 
   it("stays off while the task view is closed", async () => {

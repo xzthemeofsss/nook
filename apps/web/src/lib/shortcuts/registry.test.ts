@@ -64,6 +64,13 @@ describe("shortcut registry", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it("does not run shortcuts during standard IME composition", () => {
+    const { handler } = add("c");
+    const event = press("c", "KeyC", { isComposing: true });
+    expect(handler).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("runs single keys and prevents the default action", () => {
     const { handler } = add("c");
     const event = press("c", "KeyC");
@@ -144,6 +151,44 @@ describe("shortcut registry", () => {
     const { handler } = add("p", vi.fn(), "task");
     press("p", "KeyP", {}, document.getElementById("option") as Element);
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks shortcuts inside Base UI popovers", () => {
+    document.body.innerHTML =
+      '<div data-slot="popover-popup"><button id="item"></button></div>';
+    const { handler } = add("s", vi.fn(), "task");
+    press("s", "KeyS", {}, document.getElementById("item") as Element);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("blocks background shortcuts on document.body while a modal is open", () => {
+    document.body.innerHTML = '<div data-slot="dialog-popup"></div>';
+    const { handler } = add("c");
+    const overlay = add("mod+/", vi.fn(), "overlay").handler;
+
+    press("c", "KeyC", {}, document.body);
+    expect(handler).not.toHaveBeenCalled();
+
+    press("/", "Slash", { metaKey: true }, document.body);
+    expect(overlay).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears a pending sequence when typing in an input or inside a popup", () => {
+    document.body.innerHTML =
+      '<input id="field" /><div data-slot="popover-popup"><button id="pop"></button></div>';
+    const { handler } = add("g i");
+
+    press("g", "KeyG");
+    expect(registry.getPendingKey()).toBe("g");
+    press("i", "KeyI", {}, document.getElementById("field") as Element);
+    expect(handler).not.toHaveBeenCalled();
+    expect(registry.getPendingKey()).toBeNull();
+
+    press("g", "KeyG");
+    expect(registry.getPendingKey()).toBe("g");
+    press("i", "KeyI", {}, document.getElementById("pop") as Element);
+    expect(handler).not.toHaveBeenCalled();
+    expect(registry.getPendingKey()).toBeNull();
   });
 
   it("leaves Enter and Space to focused buttons", () => {
