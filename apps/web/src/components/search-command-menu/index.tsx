@@ -190,9 +190,9 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
           />
           <CommandPanel>
             <CommandEmpty>
-              <div className="text-center py-6">
-                <Search className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
+              <div className="py-5 text-center">
+                <Search className="mx-auto mb-2 size-6 text-muted-foreground" />
+                <p className="text-[13px] text-muted-foreground">
                   {searchEnabled
                     ? t("navigation:commandPalette.empty")
                     : t("navigation:search.minCharsHint")}
@@ -212,7 +212,7 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
                             key={`${item.type}-${item.id}`}
                             value={`${item.title} ${item.description || ""} ${item.type} ${item.id}`}
                             onClick={() => handleSelect(item)}
-                            className="flex items-start gap-3 py-3"
+                            className="flex items-start gap-2.5 px-2.5 py-2"
                             aria-label={`${item.type}: ${item.title}`}
                           >
                             {item.type === "project" ? (
@@ -222,16 +222,16 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
                               />
                             ) : (
                               <Icon
-                                className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0"
+                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                                 aria-hidden="true"
                               />
                             )}
-                            <div className="flex-1 min-w-0">
-                              <div className="font-medium text-sm truncate">
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate font-medium text-[13px] leading-5">
                                 {item.title}
                               </div>
                               {item.description && (
-                                <div className="text-xs text-muted-foreground truncate mt-1">
+                                <div className="mt-0.5 truncate text-muted-foreground text-xs">
                                   {item.description}
                                 </div>
                               )}

@@ -298,7 +298,7 @@ function CommandPalette() {
                               key={item.value}
                               value={item.value}
                               onClick={() => runCommand(item.onRun)}
-                              className="gap-2 px-3"
+                              className="gap-2 px-2.5"
                             >
                               {item.icon}
                               <span className="flex-1 truncate">
@@ -325,27 +325,27 @@ function CommandPalette() {
               </CommandList>
             </CommandPanel>
             <CommandFooter>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
                   <KbdGroup>
-                    <Kbd>
+                    <Kbd tone="muted">
                       <ArrowUpIcon />
                     </Kbd>
-                    <Kbd>
+                    <Kbd tone="muted">
                       <ArrowDownIcon />
                     </Kbd>
                   </KbdGroup>
                   <span>{t("navigation:commandPalette.footer.navigate")}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Kbd>
+                <div className="flex items-center gap-1.5">
+                  <Kbd tone="muted">
                     <CornerDownLeftIcon />
                   </Kbd>
                   <span>{t("navigation:commandPalette.footer.open")}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Kbd>Esc</Kbd>
+              <div className="flex items-center gap-1.5">
+                <Kbd tone="muted">Esc</Kbd>
                 <span>{t("navigation:commandPalette.footer.close")}</span>
               </div>
             </CommandFooter>

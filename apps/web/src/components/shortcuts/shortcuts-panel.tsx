@@ -98,8 +98,8 @@ export function ShortcutsPanel({ onCustomize }: ShortcutsPanelProps = {}) {
         showCloseButton={false}
         className="max-h-[min(38rem,82vh)] max-w-lg overflow-hidden p-0"
       >
-        <div className="flex h-13 shrink-0 items-center justify-between ps-4 pe-2">
-          <DialogTitle className="font-semibold text-sm">
+        <div className="flex h-11 shrink-0 items-center justify-between ps-4 pe-2">
+          <DialogTitle className="font-medium text-sm leading-5">
             {t("navigation:shortcuts.title")}
           </DialogTitle>
           <div className="flex items-center gap-1">
@@ -131,11 +131,11 @@ export function ShortcutsPanel({ onCustomize }: ShortcutsPanelProps = {}) {
         </div>
         <div
           className={cn(
-            "shrink-0 border-b border-transparent px-4 pb-3 transition-colors",
+            "shrink-0 border-b border-transparent px-4 pb-2.5 transition-colors",
             scrolled && "border-border",
           )}
         >
-          <div className="flex h-[34px] items-center gap-2 rounded-lg border bg-foreground/3 px-2.5 focus-within:border-ring">
+          <div className="flex h-7 items-center gap-2 rounded-md border border-border/80 bg-muted/50 px-2.5 text-[13px] focus-within:border-ring">
             <Search
               aria-hidden="true"
               className="size-3.5 shrink-0 text-muted-foreground"
@@ -168,7 +168,7 @@ export function ShortcutsPanel({ onCustomize }: ShortcutsPanelProps = {}) {
           onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
         >
           {sections.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground text-sm">
+            <p className="py-10 text-center text-muted-foreground text-[13px]">
               {t("navigation:shortcuts.noResults")}
             </p>
           ) : (

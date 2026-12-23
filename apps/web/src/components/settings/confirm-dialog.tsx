@@ -52,8 +52,9 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
+            className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => onOpenChange(false)}
             disabled={pending}
           >
@@ -63,6 +64,7 @@ export function ConfirmDialog({
             type="button"
             variant={destructive ? "destructive" : "default"}
             size="sm"
+            className="h-7 rounded-full px-3.5 text-xs font-medium"
             onClick={onConfirm}
             disabled={pending || confirmDisabled}
           >
