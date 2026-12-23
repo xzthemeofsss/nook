@@ -20,7 +20,8 @@ async function createColumn({
   color?: string;
   isFinal?: boolean;
 }) {
-  const slug = toSlug(name);
+  const trimmedName = name.trim();
+  const slug = toSlug(trimmedName);
 
   if (!slug) {
     throw new HTTPException(400, {
@@ -50,7 +51,7 @@ async function createColumn({
       .insert(columnTable)
       .values({
         projectId,
-        name,
+        name: trimmedName,
         slug: availableSlug(slug, new Set(columns.map((c) => c.slug))),
         position: Math.max(-1, ...columns.map((c) => c.position)) + 1,
         icon: icon || null,

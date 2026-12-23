@@ -362,6 +362,7 @@ async function getTasksPage(
         columnTable.position,
         columnTable.name,
         columnTable.icon,
+        columnTable.color,
         columnTable.isFinal,
       ]),
     })
@@ -490,6 +491,7 @@ async function getTasksPage(
     name: column.name,
     position: column.position,
     icon: column.icon,
+    color: column.color,
     isFinal: column.isFinal,
     tasks: tasksByColumn.get(column.id) ?? [],
   }));

@@ -25,9 +25,16 @@ import { moveBoardTask } from "./move-task";
 import { useDragPreview } from "./drag-preview/use-drag-preview";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
+import { useReorderColumns } from "@/hooks/mutations/column/use-reorder-columns";
 import { useReorderTasks } from "@/hooks/mutations/task/use-reorder-tasks";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
+import { errorMessage } from "@/components/project/error-message";
+import {
+  moveItem,
+  toPositions,
+} from "@/components/project/sortable/apply-order";
 import { useProjectBackground } from "@/hooks/use-project-background";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { EASE_OUT_CSS } from "@/lib/motion";
 import { useBackgroundStore } from "@/store/background";
@@ -36,6 +43,7 @@ import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
 import Column from "./column";
+import { AddBoardColumn } from "./column/add-board-column";
 import TaskCardContent from "./task-card/task-card-content";
 import { type BoardMove, useBoardMoveQueue } from "./use-board-move-queue";
 import { previewBoardMoves } from "./preview-board-moves";
@@ -48,6 +56,7 @@ type KanbanBoardProps = {
   disableCollectionActions?: boolean;
   sortedByNumber?: boolean;
   sortedByPriority?: boolean;
+  onManageColumns?: () => void;
 };
 
 function KanbanBoard({
@@ -58,6 +67,7 @@ function KanbanBoard({
   disableCollectionActions = false,
   sortedByNumber = false,
   sortedByPriority = false,
+  onManageColumns,
 }: KanbanBoardProps) {
   const isAutomaticallySorted = sortedByNumber || sortedByPriority;
   const queryClient = useQueryClient();
@@ -79,6 +89,9 @@ function KanbanBoard({
   } | null>(null);
   const { t } = useTranslation();
   const { mutate: reorder, isPending: isReordering } = useReorderTasks();
+  const { mutateAsync: reorderColumns } = useReorderColumns();
+  const { canUpdateProjects } = useWorkspacePermission();
+  const canEditColumns = Boolean(canUpdateProjects?.());
   const background = useProjectBackground({
     backgroundVersion: project.backgroundVersion,
     projectId: project.id,
@@ -292,6 +305,36 @@ function KanbanBoard({
     [completeProject.columns],
   );
 
+  const handleMoveColumn = async (from: number, to: number) => {
+    const columns = completeProject.columns;
+    if (
+      from < 0 ||
+      to < 0 ||
+      from >= columns.length ||
+      to >= columns.length ||
+      from === to
+    ) {
+      return;
+    }
+
+    const ids = columns
+      .map((column) => column.columnId)
+      .filter((id): id is string => Boolean(id));
+    if (ids.length !== columns.length || new Set(ids).size !== ids.length) {
+      return;
+    }
+
+    const reorderedIds = moveItem(ids, from, to);
+    try {
+      await reorderColumns({
+        projectId: project.id,
+        columns: toPositions(reorderedIds.map((id) => ({ id }))),
+      });
+    } catch (error) {
+      toast.error(errorMessage(error, t("settings:columnEditor.reorderError")));
+    }
+  };
+
   if (!project?.columns) {
     return (
       <div className="flex h-full w-full flex-col bg-linear-to-b from-muted/25 to-background">
@@ -368,45 +411,58 @@ function KanbanBoard({
           )}
         >
           <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
-            {(dragPreview.preview ?? queuedProject).columns.map((column) => (
-              <div
-                key={columnKey(column)}
-                className="h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
-              >
-                <Column
-                  workspaceId={project.workspaceId}
-                  projectId={project.id}
-                  column={column}
-                  archiveTasks={
-                    completeColumns.get(columnKey(column))?.tasks ??
-                    column.tasks
-                  }
-                  activeTaskId={
-                    activeId !== null &&
-                    column.tasks.some((task) => task.id === activeId)
-                      ? activeId.toString()
-                      : null
-                  }
-                  sortHint={
-                    columnKey(column) === sortHintColumnId
-                      ? t("tasks:kanban.automaticallySortedHint", {
-                          sort: t(
-                            sortedByNumber
-                              ? "tasks:sort.fields.number"
-                              : "tasks:sort.fields.priority",
-                          ),
-                        })
-                      : undefined
-                  }
-                  disableDragDrop={
-                    disableDragDrop || ambiguous.has(column.slug)
-                  }
-                  disableSorting={isAutomaticallySorted}
-                  disableCollectionActions={disableCollectionActions}
-                  animateEntries={!isLoadingPages}
-                />
-              </div>
-            ))}
+            {(dragPreview.preview ?? queuedProject).columns.map(
+              (column, index, allColumns) => (
+                <div
+                  key={columnKey(column)}
+                  className="h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
+                >
+                  <Column
+                    workspaceId={project.workspaceId}
+                    projectId={project.id}
+                    column={column}
+                    archiveTasks={
+                      completeColumns.get(columnKey(column))?.tasks ??
+                      column.tasks
+                    }
+                    activeTaskId={
+                      activeId !== null &&
+                      column.tasks.some((task) => task.id === activeId)
+                        ? activeId.toString()
+                        : null
+                    }
+                    sortHint={
+                      columnKey(column) === sortHintColumnId
+                        ? t("tasks:kanban.automaticallySortedHint", {
+                            sort: t(
+                              sortedByNumber
+                                ? "tasks:sort.fields.number"
+                                : "tasks:sort.fields.priority",
+                            ),
+                          })
+                        : undefined
+                    }
+                    disableDragDrop={
+                      disableDragDrop || ambiguous.has(column.slug)
+                    }
+                    disableSorting={isAutomaticallySorted}
+                    disableCollectionActions={disableCollectionActions}
+                    animateEntries={!isLoadingPages}
+                    columnIndex={index}
+                    totalColumns={allColumns.length}
+                    onMoveColumn={
+                      canEditColumns
+                        ? (from, to) => void handleMoveColumn(from, to)
+                        : undefined
+                    }
+                    onManageColumns={onManageColumns}
+                  />
+                </div>
+              ),
+            )}
+            {canEditColumns && !disableCollectionActions ? (
+              <AddBoardColumn projectId={project.id} />
+            ) : null}
           </div>
         </div>
       </div>

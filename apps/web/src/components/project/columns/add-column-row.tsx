@@ -2,11 +2,18 @@ import { isComposing } from "@/lib/is-composing";
 import { Plus } from "lucide-react";
 import { type FocusEvent, type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ColumnColorPicker } from "@/components/project/columns/column-color-picker";
 import { ColumnIconPicker } from "@/components/project/columns/column-icon-picker";
+import { Switch } from "@/components/ui/switch";
 import { getColumnIcon } from "@/lib/column";
 
 type AddColumnRowProps = {
-  onCreate: (column: { name: string; icon: string }) => Promise<boolean>;
+  onCreate: (column: {
+    name: string;
+    icon: string;
+    color?: string;
+    isFinal?: boolean;
+  }) => Promise<boolean>;
 };
 
 const DEFAULT_ICON = "Circle";
@@ -16,21 +23,30 @@ export function AddColumnRow({ onCreate }: AddColumnRowProps) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [icon, setIcon] = useState(DEFAULT_ICON);
+  const [color, setColor] = useState<string | null>(null);
+  const [isFinal, setIsFinal] = useState(false);
   const [saving, setSaving] = useState(false);
-  const pickerOpen = useRef(false);
+  const iconPickerOpen = useRef(false);
+  const colorPickerOpen = useRef(false);
   const closed = useRef(false);
   // Bumped on every open and close, so a create that finishes after the
   // row was closed or reopened does not touch the new draft or its state.
   const session = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const resetDraft = () => {
+    setName("");
+    setIcon(DEFAULT_ICON);
+    setColor(null);
+    setIsFinal(false);
+  };
+
   const close = () => {
     closed.current = true;
     session.current += 1;
     setSaving(false);
     setEditing(false);
-    setName("");
-    setIcon(DEFAULT_ICON);
+    resetDraft();
   };
 
   const submit = async (keepEditing: boolean) => {
@@ -39,12 +55,16 @@ export function AddColumnRow({ onCreate }: AddColumnRowProps) {
 
     setSaving(true);
     const started = session.current;
-    const created = await onCreate({ name: trimmed, icon });
+    const created = await onCreate({
+      name: trimmed,
+      icon,
+      ...(color ? { color } : {}),
+      ...(isFinal ? { isFinal } : {}),
+    });
     if (session.current !== started) return;
     setSaving(false);
     if (created) {
-      setName("");
-      setIcon(DEFAULT_ICON);
+      resetDraft();
     }
     if (keepEditing) inputRef.current?.focus();
     else if (created) close();
@@ -63,7 +83,8 @@ export function AddColumnRow({ onCreate }: AddColumnRowProps) {
   };
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (closed.current || pickerOpen.current) return;
+    if (closed.current || iconPickerOpen.current || colorPickerOpen.current)
+      return;
     if (event.currentTarget.contains(event.relatedTarget)) return;
     if (name.trim()) void submit(false);
     else close();
@@ -109,11 +130,11 @@ export function AddColumnRow({ onCreate }: AddColumnRowProps) {
         label={t("settings:columnEditor.pickIconTitle")}
         onSelect={setIcon}
         onOpenChange={(open) => {
-          pickerOpen.current = open;
+          iconPickerOpen.current = open;
           if (!open) inputRef.current?.focus();
         }}
       >
-        {getColumnIcon("", false, icon)}
+        {getColumnIcon("", isFinal, icon, color)}
       </ColumnIconPicker>
       <input
         ref={inputRef}
@@ -126,7 +147,26 @@ export function AddColumnRow({ onCreate }: AddColumnRowProps) {
         aria-label={t("settings:columnEditor.newColumnPlaceholder")}
         className="-ml-2 h-7.5 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm outline-none placeholder:text-muted-foreground/72 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/24 dark:bg-input/32"
       />
-      <span aria-hidden="true" className="w-13 shrink-0" />
+      <div className="flex w-8 shrink-0 justify-center">
+        <ColumnColorPicker
+          selected={color}
+          label={t("settings:columnEditor.pickColorTitle")}
+          disabled={saving}
+          onSelect={setColor}
+          onOpenChange={(open) => {
+            colorPickerOpen.current = open;
+            if (!open) inputRef.current?.focus();
+          }}
+        />
+      </div>
+      <div className="flex w-13 shrink-0 justify-center">
+        <Switch
+          checked={isFinal}
+          disabled={saving}
+          onCheckedChange={setIsFinal}
+          aria-label={t("settings:columnEditor.newColumnDoneAria")}
+        />
+      </div>
       <span aria-hidden="true" className="w-7 shrink-0" />
     </div>
   );

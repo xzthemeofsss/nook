@@ -170,6 +170,7 @@ export const boardColumnSchema = z
     slug: z.string(),
     name: z.string(),
     icon: z.string().nullable(),
+    color: z.string().nullable().optional(),
     isFinal: z.boolean(),
     position: z.number().optional(),
     tasks: z.array(boardTaskSchema),

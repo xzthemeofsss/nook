@@ -204,8 +204,8 @@ describe("API integration: recurring tasks", () => {
 
   it("creates the next occurrence when the task is completed", async () => {
     const { member, project, columns, app } = await seedProject();
-    const task = await seedTask(project.id, columns.inReview.id, {
-      status: "in-review",
+    const task = await seedTask(project.id, columns.inProgress.id, {
+      status: "in-progress",
       userId: member.user.id,
     });
     await db.insert(schema.labelTable).values({
@@ -231,8 +231,8 @@ describe("API integration: recurring tasks", () => {
     const next = await waitForNextOccurrence(project.id, task.id);
     expect(next).toMatchObject({
       title: task.title,
-      status: "to-do",
-      columnId: columns.todo.id,
+      status: "backlog",
+      columnId: columns.backlog.id,
       priority: "high",
       userId: member.user.id,
       number: 2,
@@ -283,7 +283,7 @@ describe("API integration: recurring tasks", () => {
     const open = await db.query.taskTable.findMany({
       where: and(
         eq(schema.taskTable.projectId, project.id),
-        eq(schema.taskTable.status, "to-do"),
+        eq(schema.taskTable.status, "backlog"),
       ),
     });
     expect(open).toHaveLength(1);
@@ -460,7 +460,7 @@ describe("API integration: recurring tasks", () => {
         .where(eq(schema.labelTable.id, root.id));
 
       const next = await createNextOccurrence(task.id, null);
-      expect(next).toMatchObject({ status: "to-do", recurrence: weekly });
+      expect(next).toMatchObject({ status: "backlog", recurrence: weekly });
       expect(
         await db.query.labelTable.findMany({
           where: eq(schema.labelTable.taskId, next!.id),
@@ -486,7 +486,7 @@ describe("API integration: recurring tasks", () => {
     const next = await createNextOccurrence(task.id, null);
 
     expect(next).toMatchObject({
-      status: "to-do",
+      status: "backlog",
       dueDate: new Date("2026-03-17T00:00:00.000Z"),
       recurrence: weekly,
     });

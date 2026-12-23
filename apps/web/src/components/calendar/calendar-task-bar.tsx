@@ -14,6 +14,8 @@ export type CalendarTask = PackableTask & {
 };
 
 const STATUS_CLASSES: Record<string, string> = {
+  backlog:
+    "border-zinc-500/35 bg-zinc-500/15 hover:border-zinc-500/50 hover:bg-zinc-500/20",
   "to-do":
     "border-slate-500/35 bg-slate-500/15 hover:border-slate-500/50 hover:bg-slate-500/20",
   "in-progress":
@@ -21,6 +23,8 @@ const STATUS_CLASSES: Record<string, string> = {
   "in-review":
     "border-amber-500/40 bg-amber-500/15 hover:border-amber-500/55 hover:bg-amber-500/20",
   done: "border-emerald-500/35 bg-emerald-500/15 hover:border-emerald-500/50 hover:bg-emerald-500/20",
+  canceled:
+    "border-rose-500/35 bg-rose-500/12 hover:border-rose-500/50 hover:bg-rose-500/18",
 };
 
 export function getCalendarTaskStatusClass(status: string): string {

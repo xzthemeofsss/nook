@@ -5,6 +5,7 @@ import { getColumnIcon } from "@/lib/column";
 import type { ProjectWithTasks } from "@/types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
 import { useArchiveTasks } from "../../shared/modals/use-archive-tasks";
+import { ColumnHeaderMenu } from "./column-header-menu";
 
 type ColumnHeaderProps = {
   projectId: string;
@@ -13,6 +14,10 @@ type ColumnHeaderProps = {
   column: ProjectWithTasks["columns"][number];
   onCreateTask: () => void;
   disableCollectionActions?: boolean;
+  columnIndex?: number;
+  totalColumns?: number;
+  onMoveColumn?: (from: number, to: number) => void;
+  onManageColumns?: () => void;
 };
 
 export function ColumnHeader({
@@ -22,11 +27,18 @@ export function ColumnHeader({
   archiveTasks,
   onCreateTask,
   disableCollectionActions = false,
+  columnIndex,
+  totalColumns,
+  onMoveColumn,
+  onManageColumns,
 }: ColumnHeaderProps) {
   const { t } = useTranslation();
-  const { canUpdateTasks, canCreateTasks } = useWorkspacePermission();
+  const { canUpdateTasks, canCreateTasks, canUpdateProjects } =
+    useWorkspacePermission();
   const canTask = canUpdateTasks();
   const canCreate = canCreateTasks();
+  const canEditColumns =
+    Boolean(canUpdateProjects?.()) && Boolean(column.columnId);
 
   const { openArchive, archiveModal } = useArchiveTasks(
     { id: projectId, workspaceId },
@@ -37,7 +49,7 @@ export function ColumnHeader({
     <div className="flex h-8 items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">
         <span className="text-chip-icon">
-          {getColumnIcon(column.id, column.isFinal, column.icon)}
+          {getColumnIcon(column.id, column.isFinal, column.icon, column.color)}
         </span>
         <span className="truncate font-medium text-[13px] text-board-title leading-5">
           {column.name}
@@ -70,6 +82,16 @@ export function ColumnHeader({
             <Plus className="size-3.5" />
           </button>
         )}
+        {canEditColumns && column.columnId ? (
+          <ColumnHeaderMenu
+            projectId={projectId}
+            column={{ ...column, columnId: column.columnId }}
+            columnIndex={columnIndex}
+            totalColumns={totalColumns}
+            onMoveColumn={onMoveColumn}
+            onManageColumns={onManageColumns}
+          />
+        ) : null}
       </div>
 
       <ArchiveTasksModal {...archiveModal} />

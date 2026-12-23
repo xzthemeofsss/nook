@@ -59,6 +59,12 @@ vi.mock("@/store/background", () => ({
 vi.mock("@/hooks/use-project-background", () => ({
   useProjectBackground: () => null,
 }));
+vi.mock("@/hooks/mutations/column/use-reorder-columns", () => ({
+  useReorderColumns: () => ({ mutateAsync: vi.fn() }),
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canUpdateProjects: () => false }),
+}));
 vi.mock("../bulk-selection/bulk-toolbar", () => ({ default: () => null }));
 vi.mock("./column", () => ({
   default: ({

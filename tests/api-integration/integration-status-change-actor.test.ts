@@ -65,11 +65,22 @@ async function createLinkedTask(provider: Provider) {
     workspaceId: workspace.id,
     slug: "KAN",
   });
+  const [inReview] = await db
+    .insert(schema.columnTable)
+    .values({
+      projectId: project.id,
+      name: "In Review",
+      slug: "in-review",
+      position: 5,
+      isFinal: false,
+    })
+    .returning();
+  if (!inReview) throw new Error("Failed to seed in-review column");
   await db.insert(schema.workflowRuleTable).values(
     (
       [
         ["branch_push", columns.inProgress],
-        ["pr_opened", columns.inReview],
+        ["pr_opened", inReview],
         ["pr_merged", columns.done],
         ["issue_reopened", columns.inProgress],
         ["issue_closed", columns.done],

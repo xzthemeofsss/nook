@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ColumnColorPicker } from "@/components/project/columns/column-color-picker";
 import { ColumnIconPicker } from "@/components/project/columns/column-icon-picker";
 import type { ProjectColumn } from "@/components/project/columns/types";
 import { InlineNameInput } from "@/components/project/inline-name-input";
@@ -17,6 +18,7 @@ type ColumnRowProps = {
   canEdit: boolean;
   onRename: (name: string) => Promise<boolean>;
   onChangeIcon: (icon: string) => void;
+  onChangeColor: (color: string | null) => void;
   onToggleFinal: (isFinal: boolean) => Promise<void>;
   onDelete: () => void;
 };
@@ -35,6 +37,7 @@ export function ColumnRow({
   canEdit,
   onRename,
   onChangeIcon,
+  onChangeColor,
   onToggleFinal,
   onDelete,
 }: ColumnRowProps) {
@@ -75,7 +78,7 @@ export function ColumnRow({
         disabled={!canEdit}
         onSelect={onChangeIcon}
       >
-        {getColumnIcon(column.slug, isFinal, column.icon)}
+        {getColumnIcon(column.slug, isFinal, column.icon, column.color)}
       </ColumnIconPicker>
       <InlineNameInput
         name={column.name}
@@ -83,6 +86,14 @@ export function ColumnRow({
         readOnly={!canEdit}
         onRename={onRename}
       />
+      <div className="flex w-8 shrink-0 justify-center">
+        <ColumnColorPicker
+          selected={column.color}
+          label={t("settings:columnEditor.pickColorTitle")}
+          disabled={!canEdit}
+          onSelect={onChangeColor}
+        />
+      </div>
       <div className="flex w-13 shrink-0 justify-center">
         <Switch
           checked={isFinal}

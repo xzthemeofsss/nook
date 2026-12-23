@@ -92,6 +92,17 @@ async function createFixture(
     workspaceId: member.workspace.id,
     slug,
   });
+  const [inReview] = await db
+    .insert(schema.columnTable)
+    .values({
+      projectId: project.id,
+      name: "In Review",
+      slug: "in-review",
+      position: 5,
+      isFinal: false,
+    })
+    .returning();
+  if (!inReview) throw new Error("Failed to seed in-review column");
   await db.insert(schema.workflowRuleTable).values([
     {
       projectId: project.id,
@@ -103,7 +114,7 @@ async function createFixture(
       projectId: project.id,
       integrationType: provider,
       eventType: "pr_opened",
-      columnId: columns.inReview.id,
+      columnId: inReview.id,
     },
     {
       projectId: project.id,
@@ -148,7 +159,10 @@ async function createFixture(
     .returning();
   return {
     project,
-    columns,
+    columns: {
+      ...columns,
+      inReview,
+    },
     integration,
     intended: tasks[0],
     unrelated: tasks[1],

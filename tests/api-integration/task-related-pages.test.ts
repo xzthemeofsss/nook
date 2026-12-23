@@ -26,7 +26,7 @@ async function fixture() {
       projectId: project.id,
       slug: `extra-${i}`,
       name: `Extra ${i}`,
-      position: i + 4,
+      position: i + 5,
     })),
   );
   const [task] = await db
@@ -96,7 +96,7 @@ describe("bounded board related pages", () => {
         if (column.tasks.length) containing.add(column.pageKey);
       }
     }
-    expect(keys.size).toBe(241);
+    expect(keys.size).toBe(242);
     expect(containing.size).toBe(1);
   });
 
@@ -195,7 +195,7 @@ describe("bounded board related pages", () => {
       }
       expect(labels.size).toBe(237);
       expect(links.size).toBe(203);
-      expect(columns.size).toBe(241);
+      expect(columns.size).toBe(242);
     },
   );
   it("does not let malformed legacy link metadata break the board", async () => {

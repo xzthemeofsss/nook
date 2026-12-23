@@ -20,8 +20,17 @@ describe("email task format", () => {
       resolveColumnIcon({ slug: "x", icon: "CircleDot", isFinal: false }),
     ).toBe("circle-dot");
     expect(
+      resolveColumnIcon({ slug: "backlog", icon: null, isFinal: false }),
+    ).toBe("circle-dashed");
+    expect(
       resolveColumnIcon({ slug: "in-review", icon: null, isFinal: false }),
     ).toBe("search");
+    expect(
+      resolveColumnIcon({ slug: "canceled", icon: null, isFinal: true }),
+    ).toBe("archive");
+    expect(
+      resolveColumnIcon({ slug: "custom", icon: "CircleX", isFinal: true }),
+    ).toBe("archive");
     expect(
       resolveColumnIcon({ slug: "custom", icon: "Rocket", isFinal: true }),
     ).toBe("check-circle");

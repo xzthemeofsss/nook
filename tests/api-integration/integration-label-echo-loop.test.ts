@@ -130,6 +130,13 @@ async function setup(
 ) {
   const { workspace, user } = await createWorkspaceMember();
   const { project } = await createProjectFixture({ workspaceId: workspace.id });
+  await db.insert(schema.columnTable).values({
+    projectId: project.id,
+    name: "In Review",
+    slug: "in-review",
+    position: 5,
+    isFinal: false,
+  });
   const [task] = await db
     .insert(schema.taskTable)
     .values({ projectId: project.id, number: 1, title: "Task" })

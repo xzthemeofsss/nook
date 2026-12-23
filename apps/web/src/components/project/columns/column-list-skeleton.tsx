@@ -1,7 +1,7 @@
 import { SettingsCard } from "@/components/settings/settings-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const ROWS = ["a", "b", "c", "d"];
+const ROWS = ["a", "b", "c", "d", "e"];
 
 export function ColumnListSkeleton() {
   return (
@@ -13,7 +13,12 @@ export function ColumnListSkeleton() {
           <Skeleton className="size-7 rounded-md" />
           <Skeleton className="h-4 w-32" />
           <span className="flex-1" />
-          <Skeleton className="h-4 w-7 rounded-full" />
+          <div className="flex w-8 shrink-0 justify-center">
+            <Skeleton className="size-4 rounded-full" />
+          </div>
+          <div className="flex w-13 shrink-0 justify-center">
+            <Skeleton className="h-4 w-7 rounded-full" />
+          </div>
           <span className="w-7" />
         </div>
       ))}

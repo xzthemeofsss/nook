@@ -43,6 +43,7 @@ vi.mock("@/hooks/queries/column/use-get-columns", () => ({
         name: "To Do",
         slug: "to-do",
         icon: null,
+        color: null,
         isFinal: false,
         position: 0,
       },
@@ -51,6 +52,7 @@ vi.mock("@/hooks/queries/column/use-get-columns", () => ({
         name: "Done",
         slug: "done",
         icon: null,
+        color: "green",
         isFinal: true,
         position: 1,
       },
@@ -321,6 +323,75 @@ describe("ColumnList", () => {
     fireEvent.blur(search);
     expect(m.createColumn).not.toHaveBeenCalled();
     expect(input).toHaveValue("Review");
+  });
+
+  it("picks and clears column color on an existing row", async () => {
+    render(<ColumnList projectId="p1" />);
+    const [firstColorTrigger, secondColorTrigger] = screen.getAllByRole(
+      "button",
+      {
+        name: "settings:columnEditor.pickColorTitle",
+      },
+    );
+
+    fireEvent.click(firstColorTrigger);
+    fireEvent.click(await screen.findByRole("button", { name: "Ocean" }));
+    await waitFor(() =>
+      expect(m.updateColumn).toHaveBeenCalledWith({
+        id: "c1",
+        projectId: "p1",
+        data: { color: "blue" },
+      }),
+    );
+
+    fireEvent.click(secondColorTrigger);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "settings:columnEditor.defaultColor",
+      }),
+    );
+    await waitFor(() =>
+      expect(m.updateColumn).toHaveBeenCalledWith({
+        id: "c2",
+        projectId: "p1",
+        data: { color: null },
+      }),
+    );
+  });
+
+  it("creates a new column with custom color and done flag", async () => {
+    render(<ColumnList projectId="p1" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "settings:columnEditor.addColumn" }),
+    );
+    const input = screen.getByRole("textbox", {
+      name: "settings:columnEditor.newColumnPlaceholder",
+    });
+    fireEvent.change(input, { target: { value: "QA" } });
+
+    const colorTrigger = screen
+      .getAllByRole("button", { name: "settings:columnEditor.pickColorTitle" })
+      .at(-1) as HTMLElement;
+    expect(fireEvent.mouseDown(colorTrigger)).toBe(false);
+    fireEvent.blur(input, { relatedTarget: colorTrigger });
+    fireEvent.click(colorTrigger);
+    const swatch = await screen.findByRole("button", { name: "Lavender" });
+    fireEvent.blur(input);
+    expect(m.createColumn).not.toHaveBeenCalled();
+    fireEvent.click(swatch);
+
+    const doneSwitch = screen.getByRole("switch", {
+      name: "settings:columnEditor.newColumnDoneAria",
+    });
+    fireEvent.click(doneSwitch);
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await waitFor(() =>
+      expect(m.createColumn).toHaveBeenCalledWith({
+        projectId: "p1",
+        data: { name: "QA", icon: "Circle", color: "purple", isFinal: true },
+      }),
+    );
   });
 
   it("is read-only without permission to update projects", () => {

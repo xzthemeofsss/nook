@@ -25,10 +25,11 @@ export type ProjectPlacement = {
 };
 
 export const DEFAULT_PROJECT_COLUMNS = [
-  { name: "To Do", slug: "to-do", position: 0, isFinal: false },
-  { name: "In Progress", slug: "in-progress", position: 1, isFinal: false },
-  { name: "In Review", slug: "in-review", position: 2, isFinal: false },
+  { name: "Backlog", slug: "backlog", position: 0, isFinal: false },
+  { name: "To Do", slug: "to-do", position: 1, isFinal: false },
+  { name: "In Progress", slug: "in-progress", position: 2, isFinal: false },
   { name: "Done", slug: "done", position: 3, isFinal: true },
+  { name: "Canceled", slug: "canceled", position: 4, isFinal: true },
 ] as const;
 
 async function seedDefaultColumns(tx: Transaction, projectId: string) {

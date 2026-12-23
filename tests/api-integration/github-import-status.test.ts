@@ -129,18 +129,22 @@ describe("GitHub import project workflow validation", () => {
     await db
       .update(schema.columnTable)
       .set({ slug: "ready", name: "Ready" })
+      .where(eq(schema.columnTable.id, columns.backlog.id));
+    await db
+      .update(schema.columnTable)
+      .set({ slug: "queued", name: "Queued" })
       .where(eq(schema.columnTable.id, columns.todo.id));
     m.labels = ["status:hidden"];
     await importIssues(project.id);
     expect(await storedTask()).toMatchObject({
       status: "ready",
-      columnId: columns.todo.id,
+      columnId: columns.backlog.id,
     });
-    m.labels = ["status:in-review"];
+    m.labels = ["status:canceled"];
     await importIssues(project.id);
     expect(await storedTask()).toMatchObject({
-      status: "in-review",
-      columnId: columns.inReview.id,
+      status: "canceled",
+      columnId: columns.canceled.id,
     });
   });
 

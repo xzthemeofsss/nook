@@ -8249,6 +8249,9 @@
 						"columnHeader": {
 							"type": "string"
 						},
+						"colorHeader": {
+							"type": "string"
+						},
 						"doneHeader": {
 							"type": "string"
 						},
@@ -8269,6 +8272,48 @@
 						},
 						"reorderError": {
 							"type": "string"
+						},
+						"pickColorTitle": {
+							"type": "string"
+						},
+						"defaultColor": {
+							"type": "string"
+						},
+						"columnActionsAria": {
+							"type": "string"
+						},
+						"editColumn": {
+							"type": "string"
+						},
+						"editColumnDescription": {
+							"type": "string"
+						},
+						"moveLeft": {
+							"type": "string"
+						},
+						"moveRight": {
+							"type": "string"
+						},
+						"manageColumns": {
+							"type": "string"
+						},
+						"manageColumnsDescription": {
+							"type": "string"
+						},
+						"markAsDone": {
+							"type": "string"
+						},
+						"markAsDoneHint": {
+							"type": "string"
+						},
+						"newColumnDoneAria": {
+							"type": "string"
+						},
+						"saveColumn": {
+							"type": "string"
+						},
+						"addColumnAction": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -8283,13 +8328,28 @@
 						"deleteAria",
 						"renameAria",
 						"columnHeader",
+						"colorHeader",
 						"doneHeader",
 						"addColumn",
 						"dragAria",
 						"deleteTitle",
 						"deleteDescription",
 						"deleteConfirm",
-						"reorderError"
+						"reorderError",
+						"pickColorTitle",
+						"defaultColor",
+						"columnActionsAria",
+						"editColumn",
+						"editColumnDescription",
+						"moveLeft",
+						"moveRight",
+						"manageColumns",
+						"manageColumnsDescription",
+						"markAsDone",
+						"markAsDoneHint",
+						"newColumnDoneAria",
+						"saveColumn",
+						"addColumnAction"
 					]
 				},
 				"customFields": {
@@ -13683,6 +13743,9 @@
 						"label": {
 							"type": "string"
 						},
+						"backlog": {
+							"type": "string"
+						},
 						"to-do": {
 							"type": "string"
 						},
@@ -13695,6 +13758,9 @@
 						"done": {
 							"type": "string"
 						},
+						"canceled": {
+							"type": "string"
+						},
 						"archived": {
 							"type": "string"
 						},
@@ -13704,10 +13770,12 @@
 					},
 					"required": [
 						"label",
+						"backlog",
 						"to-do",
 						"in-progress",
 						"in-review",
 						"done",
+						"canceled",
 						"archived",
 						"planned"
 					]

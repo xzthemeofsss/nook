@@ -1256,7 +1256,22 @@
 			"deleteTitle": "「{{name}}」を削除しますか？",
 			"doneHeader": "完了",
 			"dragAria": "{{name}} を並べ替え",
-			"reorderError": "カラムの並べ替えに失敗しました"
+			"reorderError": "カラムの並べ替えに失敗しました",
+			"addColumnAction": "Add",
+			"colorHeader": "Color",
+			"columnActionsAria": "Column actions for {{name}}",
+			"defaultColor": "Default",
+			"editColumn": "Edit column",
+			"editColumnDescription": "Customize the column name, icon, color, and completion behavior.",
+			"manageColumns": "Manage columns",
+			"manageColumnsDescription": "Add, rename, reorder, customize, or delete board columns.",
+			"markAsDone": "Mark as done column",
+			"markAsDoneHint": "Tasks in done columns stop overdue reminders and are hidden from open task counts.",
+			"moveLeft": "Move left",
+			"moveRight": "Move right",
+			"newColumnDoneAria": "Mark new column as done column",
+			"pickColorTitle": "Pick column color",
+			"saveColumn": "Save"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3301,7 +3316,9 @@
 			"in-review": "レビュー中",
 			"done": "完了",
 			"archived": "アーカイブ済み",
-			"planned": "計画中"
+			"planned": "計画中",
+			"backlog": "Backlog",
+			"canceled": "Canceled"
 		},
 		"priority": {
 			"label": "優先度",

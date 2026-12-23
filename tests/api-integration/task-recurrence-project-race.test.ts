@@ -64,7 +64,7 @@ describe("API integration: recurrence during a project move", () => {
       await db
         .update(schema.columnTable)
         .set({ slug: "ready" })
-        .where(eq(schema.columnTable.id, destination.columns.todo.id));
+        .where(eq(schema.columnTable.id, destination.columns.backlog.id));
       const rule = {
         frequency: "weekly",
         interval: 1,
@@ -149,7 +149,7 @@ describe("API integration: recurrence during a project move", () => {
       const next = tasks.find((item) => item.id !== task.id);
       expect(next).toMatchObject({
         projectId: destination.project.id,
-        columnId: destination.columns.todo.id,
+        columnId: destination.columns.backlog.id,
         status: "ready",
         number: 2,
         recurrence: rule,

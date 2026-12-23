@@ -22,7 +22,8 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
   default: () => null,
 }));
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
     t: (key: string, values?: { count: number }) =>
       values ? key + " " + values.count : key,

@@ -29,16 +29,19 @@ const columnIcons: Record<string, BoardColumnIcon> = {
   Circle: "circle",
   CircleDot: "circle-dot",
   CircleDashed: "circle-dashed",
+  CircleX: "archive",
   Search: "search",
   CheckCircle2: "check-circle",
   Archive: "archive",
 };
 
 const defaultColumnIcons: Record<string, BoardColumnIcon> = {
+  backlog: "circle-dashed",
   "to-do": "circle",
   "in-progress": "circle-dot",
   "in-review": "search",
   done: "check-circle",
+  canceled: "archive",
   archived: "archive",
   planned: "circle-dashed",
 };

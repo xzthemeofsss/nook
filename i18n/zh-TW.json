@@ -1255,7 +1255,22 @@
 			"deleteTitle": "要刪除「{{name}}」嗎？",
 			"doneHeader": "完成",
 			"dragAria": "重新排序 {{name}}",
-			"reorderError": "無法重新排序欄位"
+			"reorderError": "無法重新排序欄位",
+			"addColumnAction": "Add",
+			"colorHeader": "Color",
+			"columnActionsAria": "Column actions for {{name}}",
+			"defaultColor": "Default",
+			"editColumn": "Edit column",
+			"editColumnDescription": "Customize the column name, icon, color, and completion behavior.",
+			"manageColumns": "Manage columns",
+			"manageColumnsDescription": "Add, rename, reorder, customize, or delete board columns.",
+			"markAsDone": "Mark as done column",
+			"markAsDoneHint": "Tasks in done columns stop overdue reminders and are hidden from open task counts.",
+			"moveLeft": "Move left",
+			"moveRight": "Move right",
+			"newColumnDoneAria": "Mark new column as done column",
+			"pickColorTitle": "Pick column color",
+			"saveColumn": "Save"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3301,7 +3316,9 @@
 			"in-review": "審查中",
 			"done": "已完成",
 			"archived": "已封存",
-			"planned": "已規劃"
+			"planned": "已規劃",
+			"backlog": "Backlog",
+			"canceled": "Canceled"
 		},
 		"priority": {
 			"label": "優先順序",

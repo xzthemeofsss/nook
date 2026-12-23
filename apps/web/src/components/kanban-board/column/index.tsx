@@ -34,6 +34,10 @@ type ColumnProps = {
   disableSorting?: boolean;
   disableCollectionActions?: boolean;
   animateEntries?: boolean;
+  columnIndex?: number;
+  totalColumns?: number;
+  onMoveColumn?: (from: number, to: number) => void;
+  onManageColumns?: () => void;
 };
 
 export const columnVariants = cva(
@@ -80,6 +84,10 @@ function Column({
   disableSorting = false,
   disableCollectionActions = false,
   animateEntries = true,
+  columnIndex,
+  totalColumns,
+  onMoveColumn,
+  onManageColumns,
 }: ColumnProps) {
   const { t } = useTranslation();
   const { canCreateTasks } = useWorkspacePermission();
@@ -128,6 +136,10 @@ function Column({
                 archiveTasks={archiveTasks}
                 onCreateTask={() => setIsTaskModalOpen(true)}
                 disableCollectionActions={disableCollectionActions}
+                columnIndex={columnIndex}
+                totalColumns={totalColumns}
+                onMoveColumn={onMoveColumn}
+                onManageColumns={onManageColumns}
               />
             </div>
             <div

@@ -108,10 +108,12 @@ describe("CalendarTaskBar", () => {
   });
 
   it.each([
+    ["backlog", "bg-zinc-500/15"],
     ["to-do", "bg-slate-500/15"],
     ["in-progress", "bg-blue-500/15"],
     ["in-review", "bg-amber-500/15"],
     ["done", "bg-emerald-500/15"],
+    ["canceled", "bg-rose-500/12"],
     ["custom-status", "bg-primary/12"],
   ])("uses the %s status color", (status, expectedClass) => {
     render(

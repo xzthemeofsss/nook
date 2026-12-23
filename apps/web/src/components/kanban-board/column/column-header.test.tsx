@@ -17,6 +17,10 @@ const m = vi.hoisted(() => ({
   },
   mutate: vi.fn(),
 }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/hooks/mutations/task/use-bulk-archive-tasks", () => ({
   useBulkArchiveTasks: () => ({ mutateAsync: m.mutate, isPending: false }),
 }));

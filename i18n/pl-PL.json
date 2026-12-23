@@ -1348,7 +1348,22 @@
 			"deleteTitle": "Usunąć „{{name}}”?",
 			"doneHeader": "Ukończone",
 			"dragAria": "Zmień kolejność: {{name}}",
-			"reorderError": "Nie udało się zmienić kolejności kolumn"
+			"reorderError": "Nie udało się zmienić kolejności kolumn",
+			"addColumnAction": "Add",
+			"colorHeader": "Color",
+			"columnActionsAria": "Column actions for {{name}}",
+			"defaultColor": "Default",
+			"editColumn": "Edit column",
+			"editColumnDescription": "Customize the column name, icon, color, and completion behavior.",
+			"manageColumns": "Manage columns",
+			"manageColumnsDescription": "Add, rename, reorder, customize, or delete board columns.",
+			"markAsDone": "Mark as done column",
+			"markAsDoneHint": "Tasks in done columns stop overdue reminders and are hidden from open task counts.",
+			"moveLeft": "Move left",
+			"moveRight": "Move right",
+			"newColumnDoneAria": "Mark new column as done column",
+			"pickColorTitle": "Pick column color",
+			"saveColumn": "Save"
 		},
 		"developer": "Deweloper",
 		"developerPage": {
@@ -4221,7 +4236,9 @@
 			"in-review": "Do przeglądu",
 			"label": "Status",
 			"planned": "Zaplanowane",
-			"to-do": "Do zrobienia"
+			"to-do": "Do zrobienia",
+			"backlog": "Backlog",
+			"canceled": "Canceled"
 		},
 		"subtasks": {
 			"addAction": "Dodaj",

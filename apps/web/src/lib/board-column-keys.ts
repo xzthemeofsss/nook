@@ -12,6 +12,7 @@ export function boardColumnKeys(columns: ProjectWithTasks["columns"]) {
       column.position,
       column.name,
       column.icon,
+      column.color ?? null,
       column.isFinal,
     ]);
     const occurrence = counts.get(key) ?? 0;

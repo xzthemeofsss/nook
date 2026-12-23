@@ -11,6 +11,9 @@ export function ColumnListHeader() {
       <span className="flex-1 pl-6">
         {t("settings:columnEditor.columnHeader")}
       </span>
+      <span className="w-8 shrink-0 text-center">
+        {t("settings:columnEditor.colorHeader")}
+      </span>
       <span className="w-13 shrink-0 text-center">
         {t("settings:columnEditor.doneHeader")}
       </span>

@@ -39,7 +39,12 @@ export function CreateTaskStatusPicker({
           className="flex max-w-full items-center gap-1.5 rounded-md border border-border bg-accent/50 px-2.5 py-1.5 font-medium text-foreground text-xs enabled:hover:bg-accent disabled:opacity-50"
         >
           <span className="sr-only">{t("tasks:status.label")}</span>
-          {getColumnIcon(status, current?.isFinal, current?.icon)}
+          {getColumnIcon(
+            status,
+            current?.isFinal,
+            current?.icon,
+            current?.color,
+          )}
           <span className="truncate">
             {getStatusDisplayLabel(status, current?.name)}
           </span>

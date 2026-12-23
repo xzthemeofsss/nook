@@ -10,6 +10,7 @@ export function ticketId(
 }
 
 export function statusStyle(ui: Ui, slug: string, isFinal: boolean): Style {
+  if (slug === "canceled" || slug === "cancelled") return ui.theme.muted;
   if (isFinal || slug === "done") return ui.theme.done;
   if (slug === "in-progress") return ui.theme.progress;
   if (slug === "in-review") return ui.theme.review;

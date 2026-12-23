@@ -11,6 +11,7 @@ import {
   CircleCheck,
   CircleDashed,
   CircleDot,
+  CircleX,
   CircuitBoard,
   Code,
   Cog,
@@ -140,16 +141,19 @@ const NAMED_ICONS: Record<string, LucideIcon> = {
   Circle,
   CircleDot,
   CircleDashed,
+  CircleX,
   CheckCircle2: CircleCheck,
   Archive,
 };
 
 /** Kaneo's default icon for each built-in column slug. */
 const STATUS_ICONS: Record<string, string> = {
+  backlog: "CircleDashed",
   "to-do": "Circle",
   "in-progress": "CircleDot",
   "in-review": "Search",
   done: "CheckCircle2",
+  canceled: "CircleX",
   archived: "Archive",
   planned: "CircleDashed",
 };

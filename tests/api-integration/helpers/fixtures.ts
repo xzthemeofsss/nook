@@ -90,22 +90,24 @@ export async function createProjectFixture({
     insertedColumns.map((column) => [column.slug, column]),
   );
 
+  const backlog = columnsBySlug.get("backlog");
   const todo = columnsBySlug.get("to-do");
   const inProgress = columnsBySlug.get("in-progress");
-  const inReview = columnsBySlug.get("in-review");
   const done = columnsBySlug.get("done");
+  const canceled = columnsBySlug.get("canceled");
 
-  if (!todo || !inProgress || !inReview || !done) {
+  if (!backlog || !todo || !inProgress || !done || !canceled) {
     throw new Error("Failed to seed default project columns");
   }
 
   return {
     project,
     columns: {
+      backlog,
       todo,
       inProgress,
-      inReview,
       done,
+      canceled,
     },
   };
 }

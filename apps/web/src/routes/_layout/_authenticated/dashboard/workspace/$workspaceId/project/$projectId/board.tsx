@@ -7,6 +7,8 @@ import ListView from "@/components/list-view";
 import PageTitle from "@/components/page-title";
 import { BoardLoadError } from "@/components/project/board-load-error";
 import { BoardRefreshError } from "@/components/project/board-refresh-error";
+import { ManageColumnsDialog } from "@/components/project/columns/manage-columns-dialog";
+import { ManageColumnsDisplaySection } from "@/components/project/columns/manage-columns-display-section";
 import { DisplaySection } from "@/components/project/display/display-section";
 import { TaskDisplayOptions } from "@/components/project/display/task-display-options";
 import { ActiveFiltersBar } from "@/components/project/task-filters/active-filters-bar";
@@ -44,10 +46,11 @@ export const Route = createFileRoute(
 });
 
 const skeletonColumns = [
+  { key: "col-backlog", cards: 2 },
   { key: "col-todo", cards: 3 },
   { key: "col-progress", cards: 4 },
-  { key: "col-review", cards: 2 },
-  { key: "col-done", cards: 1 },
+  { key: "col-done", cards: 2 },
+  { key: "col-canceled", cards: 1 },
 ];
 
 function BoardSkeleton() {
@@ -98,6 +101,7 @@ function RouteComponent() {
   const defaultView = useUserPreferencesStore((state) => state.viewMode);
   const viewMode = layout ?? defaultView;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
   const { sort, setSort } = useBoardSort(projectId);
   const { background } = useBackgroundStore();
   const view = useProjectTaskView({
@@ -152,6 +156,9 @@ function RouteComponent() {
                 showBackgroundSwitch={
                   viewMode === "board" && !!project?.backgroundVersion
                 }
+              />
+              <ManageColumnsDisplaySection
+                onManageColumns={() => setManageColumnsOpen(true)}
               />
             </>
           }
@@ -225,6 +232,7 @@ function RouteComponent() {
                 }
                 sortedByNumber={sort.field === "number"}
                 sortedByPriority={sort.field === "priority"}
+                onManageColumns={() => setManageColumnsOpen(true)}
               />
             ) : (
               <ListView
@@ -255,6 +263,14 @@ function RouteComponent() {
           projectId={projectId}
           onClose={() => setIsTaskModalOpen(false)}
         />
+
+        {manageColumnsOpen ? (
+          <ManageColumnsDialog
+            projectId={projectId}
+            open={manageColumnsOpen}
+            onOpenChange={setManageColumnsOpen}
+          />
+        ) : null}
       </div>
     </ProjectLayout>
   );

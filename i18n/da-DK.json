@@ -2033,7 +2033,22 @@
 			"deleteTitle": "Slet “{{name}}”?",
 			"deleteDescription": "Kolonner, der stadig har opgaver, kan ikke slettes. Flyt de opgaver først.",
 			"deleteConfirm": "Slet kolonne",
-			"reorderError": "Kunne ikke ændre rækkefølgen af kolonner"
+			"reorderError": "Kunne ikke ændre rækkefølgen af kolonner",
+			"addColumnAction": "Add",
+			"colorHeader": "Color",
+			"columnActionsAria": "Column actions for {{name}}",
+			"defaultColor": "Default",
+			"editColumn": "Edit column",
+			"editColumnDescription": "Customize the column name, icon, color, and completion behavior.",
+			"manageColumns": "Manage columns",
+			"manageColumnsDescription": "Add, rename, reorder, customize, or delete board columns.",
+			"markAsDone": "Mark as done column",
+			"markAsDoneHint": "Tasks in done columns stop overdue reminders and are hidden from open task counts.",
+			"moveLeft": "Move left",
+			"moveRight": "Move right",
+			"newColumnDoneAria": "Mark new column as done column",
+			"pickColorTitle": "Pick column color",
+			"saveColumn": "Save"
 		},
 		"customFields": {
 			"namePlaceholder": "Feltnavn",
@@ -3342,7 +3357,9 @@
 			"in-review": "Til review",
 			"done": "Færdig",
 			"archived": "Arkiveret",
-			"planned": "Planlagt"
+			"planned": "Planlagt",
+			"backlog": "Backlog",
+			"canceled": "Canceled"
 		},
 		"priority": {
 			"label": "Prioritet",

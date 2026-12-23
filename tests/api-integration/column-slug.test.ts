@@ -21,9 +21,9 @@ async function setup() {
     .insert(schema.taskTable)
     .values({
       projectId: project.id,
-      title: "Waiting for review",
-      status: columns.inReview.slug,
-      columnId: columns.inReview.id,
+      title: "Active task",
+      status: columns.inProgress.slug,
+      columnId: columns.inProgress.id,
       userId: user.id,
       number: 1,
     })
@@ -44,52 +44,52 @@ describe("column slugs", () => {
   it("keeps the slug and task statuses when a column is renamed", async () => {
     const { columns, task, send } = await setup();
 
-    const response = await send("PUT", `/api/column/${columns.inReview.id}`, {
-      name: "Review Queue",
+    const response = await send("PUT", `/api/column/${columns.inProgress.id}`, {
+      name: "Active Work",
     });
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
-      name: "Review Queue",
-      slug: "in-review",
+      name: "Active Work",
+      slug: "in-progress",
     });
     expect(
       await db.query.taskTable.findFirst({
         where: eq(schema.taskTable.id, task.id),
       }),
-    ).toMatchObject({ status: "in-review", columnId: columns.inReview.id });
+    ).toMatchObject({ status: "in-progress", columnId: columns.inProgress.id });
   });
 
   it("creates a column whose name derives a slug a renamed column still holds", async () => {
     const { project, columns, task, send } = await setup();
-    await send("PUT", `/api/column/${columns.inReview.id}`, {
-      name: "Review Queue",
+    await send("PUT", `/api/column/${columns.inProgress.id}`, {
+      name: "Active Work",
     });
 
     const first = await send("POST", `/api/column/${project.id}`, {
-      name: "In Review",
+      name: "In Progress",
     });
     const second = await send("POST", `/api/column/${project.id}`, {
-      name: "in review",
+      name: "in progress",
     });
 
     expect(first.status).toBe(200);
     expect(await first.json()).toMatchObject({
-      name: "In Review",
-      slug: "in-review-2",
-      position: 4,
+      name: "In Progress",
+      slug: "in-progress-2",
+      position: 5,
     });
     expect(second.status).toBe(200);
     expect(await second.json()).toMatchObject({
-      name: "in review",
-      slug: "in-review-3",
-      position: 5,
+      name: "in progress",
+      slug: "in-progress-3",
+      position: 6,
     });
     expect(
       await db.query.taskTable.findFirst({
         where: eq(schema.taskTable.id, task.id),
       }),
-    ).toMatchObject({ status: "in-review", columnId: columns.inReview.id });
+    ).toMatchObject({ status: "in-progress", columnId: columns.inProgress.id });
   });
 
   it("still rejects names reserved for virtual statuses", async () => {
@@ -119,7 +119,7 @@ describe("column slugs", () => {
       "qa-5",
     ]);
     expect(created.map((column) => column.position).sort()).toEqual([
-      4, 5, 6, 7, 8,
+      5, 6, 7, 8, 9,
     ]);
   });
 });

@@ -170,10 +170,11 @@ describe("API integration: workspace RBAC enforcement", () => {
     });
 
     it.each([
+      ["Backlog", "backlog", "backlog"],
       ["To Do", "to-do", "todo"],
       ["In Progress", "in-progress", "inProgress"],
-      ["In Review", "in-review", "inReview"],
       ["Done", "done", "done"],
+      ["Canceled", "canceled", "canceled"],
     ] as const)(
       "allows an owner to delete a task from %s",
       async (_label, status, columnKey) => {

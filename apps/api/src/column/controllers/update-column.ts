@@ -14,6 +14,16 @@ async function updateColumn(
     isFinal?: boolean;
   },
 ) {
+  let trimmedName: string | undefined;
+  if (data.name !== undefined) {
+    trimmedName = data.name.trim();
+    if (!trimmedName) {
+      throw new HTTPException(400, {
+        message: "Column name cannot be empty",
+      });
+    }
+  }
+
   const existing = await db.query.columnTable.findFirst({
     where: eq(columnTable.id, id),
   });
@@ -25,7 +35,7 @@ async function updateColumn(
   const [updated] = await db
     .update(columnTable)
     .set({
-      ...(data.name !== undefined && { name: data.name }),
+      ...(trimmedName !== undefined && { name: trimmedName }),
       ...(data.icon !== undefined && { icon: data.icon }),
       ...(data.color !== undefined && { color: data.color }),
       ...(data.isFinal !== undefined && { isFinal: data.isFinal }),

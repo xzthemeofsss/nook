@@ -1010,7 +1010,22 @@
 			"deleteTitle": "“{{name}}”을(를) 삭제할까요?",
 			"doneHeader": "완료",
 			"dragAria": "{{name}} 순서 변경",
-			"reorderError": "컬럼 순서를 변경하지 못했습니다"
+			"reorderError": "컬럼 순서를 변경하지 못했습니다",
+			"addColumnAction": "Add",
+			"colorHeader": "Color",
+			"columnActionsAria": "Column actions for {{name}}",
+			"defaultColor": "Default",
+			"editColumn": "Edit column",
+			"editColumnDescription": "Customize the column name, icon, color, and completion behavior.",
+			"manageColumns": "Manage columns",
+			"manageColumnsDescription": "Add, rename, reorder, customize, or delete board columns.",
+			"markAsDone": "Mark as done column",
+			"markAsDoneHint": "Tasks in done columns stop overdue reminders and are hidden from open task counts.",
+			"moveLeft": "Move left",
+			"moveRight": "Move right",
+			"newColumnDoneAria": "Mark new column as done column",
+			"pickColorTitle": "Pick column color",
+			"saveColumn": "Save"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3301,7 +3316,9 @@
 			"in-review": "검토 중",
 			"done": "완료",
 			"archived": "보관됨",
-			"planned": "계획됨"
+			"planned": "계획됨",
+			"backlog": "Backlog",
+			"canceled": "Canceled"
 		},
 		"priority": {
 			"label": "우선순위",

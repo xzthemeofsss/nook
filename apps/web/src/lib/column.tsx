@@ -2,11 +2,13 @@ import { CheckCircle2, Circle } from "lucide-react";
 import columnIcons, {
   DEFAULT_COLUMN_ICON_NAMES,
 } from "@/constants/column-icons";
+import { resolveColumnColor } from "@/lib/column-color";
 
 export const getColumnIcon = (
   columnId: string,
   isFinal?: boolean,
   iconName?: string | null,
+  color?: string | null,
 ) => {
   const resolvedIconName =
     iconName ||
@@ -20,13 +22,17 @@ export const getColumnIcon = (
     Object.hasOwn(columnIcons, resolvedIconName) &&
     columnIcons[resolvedIconName as keyof typeof columnIcons];
 
+  const resolvedColor = resolveColumnColor(color);
+  const className = resolvedColor ? "w-4 h-4" : "w-4 h-4 text-muted-foreground";
+  const style = resolvedColor ? { color: resolvedColor } : undefined;
+
   if (Icon) {
-    return <Icon className="w-4 h-4 text-muted-foreground" />;
+    return <Icon className={className} style={style} />;
   }
 
   return isFinal ? (
-    <CheckCircle2 className="w-4 h-4 text-muted-foreground" />
+    <CheckCircle2 className={className} style={style} />
   ) : (
-    <Circle className="w-4 h-4 text-muted-foreground" />
+    <Circle className={className} style={style} />
   );
 };

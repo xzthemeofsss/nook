@@ -1274,7 +1274,22 @@
 			"deleteTitle": "Eliminare “{{name}}”?",
 			"doneHeader": "Completata",
 			"dragAria": "Riordina {{name}}",
-			"reorderError": "Riordino delle colonne fallito"
+			"reorderError": "Riordino delle colonne fallito",
+			"addColumnAction": "Add",
+			"colorHeader": "Color",
+			"columnActionsAria": "Column actions for {{name}}",
+			"defaultColor": "Default",
+			"editColumn": "Edit column",
+			"editColumnDescription": "Customize the column name, icon, color, and completion behavior.",
+			"manageColumns": "Manage columns",
+			"manageColumnsDescription": "Add, rename, reorder, customize, or delete board columns.",
+			"markAsDone": "Mark as done column",
+			"markAsDoneHint": "Tasks in done columns stop overdue reminders and are hidden from open task counts.",
+			"moveLeft": "Move left",
+			"moveRight": "Move right",
+			"newColumnDoneAria": "Mark new column as done column",
+			"pickColorTitle": "Pick column color",
+			"saveColumn": "Save"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3409,7 +3424,9 @@
 			"in-review": "In Revisione",
 			"done": "Completato",
 			"archived": "Archiviato",
-			"planned": "Pianificato"
+			"planned": "Pianificato",
+			"backlog": "Backlog",
+			"canceled": "Canceled"
 		},
 		"priority": {
 			"label": "Priorità",

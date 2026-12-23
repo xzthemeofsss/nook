@@ -1260,12 +1260,27 @@
 			"renameAria": "重命名 {{name}} 列",
 			"addColumn": "添加列",
 			"columnHeader": "列",
+			"colorHeader": "颜色",
 			"deleteConfirm": "删除列",
 			"deleteDescription": "仍有任务的列无法删除。请先移走这些任务。",
 			"deleteTitle": "删除“{{name}}”？",
 			"doneHeader": "完成",
 			"dragAria": "重新排序 {{name}}",
-			"reorderError": "重新排序列失败"
+			"reorderError": "重新排序列失败",
+			"pickColorTitle": "选择列颜色",
+			"defaultColor": "默认",
+			"columnActionsAria": "{{name}} 列操作",
+			"editColumn": "编辑列",
+			"editColumnDescription": "自定义列名称、图标、颜色和完成状态。",
+			"moveLeft": "向左移动",
+			"moveRight": "向右移动",
+			"manageColumns": "管理分栏",
+			"manageColumnsDescription": "新增、重命名、排序、自定义或删除看板分栏。",
+			"markAsDone": "标记为完成列",
+			"markAsDoneHint": "完成列中的任务将停止逾期提醒，且不计入未完成任务数。",
+			"newColumnDoneAria": "将新列标记为完成列",
+			"saveColumn": "保存",
+			"addColumnAction": "添加"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3350,10 +3365,12 @@
 		"title": "任务",
 		"status": {
 			"label": "状态",
+			"backlog": "待规划",
 			"to-do": "待办",
 			"in-progress": "进行中",
 			"in-review": "评审中",
 			"done": "已完成",
+			"canceled": "已取消",
 			"archived": "已归档",
 			"planned": "已计划"
 		},

@@ -1,6 +1,13 @@
 import i18n from "i18next";
 import { DEFAULT_COLUMNS } from "@/constants/columns";
 
+const DEFAULT_COLUMN_NAMES: Record<string, string> = {
+  ...Object.fromEntries(
+    DEFAULT_COLUMNS.map((column) => [column.id, column.name]),
+  ),
+  "in-review": "In Review",
+};
+
 export function getStatusLabel(status: string) {
   return i18n.t(`tasks:status.${status}`, {
     defaultValue: toDisplayCase(status),
@@ -8,9 +15,9 @@ export function getStatusLabel(status: string) {
 }
 
 export function getStatusDisplayLabel(status: string, columnName?: string) {
-  const defaultName = DEFAULT_COLUMNS.find(
-    (column) => column.id === status,
-  )?.name;
+  const defaultName = Object.hasOwn(DEFAULT_COLUMN_NAMES, status)
+    ? DEFAULT_COLUMN_NAMES[status]
+    : undefined;
 
   if (columnName) {
     if (defaultName && columnName === defaultName) {
