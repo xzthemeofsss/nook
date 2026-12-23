@@ -4,6 +4,8 @@ import type Task from "@/types/task";
 import TaskCardContextMenuContent from "./task-card-context-menu-content";
 
 const duplicateTask = vi.fn();
+const promoteSubtask = vi.fn();
+const canCreateProjects = vi.fn(() => true);
 const canCreateTasks = vi.fn(() => true);
 const canUpdateTasks = vi.fn(() => true);
 const canUpdateLabels = vi.fn(() => true);
@@ -24,11 +26,28 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
     </div>
   ),
 }));
+vi.mock("@/components/shared/modals/convert-task-to-project-modal", () => ({
+  default: ({
+    task,
+    workspaceId,
+  }: {
+    task: { id: string; title: string };
+    workspaceId: string;
+  }) => (
+    <div data-testid="convert-task-to-project-modal">
+      {task.id}:{workspaceId}:{task.title}
+    </div>
+  ),
+}));
 vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
   useDuplicateTask: () => ({ mutate: duplicateTask }),
 }));
+vi.mock("@/hooks/mutations/task/use-promote-subtask", () => ({
+  usePromoteSubtask: () => ({ mutate: promoteSubtask }),
+}));
 
 afterEach(() => {
+  canCreateProjects.mockReturnValue(true);
   canCreateTasks.mockReturnValue(true);
   canUpdateTasks.mockReturnValue(true);
   canUpdateLabels.mockReturnValue(true);
@@ -148,6 +167,7 @@ vi.mock("@/hooks/mutations/task/use-update-task-title", () => ({
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
+    canCreateProjects,
     canCreateTasks,
     canUpdateTasks,
     canDeleteTasks: () => true,
@@ -282,6 +302,38 @@ describe("TaskCardContextMenuContent", () => {
     renderTask(task);
     expect(
       screen.queryByText("tasks:properties.labels"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows Convert to task only for subtasks and triggers promoteSubtask", () => {
+    renderTask(task);
+    expect(
+      screen.queryByText("tasks:actions.promoteToTask"),
+    ).not.toBeInTheDocument();
+    cleanup();
+
+    renderTask({ ...task, isSubtask: true });
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:actions.promoteToTask" }),
+    );
+    expect(promoteSubtask).toHaveBeenCalledWith({ taskId: task.id });
+  });
+
+  it("opens ConvertTaskToProjectModal when project creation and task update are allowed", () => {
+    renderTask(task);
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:actions.convertToProject" }),
+    );
+    expect(
+      screen.getByTestId("convert-task-to-project-modal"),
+    ).toHaveTextContent("task-1:workspace-1:Test task");
+  });
+
+  it("hides Convert to project without project:create permission", () => {
+    canCreateProjects.mockReturnValue(false);
+    renderTask(task);
+    expect(
+      screen.queryByText("tasks:actions.convertToProject"),
     ).not.toBeInTheDocument();
   });
 });

@@ -3324,7 +3324,10 @@
 			"deleteTitle": "Hapus komentar?",
 			"failedToDelete": "Gagal menghapus komentar"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"convertedToProject": "converted this task into project \"{{name}}\"",
+		"promotedFromParent": "converted this subtask of \"{{title}}\" into a standalone task",
+		"promotedToTask": "converted this subtask into a standalone task"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3776,7 +3779,9 @@
 			"duplicate": "Duplikat",
 			"archive": "Arsipkan",
 			"markAsPlanned": "Tandai sebagai direncanakan",
-			"delete": "Hapus..."
+			"delete": "Hapus...",
+			"convertToProject": "Convert to project...",
+			"promoteToTask": "Convert to task"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} dipilih",
@@ -3952,6 +3957,27 @@
 			"durationSeconds": "{{seconds, number}} dtk",
 			"durationMinutes": "{{minutes, number}} mnt",
 			"durationHoursMinutes": "{{hours, number}} j {{minutes, number}} mnt"
+		},
+		"convertToProject": {
+			"archiveSourceDescription": "Hide it from active views while keeping its history and links.",
+			"archiveSourceTitle": "Archive original task",
+			"breadcrumb": "Convert to project",
+			"deleteSourceDescription": "Permanently remove the original task after migrating its subtasks.",
+			"deleteSourceTitle": "Delete original task",
+			"description": "Create a new project from this task.",
+			"descriptionWithSubtasks_other": "Create a new project from this task and migrate {{count}} subtasks into it.",
+			"error": "Failed to convert task to project",
+			"projectDescriptionLabel": "Description",
+			"projectDescriptionPlaceholder": "Optional project description",
+			"sourceTaskLabel": "Original task",
+			"submitButton": "Convert to Project",
+			"success": "Converted task to project \"{{name}}\"",
+			"successWithSubtasks_other": "Converted task to project \"{{name}}\" with {{count}} subtasks",
+			"title": "Convert task to project"
+		},
+		"promote": {
+			"error": "Failed to convert subtask to task",
+			"success": "Subtask converted to standalone task"
 		}
 	},
 	"invitations": {

@@ -3378,7 +3378,10 @@
 			"deleteTitle": "删除评论？",
 			"failedToDelete": "删除评论失败"
 		},
-		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」"
+		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」",
+		"promotedToTask": "将此子任务转换为独立任务",
+		"promotedFromParent": "将「{{title}}」的此子任务转换为独立任务",
+		"convertedToProject": "将此任务转换为项目「{{name}}」"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3852,7 +3855,9 @@
 			"duplicate": "创建副本",
 			"archive": "归档",
 			"markAsPlanned": "标记为已计划",
-			"delete": "删除…"
+			"delete": "删除…",
+			"promoteToTask": "转换为任务",
+			"convertToProject": "转换为项目..."
 		},
 		"bulk": {
 			"selectedCount": "已选 {{count}} 个",
@@ -4024,6 +4029,27 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}小时 {{minutes, number}}分"
+		},
+		"promote": {
+			"success": "子任务已转换为独立任务",
+			"error": "无法将子任务转换为任务"
+		},
+		"convertToProject": {
+			"title": "将任务转换为项目",
+			"breadcrumb": "转换为项目",
+			"description": "基于当前任务创建新项目。",
+			"descriptionWithSubtasks_other": "基于当前任务创建新项目，并将 {{count}} 个子任务迁移为新项目中的任务。",
+			"projectDescriptionLabel": "描述",
+			"projectDescriptionPlaceholder": "可选的项目描述",
+			"sourceTaskLabel": "原任务处理方式",
+			"archiveSourceTitle": "归档原任务",
+			"archiveSourceDescription": "从当前视图隐藏，同时保留历史记录和关联。",
+			"deleteSourceTitle": "删除原任务",
+			"deleteSourceDescription": "迁移子任务后永久删除原任务。",
+			"submitButton": "转换为项目",
+			"success": "已将任务转换为项目「{{name}}」",
+			"successWithSubtasks_other": "已将任务转换为项目「{{name}}」，并迁移了 {{count}} 个子任务",
+			"error": "无法将任务转换为项目"
 		}
 	},
 	"invitations": {

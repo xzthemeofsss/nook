@@ -20,9 +20,11 @@ const mocks = vi.hoisted(() => ({
   getProject: vi.fn(),
   getRelations: vi.fn(),
   deleteRelation: vi.fn(),
+  promoteSubtask: vi.fn(),
   canUpdateTasks: vi.fn(),
   toastError: vi.fn(),
   unlinkPending: false,
+  promotePending: false,
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -47,6 +49,12 @@ vi.mock("@/hooks/mutations/task-relation/use-delete-task-relation", () => ({
     isPending: mocks.unlinkPending,
   }),
 }));
+vi.mock("@/hooks/mutations/task/use-promote-subtask", () => ({
+  usePromoteSubtask: () => ({
+    mutate: mocks.promoteSubtask,
+    isPending: mocks.promotePending,
+  }),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({ canUpdateTasks: mocks.canUpdateTasks }),
 }));
@@ -69,6 +77,7 @@ vi.mock("./task-time-tracking", () => ({ TaskTimeTracking: () => null }));
 beforeEach(() => {
   mocks.canUpdateTasks.mockReturnValue(true);
   mocks.unlinkPending = false;
+  mocks.promotePending = false;
   mocks.getRelations.mockReturnValue({
     data: [
       {
@@ -225,5 +234,21 @@ describe("parent task link", () => {
         },
       }),
     );
+  });
+
+  it("shows Convert to task button for subtasks and invokes promoteSubtask", () => {
+    renderChild();
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:actions.promoteToTask" }),
+    );
+    expect(mocks.promoteSubtask).toHaveBeenCalledWith({ taskId: "child" });
+  });
+
+  it("hides Convert to task when task has no parent relations", () => {
+    mocks.getRelations.mockReturnValue({ data: [] });
+    renderChild();
+    expect(
+      screen.queryByRole("button", { name: "tasks:actions.promoteToTask" }),
+    ).not.toBeInTheDocument();
   });
 });

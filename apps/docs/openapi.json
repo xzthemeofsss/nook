@@ -1430,6 +1430,70 @@
           "createdAt"
         ]
       },
+      "PromoteSubtaskResult": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          },
+          "removedRelationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parentTaskIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "task",
+          "removedRelationIds",
+          "parentTaskIds"
+        ]
+      },
+      "ConvertTaskToProjectResult": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "sourceProjectId": {
+            "type": "string"
+          },
+          "sourceTaskId": {
+            "type": "string"
+          },
+          "sourceTaskAction": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "delete"
+            ]
+          },
+          "migratedTaskIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "migratedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "project",
+          "sourceProjectId",
+          "sourceTaskId",
+          "sourceTaskAction",
+          "migratedTaskIds",
+          "migratedCount"
+        ]
+      },
       "TaskByTicketId": {
         "allOf": [
           {
@@ -14057,6 +14121,231 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/task/promote/{id}": {
+      "post": {
+        "operationId": "promoteSubtask",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Promote subtask to task",
+        "description": "Detach a subtask from its accessible parent task(s) in the workspace so it becomes a standalone task while keeping all of its data, comments, labels, attachments, and child subtasks.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parentTaskId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Detach only from this parent task. Omit to detach from all accessible parent tasks."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The promoted task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoteSubtaskResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or the task is not a subtask",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/convert-to-project/{id}": {
+      "post": {
+        "operationId": "convertTaskToProject",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Convert task to project",
+        "description": "Create a new project from a task, migrate its accessible subtasks into the new project as tasks, and archive or delete the original task in one atomic transaction. Deleting the original task also requires task:delete.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Name of the new project."
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "description": "Short key prefix for task identifiers in the new project."
+                  },
+                  "icon": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "default": "Layout",
+                    "description": "Project icon identifier: a Lucide icon name, an icon with a color suffix, or a single emoji."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Description for the new project. Defaults to the source task's description when omitted."
+                  },
+                  "sourceTaskAction": {
+                    "type": "string",
+                    "enum": [
+                      "archive",
+                      "delete"
+                    ],
+                    "default": "archive",
+                    "description": "How to handle the original task after migration. \"archive\" preserves its history and hides it from active views; \"delete\" permanently removes it and requires task:delete permission."
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The created project and migration summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvertTaskToProjectResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, missing project:create or task:update, or missing task:delete when deleting the source task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another project in the workspace uses this key, or a concurrent move/sync conflict occurred",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
           }
         }
       }

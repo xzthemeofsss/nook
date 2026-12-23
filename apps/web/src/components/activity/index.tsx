@@ -1,4 +1,12 @@
-import { Calendar, CircleAlert, History, UserRound } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowUpRightFromSquare,
+  Calendar,
+  CircleAlert,
+  FolderKanban,
+  History,
+  UserRound,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import useGetWorkspaceUsers from "@/hooks/queries/workspace-users/use-get-workspace-users";
@@ -60,6 +68,10 @@ function getActivityTypeIcon(type: string) {
     case "assignee_changed":
     case "unassigned":
       return <UserRound className={iconClass} />;
+    case "promoted":
+      return <ArrowUpRightFromSquare className={iconClass} />;
+    case "converted_to_project":
+      return <FolderKanban className={iconClass} />;
     default:
       return <History className={iconClass} />;
   }
@@ -163,10 +175,12 @@ function ActorAvatar({
 
 function renderActivityContent({
   activity,
+  workspaceId,
   workspaceUsers,
   t,
 }: {
   activity: ActivityItem;
+  workspaceId: string | undefined;
   workspaceUsers: WorkspaceUser[] | undefined;
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
@@ -397,6 +411,50 @@ function renderActivityContent({
     }
   }
 
+  if (activity.type === "promoted") {
+    const parentTitles = Array.isArray(eventData?.parentTaskTitles)
+      ? eventData.parentTaskTitles.filter(
+          (title): title is string =>
+            typeof title === "string" && title.length > 0,
+        )
+      : [];
+    return (
+      <span className="text-muted-foreground">
+        {parentTitles.length === 1
+          ? t("activity:promotedFromParent", { title: parentTitles[0] })
+          : t("activity:promotedToTask")}
+      </span>
+    );
+  }
+
+  if (activity.type === "converted_to_project") {
+    const projectName = String(eventData?.projectName ?? "");
+    const targetProjectId =
+      typeof eventData?.projectId === "string" ? eventData.projectId : null;
+    if (targetProjectId && workspaceId && projectName) {
+      return (
+        <span className="text-muted-foreground">
+          {t("activity:convertedToProject", { name: projectName })}{" "}
+          <Link
+            to="/dashboard/workspace/$workspaceId/project/$projectId/board"
+            params={{ workspaceId, projectId: targetProjectId }}
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            {typeof eventData?.projectSlug === "string" &&
+            eventData.projectSlug.length > 0
+              ? eventData.projectSlug
+              : projectName}
+          </Link>
+        </span>
+      );
+    }
+    return (
+      <span className="text-muted-foreground">
+        {t("activity:convertedToProject", { name: projectName })}
+      </span>
+    );
+  }
+
   if (["create", "created", "task"].includes(activity.type)) {
     return (
       <span className="text-muted-foreground">{t("activity:created")}</span>
@@ -493,6 +551,7 @@ function Activity({
         <UserHoverName user={user || null} fallbackName={actorName} />{" "}
         {renderActivityContent({
           activity,
+          workspaceId: workspace?.id,
           workspaceUsers: workspaceUsers as WorkspaceUser[] | undefined,
           t,
         })}{" "}

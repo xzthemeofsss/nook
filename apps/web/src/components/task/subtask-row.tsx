@@ -1,7 +1,16 @@
 import { motion, useReducedMotion } from "motion/react";
-import { Unlink } from "lucide-react";
+import {
+  ArrowUpRightFromSquare,
+  FolderKanban,
+  Trash2,
+  Unlink,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TaskCardContextMenuContent from "@/components/kanban-board/task-card-context-menu/task-card-context-menu-content";
+import {
+  type RowAction,
+  RowActionsMenu,
+} from "@/components/settings/row-actions-menu";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { cn } from "@/lib/cn";
@@ -23,6 +32,8 @@ type SubtaskRowProps = {
   isFocused: boolean;
   isCompleted: boolean;
   canEdit: boolean;
+  canDelete?: boolean;
+  canConvertToProject?: boolean;
   selectionRadius: string;
   assignee: {
     user?: { image?: string | null; name?: string | null } | null;
@@ -31,7 +42,10 @@ type SubtaskRowProps = {
   onNavigate: () => void;
   onDeleteClick: () => void;
   onUnlink: () => void;
+  onPromote?: () => void;
+  onConvertToProject?: () => void;
   unlinkPending: boolean;
+  promotePending?: boolean;
 };
 
 export default function SubtaskRow({
@@ -45,18 +59,69 @@ export default function SubtaskRow({
   isFocused,
   isCompleted,
   canEdit,
+  canDelete = false,
+  canConvertToProject = false,
   selectionRadius,
   assignee,
   onToggleComplete,
   onNavigate,
   onDeleteClick,
   onUnlink,
+  onPromote,
+  onConvertToProject,
   unlinkPending,
+  promotePending = false,
 }: SubtaskRowProps) {
   const reduceMotion = useReducedMotion();
   const { t } = useTranslation();
   const archived = task.status === "archived";
   const archivedIcon = isCompleted ? "CheckCircle2" : "Circle";
+
+  const rowActions: RowAction[] = [
+    ...(canEdit && onPromote
+      ? [
+          {
+            id: "promote",
+            label: t("tasks:actions.promoteToTask"),
+            icon: ArrowUpRightFromSquare,
+            disabled: promotePending,
+            onSelect: onPromote,
+          },
+        ]
+      : []),
+    ...(canConvertToProject && onConvertToProject
+      ? [
+          {
+            id: "convert-to-project",
+            label: t("tasks:actions.convertToProject"),
+            icon: FolderKanban,
+            onSelect: onConvertToProject,
+          },
+        ]
+      : []),
+    ...(canEdit
+      ? [
+          {
+            id: "unlink",
+            label: t("tasks:subtasks.unlink"),
+            icon: Unlink,
+            disabled: unlinkPending,
+            onSelect: onUnlink,
+          },
+        ]
+      : []),
+    ...(canDelete
+      ? [
+          {
+            id: "delete",
+            label: t("tasks:actions.delete"),
+            icon: Trash2,
+            destructive: true,
+            onSelect: onDeleteClick,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <motion.div
@@ -108,20 +173,38 @@ export default function SubtaskRow({
               />
             }
             action={
-              canEdit && (
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  data-subtask-unlink
-                  title={t("tasks:subtasks.unlink")}
-                  aria-label={t("tasks:subtasks.removeChild", {
-                    title: task.title,
-                  })}
-                  disabled={unlinkPending}
-                  onClick={onUnlink}
-                >
-                  <Unlink className="size-3" />
-                </Button>
+              (canEdit || rowActions.length > 0) && (
+                <div className="flex items-center gap-0.5" data-subtask-actions>
+                  {canEdit && (
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      data-subtask-unlink
+                      title={t("tasks:subtasks.unlink")}
+                      aria-label={t("tasks:subtasks.removeChild", {
+                        title: task.title,
+                      })}
+                      disabled={unlinkPending}
+                      onClick={onUnlink}
+                    >
+                      <Unlink className="size-3" />
+                    </Button>
+                  )}
+                  {rowActions.length > 0 && (
+                    <RowActionsMenu
+                      label={t("tasks:bulk.moreActions")}
+                      actions={rowActions}
+                      trigger={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          className="text-muted-foreground"
+                        />
+                      }
+                    />
+                  )}
+                </div>
               )
             }
           />

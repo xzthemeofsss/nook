@@ -3378,7 +3378,10 @@
 			"deleteTitle": "Kommentar löschen?",
 			"failedToDelete": "Kommentar konnte nicht gelöscht werden"
 		},
-		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben"
+		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben",
+		"convertedToProject": "converted this task into project \"{{name}}\"",
+		"promotedFromParent": "converted this subtask of \"{{title}}\" into a standalone task",
+		"promotedToTask": "converted this subtask into a standalone task"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3836,7 +3839,9 @@
 			"duplicate": "Duplizieren",
 			"archive": "Archivieren",
 			"markAsPlanned": "Als geplant markieren",
-			"delete": "Löschen..."
+			"delete": "Löschen...",
+			"convertToProject": "Convert to project...",
+			"promoteToTask": "Convert to task"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} ausgewählt",
@@ -4024,6 +4029,29 @@
 			"durationSeconds": "{{seconds, number}} Sek.",
 			"durationMinutes": "{{minutes, number}} Min.",
 			"durationHoursMinutes": "{{hours, number}} Std. {{minutes, number}} Min."
+		},
+		"convertToProject": {
+			"archiveSourceDescription": "Hide it from active views while keeping its history and links.",
+			"archiveSourceTitle": "Archive original task",
+			"breadcrumb": "Convert to project",
+			"deleteSourceDescription": "Permanently remove the original task after migrating its subtasks.",
+			"deleteSourceTitle": "Delete original task",
+			"description": "Create a new project from this task.",
+			"descriptionWithSubtasks_one": "Create a new project from this task and migrate {{count}} subtask into it.",
+			"descriptionWithSubtasks_other": "Create a new project from this task and migrate {{count}} subtasks into it.",
+			"error": "Failed to convert task to project",
+			"projectDescriptionLabel": "Description",
+			"projectDescriptionPlaceholder": "Optional project description",
+			"sourceTaskLabel": "Original task",
+			"submitButton": "Convert to Project",
+			"success": "Converted task to project \"{{name}}\"",
+			"successWithSubtasks_one": "Converted task to project \"{{name}}\" with {{count}} subtask",
+			"successWithSubtasks_other": "Converted task to project \"{{name}}\" with {{count}} subtasks",
+			"title": "Convert task to project"
+		},
+		"promote": {
+			"error": "Failed to convert subtask to task",
+			"success": "Subtask converted to standalone task"
 		}
 	},
 	"invitations": {

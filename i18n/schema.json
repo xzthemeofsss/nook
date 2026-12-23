@@ -13838,6 +13838,15 @@
 						"importedFrom",
 						"importedBy"
 					]
+				},
+				"promotedToTask": {
+					"type": "string"
+				},
+				"promotedFromParent": {
+					"type": "string"
+				},
+				"convertedToProject": {
+					"type": "string"
 				}
 			},
 			"required": [
@@ -13854,7 +13863,10 @@
 				"movedFromOtherProject",
 				"created",
 				"githubUser",
-				"comment"
+				"comment",
+				"promotedToTask",
+				"promotedFromParent",
+				"convertedToProject"
 			]
 		},
 		"tasks": {
@@ -15851,9 +15863,22 @@
 						},
 						"delete": {
 							"type": "string"
+						},
+						"promoteToTask": {
+							"type": "string"
+						},
+						"convertToProject": {
+							"type": "string"
 						}
 					},
-					"required": ["duplicate", "archive", "markAsPlanned", "delete"]
+					"required": [
+						"duplicate",
+						"archive",
+						"markAsPlanned",
+						"delete",
+						"promoteToTask",
+						"convertToProject"
+					]
 				},
 				"bulk": {
 					"type": "object",
@@ -16745,6 +16770,115 @@
 						"durationMinutes",
 						"durationHoursMinutes"
 					]
+				},
+				"promote": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"success": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						}
+					},
+					"required": ["success", "error"]
+				},
+				"convertToProject": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"breadcrumb": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"descriptionWithSubtasks_one": {
+							"type": "string"
+						},
+						"descriptionWithSubtasks_zero": {
+							"type": "string"
+						},
+						"descriptionWithSubtasks_two": {
+							"type": "string"
+						},
+						"descriptionWithSubtasks_few": {
+							"type": "string"
+						},
+						"descriptionWithSubtasks_many": {
+							"type": "string"
+						},
+						"descriptionWithSubtasks_other": {
+							"type": "string"
+						},
+						"projectDescriptionLabel": {
+							"type": "string"
+						},
+						"projectDescriptionPlaceholder": {
+							"type": "string"
+						},
+						"sourceTaskLabel": {
+							"type": "string"
+						},
+						"archiveSourceTitle": {
+							"type": "string"
+						},
+						"archiveSourceDescription": {
+							"type": "string"
+						},
+						"deleteSourceTitle": {
+							"type": "string"
+						},
+						"deleteSourceDescription": {
+							"type": "string"
+						},
+						"submitButton": {
+							"type": "string"
+						},
+						"success": {
+							"type": "string"
+						},
+						"successWithSubtasks_one": {
+							"type": "string"
+						},
+						"successWithSubtasks_zero": {
+							"type": "string"
+						},
+						"successWithSubtasks_two": {
+							"type": "string"
+						},
+						"successWithSubtasks_few": {
+							"type": "string"
+						},
+						"successWithSubtasks_many": {
+							"type": "string"
+						},
+						"successWithSubtasks_other": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"breadcrumb",
+						"description",
+						"projectDescriptionLabel",
+						"projectDescriptionPlaceholder",
+						"sourceTaskLabel",
+						"archiveSourceTitle",
+						"archiveSourceDescription",
+						"deleteSourceTitle",
+						"deleteSourceDescription",
+						"submitButton",
+						"success",
+						"error"
+					]
 				}
 			},
 			"required": [
@@ -16796,7 +16930,9 @@
 				"due",
 				"datePicker",
 				"dateFilter",
-				"timeTracking"
+				"timeTracking",
+				"promote",
+				"convertToProject"
 			]
 		},
 		"invitations": {

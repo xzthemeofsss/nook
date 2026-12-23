@@ -15,6 +15,7 @@ export type NewProject = {
   name: string;
   icon: string;
   slug: string;
+  description?: string | null;
   userId: string;
 };
 
@@ -46,7 +47,7 @@ async function seedDefaultColumns(tx: Transaction, projectId: string) {
 
 export async function insertProject(
   tx: Transaction,
-  { workspaceId, name, icon, slug, userId }: NewProject,
+  { workspaceId, name, icon, slug, description, userId }: NewProject,
 ) {
   // Serialize ordering writes per workspace: without this, two concurrent
   // creates can read the same max(position) and land on the same slot, and a
@@ -60,7 +61,14 @@ export async function insertProject(
 
   const [createdProject] = await tx
     .insert(projectTable)
-    .values({ workspaceId, name, icon, slug, position })
+    .values({
+      workspaceId,
+      name,
+      icon,
+      slug,
+      description: description ?? null,
+      position,
+    })
     .returning();
 
   if (createdProject) {
@@ -77,11 +85,18 @@ export async function insertProject(
 
 export async function insertUnplacedProject(
   tx: Transaction,
-  { workspaceId, name, icon, slug, userId }: NewProject,
+  { workspaceId, name, icon, slug, description, userId }: NewProject,
 ) {
   const [createdProject] = await tx
     .insert(projectTable)
-    .values({ workspaceId, name, icon, slug, position: 0 })
+    .values({
+      workspaceId,
+      name,
+      icon,
+      slug,
+      description: description ?? null,
+      position: 0,
+    })
     .returning();
 
   if (createdProject) {

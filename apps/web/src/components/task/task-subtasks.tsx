@@ -3,6 +3,7 @@ import { AnimatePresence } from "motion/react";
 import { Link2, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import ConvertTaskToProjectModal from "@/components/shared/modals/convert-task-to-project-modal";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import {
   AlertDialog,
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import CircularProgress from "@/components/ui/circular-progress";
 import { getInitialTaskColumn } from "@/lib/initial-task-column";
 import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
+import { usePromoteSubtask } from "@/hooks/mutations/task/use-promote-subtask";
 import useDeleteTaskRelation from "@/hooks/mutations/task-relation/use-delete-task-relation";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
@@ -53,6 +55,7 @@ export default function TaskSubtasks({
   const [isAdding, setIsAdding] = useState(false);
   const [isLinking, setIsLinking] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
+  const [convertTask, setConvertTask] = useState<Task | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,14 +67,19 @@ export default function TaskSubtasks({
     workspace?.id ?? "",
   );
   const { mutateAsync: deleteTask } = useDeleteTask();
+  const { mutateAsync: promoteSubtask, isPending: promotePending } =
+    usePromoteSubtask();
   const { mutateAsync: deleteRelation, isPending: unlinkPending } =
     useDeleteTaskRelation(taskId);
   const { data: columns = [], isLoading: isLoadingColumns } =
     useGetColumns(projectId);
-  const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
+  const { canCreateProjects, canCreateTasks, canUpdateTasks, canDeleteTasks } =
+    useWorkspacePermission();
   const displayIdOf = useProjectSlugs(workspaceId);
   const canEdit = canUpdateTasks();
   const canCreate = canCreateTasks();
+  const canDelete = canDeleteTasks?.() ?? false;
+  const canConvertToProject = (canCreateProjects?.() ?? false) && canEdit;
 
   const subtaskStatus =
     parentStatus === "planned"
@@ -126,6 +134,7 @@ export default function TaskSubtasks({
     assigneeId: subtask.task.userId,
     assigneeName: subtask.task.assigneeName,
     projectId: subtask.task.projectId,
+    isSubtask: true,
   });
 
   const getTargetTasks = (currentTask: Task): Task[] => {
@@ -167,7 +176,7 @@ export default function TaskSubtasks({
     if (!container || totalCount === 0) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isAdding || isLinking || deleteTaskId) return;
+      if (isAdding || isLinking || deleteTaskId || convertTask) return;
       const target = e.target as HTMLElement | null;
       const dialog = target?.closest('[role="dialog"], [role="alertdialog"]');
       if (dialog && !dialog.contains(container)) return;
@@ -179,7 +188,7 @@ export default function TaskSubtasks({
         return;
       if (
         (e.key === " " || e.key === "Enter") &&
-        target?.closest("[data-subtask-unlink]")
+        target?.closest("[data-subtask-unlink], [data-subtask-actions]")
       )
         return;
 
@@ -246,6 +255,7 @@ export default function TaskSubtasks({
     isAdding,
     isLinking,
     deleteTaskId,
+    convertTask,
     totalCount,
     subtasks,
     hasSelection,
@@ -293,6 +303,20 @@ export default function TaskSubtasks({
           ? error.message
           : t("tasks:subtasks.unlinkError"),
       );
+    }
+  };
+
+  const handlePromote = async (childId: string) => {
+    try {
+      await promoteSubtask({ taskId: childId });
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(childId);
+        return next;
+      });
+      setFocusedIndex(-1);
+    } catch {
+      // Error toast is handled by usePromoteSubtask
     }
   };
 
@@ -372,6 +396,8 @@ export default function TaskSubtasks({
                   isFocused={focusedIndex === index}
                   isCompleted={subtask.task.isCompleted}
                   canEdit={canEdit}
+                  canDelete={canDelete}
+                  canConvertToProject={canConvertToProject}
                   selectionRadius={getSelectionRadius(index, isSelected)}
                   assignee={getAssignee(subtask.task.userId)}
                   onToggleComplete={() =>
@@ -391,7 +417,10 @@ export default function TaskSubtasks({
                   onUnlink={() =>
                     void handleUnlink(subtask.relation.id, subtask.task.id)
                   }
+                  onPromote={() => void handlePromote(subtask.task.id)}
+                  onConvertToProject={() => setConvertTask(taskObj)}
                   unlinkPending={unlinkPending}
+                  promotePending={promotePending}
                 />
               );
             })}
@@ -422,6 +451,15 @@ export default function TaskSubtasks({
           workspaceId={workspaceId}
           direction="child"
           onClose={() => setIsLinking(false)}
+        />
+      )}
+
+      {convertTask && (
+        <ConvertTaskToProjectModal
+          open
+          task={convertTask}
+          workspaceId={workspace?.id ?? workspaceId}
+          onClose={() => setConvertTask(null)}
         />
       )}
 

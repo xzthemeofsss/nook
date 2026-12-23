@@ -238,6 +238,34 @@ export const descriptionMatchesQuery = z.object({
 
 export const duplicateTaskBody = z.object({ title: z.string().optional() });
 
+export const promoteSubtaskBody = z.object({
+  parentTaskId: z.string().min(1).optional().openapi({
+    description:
+      "Detach only from this parent task. Omit to detach from all accessible parent tasks.",
+  }),
+});
+
+export const convertTaskToProjectBody = z.object({
+  name: z.string().trim().min(1).max(255).openapi({
+    description: "Name of the new project.",
+  }),
+  slug: z.string().trim().min(1).max(32).openapi({
+    description: "Short key prefix for task identifiers in the new project.",
+  }),
+  icon: z.string().trim().min(1).max(64).default("Layout").openapi({
+    description:
+      "Project icon identifier: a Lucide icon name, an icon with a color suffix, or a single emoji.",
+  }),
+  description: z.string().optional().openapi({
+    description:
+      "Description for the new project. Defaults to the source task's description when omitted.",
+  }),
+  sourceTaskAction: z.enum(["archive", "delete"]).default("archive").openapi({
+    description:
+      'How to handle the original task after migration. "archive" preserves its history and hides it from active views; "delete" permanently removes it and requires task:delete permission.',
+  }),
+});
+
 export const stagedImageUploadBody = imageUploadBody.extend({
   surface: z.literal("description"),
 });

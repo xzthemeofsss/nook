@@ -37,6 +37,7 @@ import {
 } from "../utils/validate-dates";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import bulkUpdateTasks from "./controllers/bulk-update-tasks";
+import convertTaskToProject from "./controllers/convert-task-to-project";
 import createTask from "./controllers/create-task";
 import deleteTask from "./controllers/delete-task";
 import duplicateTask from "./controllers/duplicate-task";
@@ -48,6 +49,7 @@ import getTasks from "./controllers/get-tasks";
 import importTasks from "./controllers/import-tasks";
 import moveTask from "./controllers/move-task";
 import { patchTask } from "./controllers/patch-task";
+import promoteSubtask from "./controllers/promote-subtask";
 import reorderTasks from "./controllers/reorder-tasks";
 import {
   stageTaskAssetUpload,
@@ -73,6 +75,10 @@ import {
 } from "./description-pages";
 import "./recurrence/subscribe";
 import {
+  convertTaskToProjectResultSchema,
+  promoteSubtaskResultSchema,
+} from "./convert-response";
+import {
   assignedTasksSchema,
   boardSchema,
   bulkResultSchema,
@@ -90,6 +96,7 @@ import {
 import {
   assignedTasksQuery,
   bulkUpdateBody,
+  convertTaskToProjectBody,
   createTaskBody,
   descriptionMatchesQuery,
   descriptionPageQuery,
@@ -103,6 +110,7 @@ import {
   moveTaskBody,
   patchTaskBody,
   projectIdParam,
+  promoteSubtaskBody,
   reorderTasksBody,
   taskParam,
   ticketIdParam,
@@ -352,6 +360,72 @@ const duplicateTaskRoute = createRoute({
     404: errorResponse("Task or project not found"),
     409: errorResponse("Task column has reached its capacity"),
     503: errorResponse("Unable to copy task attachments"),
+  },
+});
+
+const promoteSubtaskRoute = createRoute({
+  method: "post",
+  path: "/promote/{id}",
+  operationId: "promoteSubtask",
+  tags: ["Tasks"],
+  summary: "Promote subtask to task",
+  description:
+    "Detach a subtask from its accessible parent task(s) in the workspace so it becomes a standalone task while keeping all of its data, comments, labels, attachments, and child subtasks.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: promoteSubtaskBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The promoted task", promoteSubtaskResultSchema),
+    400: errorResponse("Invalid body, or the task is not a subtask"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
+const convertTaskToProjectRoute = createRoute({
+  method: "post",
+  path: "/convert-to-project/{id}",
+  operationId: "convertTaskToProject",
+  tags: ["Tasks"],
+  summary: "Convert task to project",
+  description:
+    "Create a new project from a task, migrate its accessible subtasks into the new project as tasks, and archive or delete the original task in one atomic transaction. Deleting the original task also requires task:delete.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ project: ["create"], task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: convertTaskToProjectBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse(
+      "The created project and migration summary",
+      convertTaskToProjectResultSchema,
+    ),
+    400: errorResponse("Invalid body"),
+    403: errorResponse(
+      "No access to the project, missing project:create or task:update, or missing task:delete when deleting the source task",
+    ),
+    404: errorResponse("Task not found"),
+    409: errorResponse(
+      "Another project in the workspace uses this key, or a concurrent move/sync conflict occurred",
+    ),
   },
 });
 
@@ -1050,6 +1124,47 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
         title,
         currentUserId: c.get("userId"),
         canUpdateTasks: await hasWorkspacePermission(c, { task: ["update"] }),
+      }),
+      200,
+    );
+  })
+  .openapi(promoteSubtaskRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { parentTaskId } = c.req.valid("json");
+    return c.json(
+      await promoteSubtask({
+        taskId: id,
+        parentTaskId,
+        workspaceId: c.get("workspaceId"),
+        currentUserId: c.get("userId"),
+      }),
+      200,
+    );
+  })
+  .openapi(convertTaskToProjectRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { name, slug, icon, description, sourceTaskAction } =
+      c.req.valid("json");
+
+    if (
+      sourceTaskAction === "delete" &&
+      !(await hasWorkspacePermission(c, { task: ["delete"] }))
+    ) {
+      throw new HTTPException(403, {
+        message: "Deleting the original task requires task:delete permission",
+      });
+    }
+
+    return c.json(
+      await convertTaskToProject({
+        taskId: id,
+        name,
+        slug,
+        icon,
+        description,
+        sourceTaskAction,
+        workspaceId: c.get("workspaceId"),
+        currentUserId: c.get("userId"),
       }),
       200,
     );

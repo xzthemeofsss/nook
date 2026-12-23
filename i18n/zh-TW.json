@@ -3324,7 +3324,10 @@
 			"deleteTitle": "要刪除留言嗎？",
 			"failedToDelete": "刪除留言失敗"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"promotedToTask": "將此子任務轉換為獨立任務",
+		"promotedFromParent": "將「{{title}}」的此子任務轉換為獨立任務",
+		"convertedToProject": "將此任務轉換為專案「{{name}}」"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3792,7 +3795,9 @@
 			"duplicate": "建立副本",
 			"archive": "封存",
 			"markAsPlanned": "標記為已規劃",
-			"delete": "刪除…"
+			"delete": "刪除…",
+			"promoteToTask": "轉換為任務",
+			"convertToProject": "轉換為專案..."
 		},
 		"bulk": {
 			"selectedCount": "已選 {{count}} 個",
@@ -3952,6 +3957,27 @@
 			"durationSeconds": "{{seconds, number}}秒",
 			"durationMinutes": "{{minutes, number}}分",
 			"durationHoursMinutes": "{{hours, number}}小時 {{minutes, number}}分"
+		},
+		"promote": {
+			"success": "子任務已轉換為獨立任務",
+			"error": "無法將子任務轉換為任務"
+		},
+		"convertToProject": {
+			"title": "將任務轉換為專案",
+			"breadcrumb": "轉換為專案",
+			"description": "基於目前任務建立新專案。",
+			"descriptionWithSubtasks_other": "基於目前任務建立新專案，並將 {{count}} 個子任務遷移為新專案中的任務。",
+			"projectDescriptionLabel": "描述",
+			"projectDescriptionPlaceholder": "可選的專案描述",
+			"sourceTaskLabel": "原任務處理方式",
+			"archiveSourceTitle": "封存原任務",
+			"archiveSourceDescription": "從目前檢視隱藏，同時保留歷史記錄與關聯。",
+			"deleteSourceTitle": "刪除原任務",
+			"deleteSourceDescription": "遷移子任務後永久刪除原任務。",
+			"submitButton": "轉換為專案",
+			"success": "已將任務轉換為專案「{{name}}」",
+			"successWithSubtasks_other": "已將任務轉換為專案「{{name}}」，並遷移了 {{count}} 個子任務",
+			"error": "無法將任務轉換為專案"
 		}
 	},
 	"invitations": {

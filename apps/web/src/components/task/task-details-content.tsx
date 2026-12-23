@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { Link2 } from "lucide-react";
+import { ArrowUpRightFromSquare, Link2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
 import { PluginTaskPanels } from "@/components/plugins/plugin-task-panels";
 import { Button } from "@/components/ui/button";
+import { usePromoteSubtask } from "@/hooks/mutations/task/use-promote-subtask";
 import useDeleteTaskRelation from "@/hooks/mutations/task-relation/use-delete-task-relation";
 import useExternalLinks from "@/hooks/queries/external-link/use-external-links";
 import useGetTask from "@/hooks/queries/task/use-get-task";
@@ -46,6 +47,8 @@ export default function TaskDetailsContent({
   const { canUpdateTasks } = useWorkspacePermission();
   const { mutateAsync: deleteRelation, isPending: unlinkPending } =
     useDeleteTaskRelation(taskId ?? "");
+  const { mutate: promoteSubtask, isPending: promotePending } =
+    usePromoteSubtask();
 
   const parentRelations = relations.filter(
     (rel) => rel.relationType === "subtask" && rel.targetTaskId === taskId,
@@ -80,16 +83,31 @@ export default function TaskDetailsContent({
             ),
         )}
         {canUpdateTasks() && (
-          <Button
-            variant="ghost"
-            size="xs"
-            className="w-fit text-muted-foreground"
-            data-task-action="setParent"
-            onClick={() => setIsLinkingParent(true)}
-          >
-            <Link2 />
-            {t("tasks:subtasks.chooseParent")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-1">
+            <Button
+              variant="ghost"
+              size="xs"
+              className="w-fit text-muted-foreground"
+              data-task-action="setParent"
+              onClick={() => setIsLinkingParent(true)}
+            >
+              <Link2 />
+              {t("tasks:subtasks.chooseParent")}
+            </Button>
+            {parentRelations.length > 0 && (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="w-fit text-muted-foreground"
+                data-task-action="promoteSubtask"
+                disabled={promotePending}
+                onClick={() => promoteSubtask({ taskId })}
+              >
+                <ArrowUpRightFromSquare />
+                {t("tasks:actions.promoteToTask")}
+              </Button>
+            )}
+          </div>
         )}
         {isLinkingParent && (
           <SubtaskLinkPicker

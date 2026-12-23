@@ -39,7 +39,12 @@ export function TaskHeaderActions({
       >
         <GitBranch />
       </HeaderIconButton>
-      <TaskMoreMenu actions={actions} deleteHandle={deleteHandle} />
+      <TaskMoreMenu
+        taskId={taskId}
+        workspaceId={workspaceId}
+        actions={actions}
+        deleteHandle={deleteHandle}
+      />
     </div>
   );
 }

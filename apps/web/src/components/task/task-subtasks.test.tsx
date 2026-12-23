@@ -18,12 +18,15 @@ import { TaskProgressBadges } from "./task-progress-badges";
 import TaskSubtasks from "./task-subtasks";
 
 const mocks = vi.hoisted(() => ({
+  canCreateProjects: vi.fn(),
   canCreateTasks: vi.fn(),
   canUpdateTasks: vi.fn(),
+  canDeleteTasks: vi.fn(),
   createTask: vi.fn(),
   createRelation: vi.fn(),
   deleteRelation: vi.fn(),
   deleteTask: vi.fn(),
+  promoteSubtask: vi.fn(),
   unlinkPending: false,
   getColumns: vi.fn(),
   getRelations: vi.fn(),
@@ -83,6 +86,25 @@ vi.mock("@/hooks/mutations/task-relation/use-delete-task-relation", () => ({
 vi.mock("@/hooks/mutations/task/use-delete-task", () => ({
   useDeleteTask: () => ({ mutateAsync: mocks.deleteTask }),
 }));
+vi.mock("@/hooks/mutations/task/use-promote-subtask", () => ({
+  usePromoteSubtask: () => ({
+    mutateAsync: mocks.promoteSubtask,
+    isPending: false,
+  }),
+}));
+vi.mock("@/components/shared/modals/convert-task-to-project-modal", () => ({
+  default: ({
+    task,
+    workspaceId,
+  }: {
+    task: { id: string; title: string };
+    workspaceId: string;
+  }) => (
+    <div data-testid="convert-subtask-modal">
+      {task.id}:{workspaceId}:{task.title}
+    </div>
+  ),
+}));
 vi.mock("@/hooks/mutations/task/use-update-task-status", () => ({
   useUpdateTaskStatus: () => ({ mutateAsync: mocks.updateStatus }),
 }));
@@ -106,8 +128,10 @@ vi.mock("@/hooks/queries/project/use-get-projects", () => ({
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
+    canCreateProjects: mocks.canCreateProjects,
     canCreateTasks: mocks.canCreateTasks,
     canUpdateTasks: mocks.canUpdateTasks,
+    canDeleteTasks: mocks.canDeleteTasks,
   }),
 }));
 vi.mock("@/lib/toast", () => ({
@@ -119,10 +143,13 @@ beforeEach(() => {
   mocks.createRelation.mockReset();
   mocks.deleteRelation.mockReset();
   mocks.deleteTask.mockReset();
+  mocks.promoteSubtask.mockReset();
   mocks.unlinkPending = false;
   mocks.getRelations.mockReturnValue({ data: [] });
+  mocks.canCreateProjects.mockReturnValue(true);
   mocks.canCreateTasks.mockReturnValue(true);
   mocks.canUpdateTasks.mockReturnValue(true);
+  mocks.canDeleteTasks.mockReturnValue(true);
   mocks.getColumns.mockReturnValue({
     data: [
       { id: "todo", slug: "to-do", name: "To Do", isFinal: false },
@@ -467,6 +494,35 @@ describe("cross-project subtask progress", () => {
           taskId: "child",
         },
       }),
+    );
+  });
+
+  it("promotes a subtask and opens convert-to-project from the row actions menu", async () => {
+    mocks.promoteSubtask.mockResolvedValue({ task: { id: "child" } });
+    renderCrossProjectChild(false);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:bulk.moreActions" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "tasks:actions.promoteToTask",
+      }),
+    );
+    await waitFor(() =>
+      expect(mocks.promoteSubtask).toHaveBeenCalledWith({ taskId: "child" }),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:bulk.moreActions" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "tasks:actions.convertToProject",
+      }),
+    );
+    expect(screen.getByTestId("convert-subtask-modal")).toHaveTextContent(
+      "child:workspace-1:Child",
     );
   });
 });

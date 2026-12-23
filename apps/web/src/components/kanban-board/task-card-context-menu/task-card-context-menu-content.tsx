@@ -1,9 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
+  ArrowUpRightFromSquare,
   CircleDot,
   Copy,
   CornerDownRight,
+  FolderKanban,
   LinkIcon,
   Trash2,
   UserRound,
@@ -21,6 +23,7 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { useDuplicateTask } from "@/hooks/mutations/task/use-duplicate-task";
+import { usePromoteSubtask } from "@/hooks/mutations/task/use-promote-subtask";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { useUpdateTaskAssignee } from "@/hooks/mutations/task/use-update-task-assignee";
 import { useUpdateTaskDescription } from "@/hooks/mutations/task/use-update-task-description";
@@ -41,6 +44,7 @@ import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
+import ConvertTaskToProjectModal from "@/components/shared/modals/convert-task-to-project-modal";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { DueDateSubmenu } from "./due-date-submenu";
 import { TaskLabelsContextMenu } from "./task-labels-context-menu";
@@ -64,6 +68,7 @@ export default function TaskCardContextMenuContent({
 }: TaskCardContextMenuContentProps) {
   const { t } = useTranslation();
   const [createSubtaskOpen, setCreateSubtaskOpen] = useState(false);
+  const [convertToProjectOpen, setConvertToProjectOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data: columnsData, isError: columnsError } = useGetColumns(
     task.projectId,
@@ -90,17 +95,23 @@ export default function TaskCardContextMenuContent({
   const { mutateAsync: updateTaskTitle } = useUpdateTaskTitle();
   const { mutateAsync: updateTaskDescription } = useUpdateTaskDescription();
   const { mutate: duplicateTask } = useDuplicateTask();
+  const { mutate: promoteSubtask } = usePromoteSubtask();
   const {
+    canCreateProjects,
     canCreateTasks,
     canUpdateTasks,
     canDeleteTasks,
     canAssignTasks,
     canUpdateLabels,
   } = useWorkspacePermission();
+  const canCreateProject = canCreateProjects?.() ?? false;
   const canCreate = canCreateTasks();
   const canEdit = canUpdateTasks();
   const canDelete = canDeleteTasks();
   const canAssign = canAssignTasks();
+  const isSubtask = Boolean(
+    task.isSubtask || (task.subtaskParents && task.subtaskParents.length > 0),
+  );
 
   const usersOptions = useMemo(() => {
     return projectMembers?.map((member) => ({
@@ -317,6 +328,24 @@ export default function TaskCardContextMenuContent({
                     <span>{t("tasks:subtasks.create")}</span>
                   </ContextMenuItem>
                 )}
+                {canEdit && isSubtask && (
+                  <ContextMenuItem
+                    className="[&>svg]:mx-0"
+                    onClick={() => promoteSubtask({ taskId: task.id })}
+                  >
+                    <ArrowUpRightFromSquare className="size-3.5 text-muted-foreground" />
+                    <span>{t("tasks:actions.promoteToTask")}</span>
+                  </ContextMenuItem>
+                )}
+                {canCreateProject && canEdit && (
+                  <ContextMenuItem
+                    className="[&>svg]:mx-0"
+                    onClick={() => setConvertToProjectOpen(true)}
+                  >
+                    <FolderKanban className="size-3.5 text-muted-foreground" />
+                    <span>{t("tasks:actions.convertToProject")}</span>
+                  </ContextMenuItem>
+                )}
                 {canCreate && (
                   <ContextMenuItem
                     className="[&>svg]:mx-0"
@@ -367,6 +396,14 @@ export default function TaskCardContextMenuContent({
           parentTaskId={task.id}
           parentTaskTitle={task.title}
           onClose={() => setCreateSubtaskOpen(false)}
+        />
+      )}
+      {convertToProjectOpen && (
+        <ConvertTaskToProjectModal
+          open
+          task={task}
+          workspaceId={taskCardContext.worskpaceId}
+          onClose={() => setConvertToProjectOpen(false)}
         />
       )}
     </>
