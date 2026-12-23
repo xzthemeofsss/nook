@@ -67,6 +67,9 @@ vi.mock("@/hooks/queries/external-link/use-external-links", () => ({
 vi.mock("@/components/external-links/external-links-accordion", () => ({
   ExternalLinksAccordion: () => null,
 }));
+vi.mock("./t3-code-links/t3-code-task-links-section", () => ({
+  T3CodeTaskLinksSection: () => null,
+}));
 vi.mock("./task-activity", () => ({ TaskActivity: () => null }));
 vi.mock("./task-description", () => ({ default: () => null }));
 vi.mock("./task-relations", () => ({ default: () => null }));

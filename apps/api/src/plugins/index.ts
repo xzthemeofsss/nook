@@ -6,6 +6,7 @@ import { gitlabPlugin } from "./gitlab";
 import { mattermostPlugin } from "./mattermost";
 import { initializeEventSubscriptions, registerPlugin } from "./registry";
 import { slackPlugin } from "./slack";
+import { t3CodePlugin } from "./t3-code";
 import { telegramPlugin } from "./telegram";
 import { tangledPlugin } from "./tangled";
 
@@ -19,6 +20,7 @@ export const integrationPlugins = [
   genericWebhookPlugin,
   telegramPlugin,
   tangledPlugin,
+  t3CodePlugin,
 ];
 
 export function initializePlugins() {

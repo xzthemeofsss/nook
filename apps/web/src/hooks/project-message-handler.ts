@@ -54,8 +54,10 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({ queryKey: ["labels"] });
       queryClient.invalidateQueries({ queryKey: ["columns", projectId] });
-      if (message.linksChanged)
+      if (message.linksChanged) {
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
+        queryClient.invalidateQueries({ queryKey: ["t3-code-task-links"] });
+      }
       return;
     }
 
@@ -105,6 +107,9 @@ export function createProjectMessageHandler({
     ) {
       queryClient.invalidateQueries({
         queryKey: ["external-links", message.taskId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["t3-code-task-links", message.taskId],
       });
     }
 

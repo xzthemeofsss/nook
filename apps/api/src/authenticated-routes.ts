@@ -26,6 +26,7 @@ import oauth from "./oauth";
 import project from "./project";
 import search from "./search";
 import slackIntegration from "./slack-integration";
+import t3CodeIntegration from "./t3-code-integration";
 import task from "./task";
 import taskRelation from "./task-relation";
 import tangledIntegration from "./tangled-integration";
@@ -97,6 +98,10 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     "/telegram-integration",
     telegramIntegration,
   );
+  const t3CodeIntegrationApi = api.route(
+    "/t3-code-integration",
+    t3CodeIntegration,
+  );
   const taskRelationApi = api.route("/task-relation", taskRelation);
   const externalLinkApi = api.route("/external-link", externalLink);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
@@ -133,6 +138,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     mattermostIntegrationApi,
     slackIntegrationApi,
     telegramIntegrationApi,
+    t3CodeIntegrationApi,
     taskRelationApi,
     externalLinkApi,
     workflowRuleApi,

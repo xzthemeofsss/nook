@@ -639,6 +639,33 @@
           "nextOffset"
         ]
       },
+      "T3CodeWebhookResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "processed",
+              "skipped"
+            ]
+          },
+          "updatedLinks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "syncedTaskIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "updatedLinks",
+          "syncedTaskIds"
+        ]
+      },
       "Config": {
         "type": "object",
         "properties": {
@@ -4185,6 +4212,451 @@
           "isActive",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "T3CodeProjectConnection": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "t3ProjectId": {
+            "type": "string"
+          },
+          "t3ProjectTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaceRoot": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "defaultAgent": {
+            "$ref": "#/components/schemas/T3CodeDefaultAgent"
+          },
+          "agentMappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/T3CodeAgentMapping"
+            }
+          },
+          "statusMappings": {
+            "$ref": "#/components/schemas/T3CodeStatusMappings"
+          },
+          "autoSyncStatus": {
+            "type": "boolean"
+          },
+          "syncSecretConfigured": {
+            "type": "boolean"
+          },
+          "maskedSyncSecret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "t3ProjectId",
+          "t3ProjectTitle",
+          "workspaceRoot",
+          "environmentId",
+          "defaultAgent",
+          "agentMappings",
+          "statusMappings",
+          "autoSyncStatus",
+          "syncSecretConfigured",
+          "maskedSyncSecret",
+          "webhookUrl",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "T3CodeDefaultAgent": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "nookAgentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "nookAgentName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "providerInstanceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "runtimeMode": {
+            "type": "string",
+            "enum": [
+              "approval-required",
+              "auto-accept-edits",
+              "auto",
+              "full-access"
+            ]
+          },
+          "interactionMode": {
+            "type": "string",
+            "enum": [
+              "default",
+              "plan"
+            ]
+          }
+        }
+      },
+      "T3CodeAgentMapping": {
+        "type": "object",
+        "properties": {
+          "nookAgentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "nookAgentName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "providerInstanceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "runtimeMode": {
+            "type": "string",
+            "enum": [
+              "approval-required",
+              "auto-accept-edits",
+              "auto",
+              "full-access"
+            ]
+          },
+          "interactionMode": {
+            "type": "string",
+            "enum": [
+              "default",
+              "plan"
+            ]
+          }
+        },
+        "required": [
+          "nookAgentId",
+          "nookAgentName"
+        ]
+      },
+      "T3CodeStatusMappings": {
+        "type": "object",
+        "properties": {
+          "idle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "preparing": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "queued": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "starting": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "running": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "waiting": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "completed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "interrupted": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "failed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "cancelled": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "rolled_back": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      },
+      "T3CodeDeleteResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "T3CodeTaskLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t3ProjectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "environmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t3ThreadId": {
+            "type": "string"
+          },
+          "t3ThreadTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t3ThreadUrl": {
+            "type": "string"
+          },
+          "t3Status": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "preparing",
+              "queued",
+              "starting",
+              "running",
+              "waiting",
+              "completed",
+              "interrupted",
+              "failed",
+              "cancelled",
+              "rolled_back"
+            ]
+          },
+          "statusSummary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latestRunId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nookAgentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nookAgentName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "providerInstanceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtimeMode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "approval-required",
+              "auto-accept-edits",
+              "auto",
+              "full-access",
+              null
+            ]
+          },
+          "interactionMode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "default",
+              "plan",
+              null
+            ]
+          },
+          "lastSyncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMappedColumnSlug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "projectId",
+          "integrationId",
+          "t3ProjectId",
+          "environmentId",
+          "t3ThreadId",
+          "t3ThreadTitle",
+          "t3ThreadUrl",
+          "t3Status",
+          "statusSummary",
+          "latestRunId",
+          "nookAgentId",
+          "nookAgentName",
+          "providerInstanceId",
+          "model",
+          "runtimeMode",
+          "interactionMode",
+          "lastSyncedAt",
+          "lastMappedColumnSlug",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "T3CodeTaskLinkMutationResponse": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/T3CodeTaskLink"
+          },
+          "taskStatusSyncedTo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "link",
+          "taskStatusSyncedTo"
+        ]
+      },
+      "T3CodeDeletedLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ]
       },
       "TaskRelation": {
@@ -8070,6 +8542,101 @@
           },
           "503": {
             "description": "Processing failed; delivery can be retried",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/t3-code-integration/webhook/{integrationId}": {
+      "post": {
+        "operationId": "receiveT3CodeWebhook",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Receive a T3 Code thread status sync webhook",
+        "description": "Authenticate with X-T3-Code-Signature-256 (sha256=<hex> HMAC over raw bytes) or Authorization: Bearer <syncSecret>. Updates linked tasks for the thread and optionally creates a new link when taskId is provided.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": true,
+            "name": "integrationId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeWebhookResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid webhook payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid webhook credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Task does not belong to this project integration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Active T3 Code integration not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Request body timed out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds one MiB",
             "content": {
               "application/json": {
                 "schema": {
@@ -24764,6 +25331,914 @@
           },
           "404": {
             "description": "Project or Telegram integration not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/t3-code-integration/project/{projectId}": {
+      "get": {
+        "operationId": "getT3CodeProjectIntegration",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Get T3 Code project connection",
+        "description": "Get the T3 Code project binding, agent mappings, and status sync configuration for a project, or null when disconnected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "T3 Code project connection, or null when disconnected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeProjectConnection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Project access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createT3CodeProjectIntegration",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Connect a T3 Code project",
+        "description": "Bind a Nook project to a T3 Code project with optional agent mappings, status mappings, and sync secret.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "t3ProjectId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "t3ProjectTitle": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "workspaceRoot": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "environmentId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "defaultAgent": {
+                    "$ref": "#/components/schemas/T3CodeDefaultAgent"
+                  },
+                  "agentMappings": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/T3CodeAgentMapping"
+                    },
+                    "maxItems": 50
+                  },
+                  "statusMappings": {
+                    "$ref": "#/components/schemas/T3CodeStatusMappings"
+                  },
+                  "autoSyncStatus": {
+                    "type": "boolean"
+                  },
+                  "syncSecret": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "t3ProjectId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored T3 Code project connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeProjectConnection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid T3 Code connection settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace manage_settings permission required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateT3CodeProjectIntegration",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Update T3 Code project connection",
+        "description": "Update T3 Code project linkage, agent mappings, status mappings, or sync secret. Pass null for syncSecret to clear it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "t3ProjectId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "t3ProjectTitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "workspaceRoot": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "environmentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "defaultAgent": {
+                    "$ref": "#/components/schemas/T3CodeDefaultAgent"
+                  },
+                  "agentMappings": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/T3CodeAgentMapping"
+                    },
+                    "maxItems": 50
+                  },
+                  "statusMappings": {
+                    "$ref": "#/components/schemas/T3CodeStatusMappings"
+                  },
+                  "autoSyncStatus": {
+                    "type": "boolean"
+                  },
+                  "syncSecret": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated T3 Code project connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeProjectConnection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid resulting T3 Code connection settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace manage_settings permission required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or T3 Code connection not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteT3CodeProjectIntegration",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Disconnect T3 Code project",
+        "description": "Remove the T3 Code project binding from a Nook project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disconnected T3 Code project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeDeleteResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace manage_settings permission required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or T3 Code connection not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/t3-code-integration/task/{taskId}/links": {
+      "get": {
+        "operationId": "getTaskT3CodeLinks",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "List T3 Code thread links for a task",
+        "description": "Return all T3 Code threads linked to the task along with their agent metadata and execution status.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Linked T3 Code threads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/T3CodeTaskLink"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the task, or missing task:read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTaskT3CodeLink",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Link a T3 Code thread to a task",
+        "description": "Bind a T3 Code thread (and its agent and status) to a Nook task. Linking the same thread ID again updates the existing record idempotently.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "t3ThreadId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "t3ThreadTitle": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "t3ThreadUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "t3ProjectId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "environmentId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "t3Status": {
+                    "type": "string",
+                    "enum": [
+                      "idle",
+                      "preparing",
+                      "queued",
+                      "starting",
+                      "running",
+                      "waiting",
+                      "completed",
+                      "interrupted",
+                      "failed",
+                      "cancelled",
+                      "rolled_back"
+                    ],
+                    "default": "idle"
+                  },
+                  "statusSummary": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "latestRunId": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "nookAgentId": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "nookAgentName": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "providerInstanceId": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "runtimeMode": {
+                    "type": "string",
+                    "enum": [
+                      "approval-required",
+                      "auto-accept-edits",
+                      "auto",
+                      "full-access"
+                    ]
+                  },
+                  "interactionMode": {
+                    "type": "string",
+                    "enum": [
+                      "default",
+                      "plan"
+                    ]
+                  },
+                  "syncTaskStatus": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "t3ThreadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Linked T3 Code thread and optional synced Nook status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeTaskLinkMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid T3 Code thread link data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to update the task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/t3-code-integration/task/{taskId}/links/{linkId}": {
+      "patch": {
+        "operationId": "updateTaskT3CodeLink",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Update a linked T3 Code thread",
+        "description": "Update T3 Code thread status, summary, or agent metadata and optionally synchronize the Nook task status according to project status mappings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "linkId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "t3ThreadTitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
+                  },
+                  "t3ThreadUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "t3Status": {
+                    "type": "string",
+                    "enum": [
+                      "idle",
+                      "preparing",
+                      "queued",
+                      "starting",
+                      "running",
+                      "waiting",
+                      "completed",
+                      "interrupted",
+                      "failed",
+                      "cancelled",
+                      "rolled_back"
+                    ]
+                  },
+                  "statusSummary": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "latestRunId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 256
+                  },
+                  "nookAgentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120
+                  },
+                  "nookAgentName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120
+                  },
+                  "providerInstanceId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 160
+                  },
+                  "runtimeMode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "approval-required",
+                      "auto-accept-edits",
+                      "auto",
+                      "full-access",
+                      null
+                    ]
+                  },
+                  "interactionMode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "default",
+                      "plan",
+                      null
+                    ]
+                  },
+                  "syncTaskStatus": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated T3 Code thread link and optional synced Nook status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeTaskLinkMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid update payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to update the task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task or T3 Code thread link not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteTaskT3CodeLink",
+        "tags": [
+          "T3 Code"
+        ],
+        "summary": "Unlink a T3 Code thread from a task",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "linkId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed T3 Code thread link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/T3CodeDeletedLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to update the task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task or T3 Code thread link not found",
             "content": {
               "application/json": {
                 "schema": {

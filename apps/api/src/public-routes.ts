@@ -11,6 +11,7 @@ import { handleGiteaWebhookRoute } from "./gitea-integration";
 import { handleGithubWebhookRoute } from "./github-integration";
 import { handleGitlabWebhookRoute } from "./gitlab-integration";
 import { tangledWebhook } from "./tangled-integration/webhook";
+import { t3CodeWebhook } from "./t3-code-integration/webhook";
 import getInstanceStatus from "./instance/controllers/get-instance-status";
 import { createRoute, errorResponse, jsonResponse, z } from "./openapi";
 import { dispatchPluginWebhook, servePluginAsset } from "./plugin-host";
@@ -158,6 +159,7 @@ export function registerPublicRoutes(api: OpenAPIHono<ApiEnvironment>) {
   api.route("/calendar-feed", publicCalendarFeed);
 
   const tangledWebhookApi = api.route("/tangled-integration", tangledWebhook);
+  const t3CodeWebhookApi = api.route("/t3-code-integration", t3CodeWebhook);
 
   api.post("/github-integration/webhook", handleGithubWebhookRoute);
 
@@ -187,5 +189,10 @@ export function registerPublicRoutes(api: OpenAPIHono<ApiEnvironment>) {
     return c.json(result);
   });
 
-  return { publicProjectApi, invitationPublicApi, tangledWebhookApi };
+  return {
+    publicProjectApi,
+    invitationPublicApi,
+    tangledWebhookApi,
+    t3CodeWebhookApi,
+  };
 }

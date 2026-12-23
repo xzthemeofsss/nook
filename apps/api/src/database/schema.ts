@@ -20,6 +20,11 @@ import type { GitHubImportState } from "../github-integration/import-state";
 import type { ImportRunProject } from "../import/import-run-project";
 import type { TaskRecurrence } from "../task/recurrence/schema";
 import type { TangledOutcome } from "../plugins/tangled/outcome-types";
+import type {
+  T3InteractionMode,
+  T3RuntimeMode,
+  T3ThreadStatus,
+} from "../plugins/t3-code/types";
 
 // Timestamp columns without a time zone hold UTC (Drizzle reads and writes
 // them as UTC). A bare now() default would be cast through the session time
@@ -1875,6 +1880,69 @@ export const pluginStorageTable = pgTable(
       table.pluginId,
       table.workspaceId,
       table.key,
+    ),
+  ],
+);
+
+export const t3CodeTaskLinkTable = pgTable(
+  "t3_code_task_link",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    integrationId: text("integration_id").references(
+      () => integrationTable.id,
+      {
+        onDelete: "set null",
+        onUpdate: "cascade",
+      },
+    ),
+    t3ProjectId: text("t3_project_id"),
+    environmentId: text("environment_id"),
+    t3ThreadId: text("t3_thread_id").notNull(),
+    t3ThreadTitle: text("t3_thread_title"),
+    t3ThreadUrl: text("t3_thread_url").notNull(),
+    t3Status: text("t3_status")
+      .$type<T3ThreadStatus>()
+      .default("idle")
+      .notNull(),
+    statusSummary: text("status_summary"),
+    latestRunId: text("latest_run_id"),
+    nookAgentId: text("nook_agent_id"),
+    nookAgentName: text("nook_agent_name"),
+    providerInstanceId: text("provider_instance_id"),
+    model: text("model"),
+    runtimeMode: text("runtime_mode").$type<T3RuntimeMode>(),
+    interactionMode: text("interaction_mode").$type<T3InteractionMode>(),
+    lastSyncedAt: timestamp("last_synced_at", { mode: "date" }),
+    lastMappedColumnSlug: text("last_mapped_column_slug"),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("t3_code_task_link_task_id_idx").on(table.taskId),
+    index("t3_code_task_link_project_id_idx").on(table.projectId),
+    index("t3_code_task_link_thread_id_idx").on(table.t3ThreadId),
+    unique("t3_code_task_link_task_thread_unique").on(
+      table.taskId,
+      table.t3ThreadId,
     ),
   ],
 );

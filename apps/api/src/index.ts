@@ -186,8 +186,12 @@ export function createApp() {
     },
   );
 
-  const { publicProjectApi, invitationPublicApi, tangledWebhookApi } =
-    registerPublicRoutes(api);
+  const {
+    publicProjectApi,
+    invitationPublicApi,
+    tangledWebhookApi,
+    t3CodeWebhookApi,
+  } = registerPublicRoutes(api);
 
   api.use("/auth/*", async (c, next) => {
     const apiKeyHeader = c.req.header("x-api-key")?.trim();
@@ -393,6 +397,7 @@ export function createApp() {
     invitationPublicApi,
     publicProjectApi,
     tangledWebhookApi,
+    t3CodeWebhookApi,
     ...authenticatedRoutes,
   };
 }

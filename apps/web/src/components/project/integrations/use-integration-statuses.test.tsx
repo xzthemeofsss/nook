@@ -20,9 +20,13 @@ const fetchers = vi.hoisted(() => ({
   telegram: vi.fn(),
   webhook: vi.fn(),
   tangled: vi.fn(),
+  t3Code: vi.fn(),
 }));
 vi.mock("@/fetchers/tangled-integration/connection", () => ({
   getTangledConnection: fetchers.tangled,
+}));
+vi.mock("@/fetchers/t3-code-integration/connection", () => ({
+  getT3CodeConnection: fetchers.t3Code,
 }));
 vi.mock("@/fetchers/github-integration/get-github-integration", () => ({
   default: fetchers.github,

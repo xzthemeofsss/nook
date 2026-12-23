@@ -22,6 +22,7 @@ import TaskRelations from "./task-relations";
 import TaskSubtasks from "./task-subtasks";
 import TaskTitle from "./task-title";
 import { TaskTimeTracking } from "./task-time-tracking";
+import { T3CodeTaskLinksSection } from "./t3-code-links/t3-code-task-links-section";
 
 type TaskDetailsContentProps = {
   taskId: string | undefined;
@@ -145,6 +146,7 @@ export default function TaskDetailsContent({
           externalLinks={externalLinks as ExternalLink[]}
           isLoading={isLoadingExternalLinks}
         />
+        <T3CodeTaskLinksSection taskId={taskId} projectId={projectId} />
         <PluginTaskPanels
           taskId={taskId}
           projectId={projectId}

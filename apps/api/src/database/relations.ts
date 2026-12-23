@@ -16,6 +16,7 @@ import {
   notificationTable,
   projectTable,
   sessionTable,
+  t3CodeTaskLinkTable,
   taskRelationTable,
   taskReminderSentTable,
   taskTable,
@@ -108,6 +109,7 @@ export const projectTableRelations = relations(
     workflowRules: many(workflowRuleTable),
     githubIntegration: many(githubIntegrationTable),
     integrations: many(integrationTable),
+    t3CodeTaskLinks: many(t3CodeTaskLinkTable),
     notificationWorkspaceProjects: many(userNotificationWorkspaceProjectTable),
   }),
 );
@@ -154,6 +156,7 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
   assets: many(assetTable),
   labels: many(labelTable),
   externalLinks: many(externalLinkTable),
+  t3CodeTaskLinks: many(t3CodeTaskLinkTable),
   sourceRelations: many(taskRelationTable, { relationName: "sourceTask" }),
   targetRelations: many(taskRelationTable, { relationName: "targetTask" }),
   remindersSent: many(taskReminderSentTable),
@@ -341,6 +344,7 @@ export const integrationTableRelations = relations(
       references: [projectTable.id],
     }),
     externalLinks: many(externalLinkTable),
+    t3CodeTaskLinks: many(t3CodeTaskLinkTable),
   }),
 );
 
@@ -416,6 +420,24 @@ export const customFieldValueTableRelations = relations(
     task: one(taskTable, {
       fields: [customFieldValueTable.taskId],
       references: [taskTable.id],
+    }),
+  }),
+);
+
+export const t3CodeTaskLinkTableRelations = relations(
+  t3CodeTaskLinkTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [t3CodeTaskLinkTable.taskId],
+      references: [taskTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [t3CodeTaskLinkTable.projectId],
+      references: [projectTable.id],
+    }),
+    integration: one(integrationTable, {
+      fields: [t3CodeTaskLinkTable.integrationId],
+      references: [integrationTable.id],
     }),
   }),
 );

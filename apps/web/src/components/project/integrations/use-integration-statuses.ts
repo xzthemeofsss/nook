@@ -13,6 +13,7 @@ import useGetMattermostIntegration from "@/hooks/queries/mattermost-integration/
 import useGetSlackIntegration from "@/hooks/queries/slack-integration/use-get-slack-integration";
 import useGetTelegramIntegration from "@/hooks/queries/telegram-integration/use-get-telegram-integration";
 import { useTangledIntegration } from "@/hooks/queries/tangled-integration/use-tangled-integration";
+import { useT3CodeIntegration } from "@/hooks/queries/t3-code-integration/use-t3-code-integration";
 
 // Shares query keys with the per-integration settings panels, so opening a
 // panel reuses what the list already loaded.
@@ -26,6 +27,7 @@ export function useIntegrationStatuses(projectId: string) {
   const telegram = useGetTelegramIntegration(projectId);
   const webhook = useGetGenericWebhookIntegration(projectId);
   const tangled = useTangledIntegration(projectId);
+  const t3Code = useT3CodeIntegration(projectId);
 
   const statuses = {
     tangled: getIntegrationStatus({
@@ -34,6 +36,13 @@ export function useIntegrationStatuses(projectId: string) {
       configured: Boolean(tangled.data),
       isActive: tangled.data?.isActive,
       detail: tangled.data?.repositoryUrl,
+    }),
+    "t3-code": getIntegrationStatus({
+      queryStatus: t3Code.status,
+      hasData: t3Code.data !== undefined,
+      configured: Boolean(t3Code.data),
+      isActive: t3Code.data?.isActive,
+      detail: t3Code.data?.t3ProjectTitle || t3Code.data?.t3ProjectId,
     }),
     github: getIntegrationStatus({
       queryStatus: github.status,
@@ -99,6 +108,7 @@ export function useIntegrationStatuses(projectId: string) {
   };
   const queries = {
     tangled,
+    "t3-code": t3Code,
     github,
     gitea,
     gitlab,

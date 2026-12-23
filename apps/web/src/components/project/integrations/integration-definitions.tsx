@@ -8,6 +8,7 @@ import { MattermostIcon } from "@/components/icons/mattermost-icon";
 import { SlackIcon } from "@/components/icons/slack-icon";
 import { TelegramIcon } from "@/components/icons/telegram-icon";
 import { TangledIcon } from "@/components/icons/tangled-icon";
+import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import { DiscordIntegrationSettings } from "@/components/project/discord-integration-settings";
 import { GenericWebhookIntegrationSettings } from "@/components/project/generic-webhook-integration-settings";
 import { GiteaIntegrationSettings } from "@/components/project/gitea-integration/gitea-integration-settings";
@@ -17,12 +18,14 @@ import { MattermostIntegrationSettings } from "@/components/project/mattermost-i
 import { SlackIntegrationSettings } from "@/components/project/slack-integration-settings";
 import { TelegramIntegrationSettings } from "@/components/project/telegram-integration-settings";
 import { TangledIntegrationSettings } from "@/components/project/tangled-integration/tangled-integration-settings";
+import { T3CodeIntegrationSettings } from "@/components/project/t3-code-integration/t3-code-integration-settings";
 
 export type IntegrationId =
   | "github"
   | "gitea"
   | "gitlab"
   | "tangled"
+  | "t3-code"
   | "slack"
   | "discord"
   | "mattermost"
@@ -48,6 +51,15 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     icon: TangledIcon,
     iconClassName: "text-foreground",
     Settings: TangledIntegrationSettings,
+  },
+  {
+    id: "t3-code",
+    category: "code",
+    name: "T3 Code",
+    descriptionKey: "settings:projectIntegrations.t3CodeSectionSubtitle",
+    icon: T3CodeIcon,
+    iconClassName: "text-foreground",
+    Settings: T3CodeIntegrationSettings,
   },
   {
     id: "github",

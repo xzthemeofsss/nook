@@ -121,6 +121,8 @@ function evictPrivateQueries(
       "discord-integration",
       "mattermost-integration",
       "telegram-integration",
+      "t3-code-integration",
+      "t3-code-task-links",
       "generic-webhook-integration",
       "calendar-feeds",
       "columns",

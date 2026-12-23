@@ -8098,11 +8098,319 @@
 						"outcomes"
 					]
 				},
+				"t3CodeIntegration": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"projectSectionTitle": {
+							"type": "string"
+						},
+						"instructions": {
+							"type": "string"
+						},
+						"t3ProjectId": {
+							"type": "string"
+						},
+						"t3ProjectIdPlaceholder": {
+							"type": "string"
+						},
+						"t3ProjectTitle": {
+							"type": "string"
+						},
+						"t3ProjectTitlePlaceholder": {
+							"type": "string"
+						},
+						"workspaceRoot": {
+							"type": "string"
+						},
+						"workspaceRootPlaceholder": {
+							"type": "string"
+						},
+						"environmentId": {
+							"type": "string"
+						},
+						"environmentIdPlaceholder": {
+							"type": "string"
+						},
+						"advancedSettings": {
+							"type": "string"
+						},
+						"webhookUrl": {
+							"type": "string"
+						},
+						"copy": {
+							"type": "string"
+						},
+						"webhookUrlCopied": {
+							"type": "string"
+						},
+						"copyError": {
+							"type": "string"
+						},
+						"syncSecret": {
+							"type": "string"
+						},
+						"syncSecretPlaceholder": {
+							"type": "string"
+						},
+						"syncSecretConfigured": {
+							"type": "string"
+						},
+						"clearSyncSecret": {
+							"type": "string"
+						},
+						"active": {
+							"type": "string"
+						},
+						"agentSectionTitle": {
+							"type": "string"
+						},
+						"agentSectionSubtitle": {
+							"type": "string"
+						},
+						"defaultAgentBadge": {
+							"type": "string"
+						},
+						"agentAnyModel": {
+							"type": "string"
+						},
+						"setDefault": {
+							"type": "string"
+						},
+						"unsetDefault": {
+							"type": "string"
+						},
+						"removeAgent": {
+							"type": "string"
+						},
+						"nookAgentId": {
+							"type": "string"
+						},
+						"nookAgentIdPlaceholder": {
+							"type": "string"
+						},
+						"nookAgentName": {
+							"type": "string"
+						},
+						"nookAgentNamePlaceholder": {
+							"type": "string"
+						},
+						"providerInstanceId": {
+							"type": "string"
+						},
+						"providerInstanceIdPlaceholder": {
+							"type": "string"
+						},
+						"model": {
+							"type": "string"
+						},
+						"modelPlaceholder": {
+							"type": "string"
+						},
+						"runtimeMode": {
+							"type": "string"
+						},
+						"runtimeModeAny": {
+							"type": "string"
+						},
+						"interactionMode": {
+							"type": "string"
+						},
+						"interactionModeAny": {
+							"type": "string"
+						},
+						"addAgent": {
+							"type": "string"
+						},
+						"statusSectionTitle": {
+							"type": "string"
+						},
+						"statusSectionSubtitle": {
+							"type": "string"
+						},
+						"applyDefaultMappings": {
+							"type": "string"
+						},
+						"autoSyncStatus": {
+							"type": "string"
+						},
+						"moveToColumn": {
+							"type": "string"
+						},
+						"statusMappingFor": {
+							"type": "string"
+						},
+						"statusUnmapped": {
+							"type": "string"
+						},
+						"statusRules": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"started": {
+									"type": "string"
+								},
+								"waiting": {
+									"type": "string"
+								},
+								"completed": {
+									"type": "string"
+								},
+								"cancelled": {
+									"type": "string"
+								}
+							},
+							"required": ["started", "waiting", "completed", "cancelled"]
+						},
+						"statuses": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"idle": {
+									"type": "string"
+								},
+								"preparing": {
+									"type": "string"
+								},
+								"queued": {
+									"type": "string"
+								},
+								"starting": {
+									"type": "string"
+								},
+								"running": {
+									"type": "string"
+								},
+								"waiting": {
+									"type": "string"
+								},
+								"completed": {
+									"type": "string"
+								},
+								"interrupted": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								},
+								"cancelled": {
+									"type": "string"
+								},
+								"rolled_back": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"idle",
+								"preparing",
+								"queued",
+								"starting",
+								"running",
+								"waiting",
+								"completed",
+								"interrupted",
+								"failed",
+								"cancelled",
+								"rolled_back"
+							]
+						},
+						"connect": {
+							"type": "string"
+						},
+						"saved": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						},
+						"removed": {
+							"type": "string"
+						},
+						"removeError": {
+							"type": "string"
+						},
+						"disconnectTitle": {
+							"type": "string"
+						},
+						"disconnectDescription": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"projectSectionTitle",
+						"instructions",
+						"t3ProjectId",
+						"t3ProjectIdPlaceholder",
+						"t3ProjectTitle",
+						"t3ProjectTitlePlaceholder",
+						"workspaceRoot",
+						"workspaceRootPlaceholder",
+						"environmentId",
+						"environmentIdPlaceholder",
+						"advancedSettings",
+						"webhookUrl",
+						"copy",
+						"webhookUrlCopied",
+						"copyError",
+						"syncSecret",
+						"syncSecretPlaceholder",
+						"syncSecretConfigured",
+						"clearSyncSecret",
+						"active",
+						"agentSectionTitle",
+						"agentSectionSubtitle",
+						"defaultAgentBadge",
+						"agentAnyModel",
+						"setDefault",
+						"unsetDefault",
+						"removeAgent",
+						"nookAgentId",
+						"nookAgentIdPlaceholder",
+						"nookAgentName",
+						"nookAgentNamePlaceholder",
+						"providerInstanceId",
+						"providerInstanceIdPlaceholder",
+						"model",
+						"modelPlaceholder",
+						"runtimeMode",
+						"runtimeModeAny",
+						"interactionMode",
+						"interactionModeAny",
+						"addAgent",
+						"statusSectionTitle",
+						"statusSectionSubtitle",
+						"applyDefaultMappings",
+						"autoSyncStatus",
+						"moveToColumn",
+						"statusMappingFor",
+						"statusUnmapped",
+						"statusRules",
+						"statuses",
+						"connect",
+						"saved",
+						"saveError",
+						"removed",
+						"removeError",
+						"disconnectTitle",
+						"disconnectDescription",
+						"loadError",
+						"retry"
+					]
+				},
 				"projectIntegrations": {
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
 						"tangledSectionSubtitle": {
+							"type": "string"
+						},
+						"t3CodeSectionSubtitle": {
 							"type": "string"
 						},
 						"turnedOffByAdmin": {
@@ -8189,6 +8497,7 @@
 					},
 					"required": [
 						"tangledSectionSubtitle",
+						"t3CodeSectionSubtitle",
 						"turnedOffByAdmin",
 						"pageTitle",
 						"title",
@@ -12206,6 +12515,7 @@
 				"workspaceImport",
 				"projectGeneral",
 				"tangledIntegration",
+				"t3CodeIntegration",
 				"projectIntegrations",
 				"projectVisibility",
 				"projectWorkflow",
@@ -14575,6 +14885,150 @@
 						"types",
 						"blockedBy",
 						"parentPlaceholder"
+					]
+				},
+				"t3CodeLinks": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"linkThread": {
+							"type": "string"
+						},
+						"dialogTitle": {
+							"type": "string"
+						},
+						"threadLinkOrId": {
+							"type": "string"
+						},
+						"threadLinkOrIdPlaceholder": {
+							"type": "string"
+						},
+						"threadLinkHint": {
+							"type": "string"
+						},
+						"threadId": {
+							"type": "string"
+						},
+						"threadIdPlaceholder": {
+							"type": "string"
+						},
+						"threadTitle": {
+							"type": "string"
+						},
+						"threadTitlePlaceholder": {
+							"type": "string"
+						},
+						"threadUrl": {
+							"type": "string"
+						},
+						"threadUrlPlaceholder": {
+							"type": "string"
+						},
+						"status": {
+							"type": "string"
+						},
+						"agentPreset": {
+							"type": "string"
+						},
+						"agentCustom": {
+							"type": "string"
+						},
+						"agentName": {
+							"type": "string"
+						},
+						"agentNamePlaceholder": {
+							"type": "string"
+						},
+						"provider": {
+							"type": "string"
+						},
+						"model": {
+							"type": "string"
+						},
+						"statusSummary": {
+							"type": "string"
+						},
+						"statusSummaryPlaceholder": {
+							"type": "string"
+						},
+						"syncTaskStatus": {
+							"type": "string"
+						},
+						"cancel": {
+							"type": "string"
+						},
+						"linking": {
+							"type": "string"
+						},
+						"linked": {
+							"type": "string"
+						},
+						"linkedAndSynced": {
+							"type": "string"
+						},
+						"linkError": {
+							"type": "string"
+						},
+						"statusSynced": {
+							"type": "string"
+						},
+						"updateError": {
+							"type": "string"
+						},
+						"unlinked": {
+							"type": "string"
+						},
+						"unlinkError": {
+							"type": "string"
+						},
+						"changeStatusFor": {
+							"type": "string"
+						},
+						"unlink": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"linkThread",
+						"dialogTitle",
+						"threadLinkOrId",
+						"threadLinkOrIdPlaceholder",
+						"threadLinkHint",
+						"threadId",
+						"threadIdPlaceholder",
+						"threadTitle",
+						"threadTitlePlaceholder",
+						"threadUrl",
+						"threadUrlPlaceholder",
+						"status",
+						"agentPreset",
+						"agentCustom",
+						"agentName",
+						"agentNamePlaceholder",
+						"provider",
+						"model",
+						"statusSummary",
+						"statusSummaryPlaceholder",
+						"syncTaskStatus",
+						"cancel",
+						"linking",
+						"linked",
+						"linkedAndSynced",
+						"linkError",
+						"statusSynced",
+						"updateError",
+						"unlinked",
+						"unlinkError",
+						"changeStatusFor",
+						"unlink",
+						"empty"
 					]
 				},
 				"subtasks": {
@@ -16990,6 +17444,7 @@
 				"detail",
 				"entity",
 				"relations",
+				"t3CodeLinks",
 				"subtasks",
 				"properties",
 				"move",

@@ -3,7 +3,7 @@ import { isHttpUrl } from "../utils/is-http-url";
 export type ExternalActor = {
   name: string;
   avatar: string | null;
-  source: "github" | "gitea" | "gitlab";
+  source: "github" | "gitea" | "gitlab" | "t3-code";
 };
 
 const isStorableText = (value: unknown): value is string =>
@@ -24,7 +24,12 @@ export function externalActor(
   };
 }
 
-const sources = { github: "GitHub", gitea: "Gitea", gitlab: "GitLab" };
+const sources = {
+  github: "GitHub",
+  gitea: "Gitea",
+  gitlab: "GitLab",
+  "t3-code": "T3 Code",
+};
 
 // Older clients only display externalUserName. Keep the provider visible
 // even there, without changing usernames on synced comments.
