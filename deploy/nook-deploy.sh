@@ -151,7 +151,6 @@ deploy_web_payload() {
   fi
 
   stage="$(mktemp -d)"
-  trap 'rm -rf "$stage"' RETURN
   mkdir -p "$stage/web-dist"
   cp -R apps/web/dist/. "$stage/web-dist/"
   cp apps/web/nginx.kaneo.conf "$stage/nginx.kaneo.conf"
@@ -172,6 +171,7 @@ EOF
     docker build -t $target_image $REMOTE_DIR/build
     rm -rf $REMOTE_DIR/build
   '"
+  rm -rf "$stage"
 
   switch_image "$target_image" "$record_history"
   wait_healthy "$expected_entry"
@@ -187,7 +187,6 @@ deploy_full_payload() {
   [[ -n "$expected_entry" ]] || die "Could not find /assets/index-*.js in apps/web/dist/index.html"
 
   stage="$(mktemp -d)"
-  trap 'rm -rf "$stage"' RETURN
   mkdir -p "$stage/web-dist" "$stage/app/apps/api" "$stage/app/packages" "$stage/app/plugins/gantt"
   cp -R apps/web/dist/. "$stage/web-dist/"
   cp apps/web/nginx.kaneo.conf "$stage/nginx.kaneo.conf"
@@ -225,6 +224,7 @@ EOF
     docker build -t $target_image $REMOTE_DIR/build
     rm -rf $REMOTE_DIR/build
   '"
+  rm -rf "$stage"
 
   switch_image "$target_image" "$record_history"
   wait_healthy "$expected_entry"
