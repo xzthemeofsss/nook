@@ -7,6 +7,8 @@ import useGetGithubIntegration from "@/hooks/queries/github-integration/use-get-
 import useGetGitlabIntegration from "@/hooks/queries/gitlab-integration/use-get-gitlab-integration";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useT3CodeIntegration } from "@/hooks/queries/t3-code-integration/use-t3-code-integration";
+import { useTaskT3CodeLinks } from "@/hooks/queries/t3-code-integration/use-task-t3-code-links";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useT3CodeTaskActions } from "@/hooks/use-t3-code-task-action";
@@ -36,6 +38,8 @@ export function TaskHeaderActions({
   const { data: workspace } = useActiveWorkspace();
   const { data: workspaceProjects = [] } = useGetProjects({ workspaceId });
   const { data: externalLinks = [] } = useExternalLinks(taskId);
+  const { data: boundT3CodeLinks = [] } = useTaskT3CodeLinks(taskId, projectId);
+  const { data: t3CodeConnection } = useT3CodeIntegration(projectId);
   const { data: github } = useGetGithubIntegration(projectId);
   const { data: gitlab } = useGetGitlabIntegration(projectId);
 
@@ -46,6 +50,8 @@ export function TaskHeaderActions({
     project,
     workspaceProjects,
     externalLinks: externalLinks as ExternalLink[],
+    boundSessions: boundT3CodeLinks,
+    defaultEnvironmentId: t3CodeConnection?.environmentId ?? null,
     repository: resolveT3CodeRepository({ github, gitlab }),
   });
 

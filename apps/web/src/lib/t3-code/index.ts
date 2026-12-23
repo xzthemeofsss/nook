@@ -17,9 +17,11 @@ export {
   T3_CODE_DEFAULT_SCHEME,
   T3_CODE_MAX_PROMPT_LENGTH,
   T3_CODE_PROMPT_BUDGET,
+  T3_CODE_TASK_EXECUTION_INSTRUCTIONS,
   T3_CODE_WEB_ORIGIN,
 } from "./links";
 export type {
+  T3CodeBoundSession,
   T3CodeLaunchMode,
   T3CodeLaunchResult,
   T3CodeLaunchTarget,

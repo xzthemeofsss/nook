@@ -13,6 +13,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import type { T3CodeTaskLink } from "@/fetchers/t3-code-integration/types";
 import type { ExternalLink } from "@/types/external-link";
 import { TaskHeaderActions } from "./task-header-actions";
 
@@ -36,6 +37,8 @@ const mocks = vi.hoisted(() => ({
   project: { id: "project-1", name: "Nook", slug: "NOK" },
   workspace: { id: "workspace-1", slug: "neight" },
   externalLinks: [] as ExternalLink[],
+  boundT3CodeLinks: [] as Partial<T3CodeTaskLink>[],
+  t3CodeConnection: null as { environmentId: string | null } | null,
   github: { repositoryOwner: "neight", repositoryName: "nook" } as {
     repositoryOwner: string;
     repositoryName: string;
@@ -148,6 +151,14 @@ vi.mock("@/hooks/queries/external-link/use-external-links", () => ({
   default: () => ({ data: mocks.externalLinks }),
 }));
 
+vi.mock("@/hooks/queries/t3-code-integration/use-task-t3-code-links", () => ({
+  useTaskT3CodeLinks: () => ({ data: mocks.boundT3CodeLinks }),
+}));
+
+vi.mock("@/hooks/queries/t3-code-integration/use-t3-code-integration", () => ({
+  useT3CodeIntegration: () => ({ data: mocks.t3CodeConnection }),
+}));
+
 vi.mock(
   "@/hooks/queries/github-integration/use-get-github-integration",
   () => ({
@@ -188,6 +199,8 @@ const writeText = vi.fn();
 
 beforeEach(() => {
   mocks.externalLinks = [];
+  mocks.boundT3CodeLinks = [];
+  mocks.t3CodeConnection = null;
   mocks.github = { repositoryOwner: "neight", repositoryName: "nook" };
   mocks.launchT3CodeTarget.mockImplementation((target, mode = "desktop") => ({
     ok: true,
@@ -232,8 +245,10 @@ describe("TaskHeaderActions T3 Code entry", () => {
       "desktop",
     );
     const target = mocks.launchT3CodeTarget.mock.calls[0]?.[0];
-    expect(target.prompt).toContain("Task: NOK-8 - Launch task in T3 Code");
+    expect(target.prompt).toContain("请完成以下 Nook 任务：");
+    expect(target.prompt).toContain("- 任务：NOK-8 - Launch task in T3 Code");
     expect(target.prompt).toContain("Add a direct entry point");
+    expect(target.prompt).toContain("执行要求：");
     expect(mocks.toastMessage).toHaveBeenCalledWith(
       "tasks:t3Code.opening",
       expect.objectContaining({
@@ -241,6 +256,39 @@ describe("TaskHeaderActions T3 Code entry", () => {
           label: "tasks:t3Code.fallbackCopyPrompt",
         }),
       }),
+    );
+  });
+
+  it("jumps directly to a bound T3 Code session from NOK-10 linkage", () => {
+    mocks.boundT3CodeLinks = [
+      {
+        id: "t3-link-1",
+        t3ThreadId: "thread-bound-1",
+        environmentId: "env-local",
+        t3ThreadUrl: "t3-thread://v2/env-local/thread-bound-1",
+        t3ThreadTitle: "Bound NOK-8 session",
+        t3Status: "running",
+      },
+    ];
+
+    render(
+      <TaskHeaderActions
+        taskId="task-1"
+        projectId="project-1"
+        workspaceId="workspace-1"
+        deleteHandle={deleteHandle}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:t3Code.openThread" }),
+    );
+    expect(mocks.launchT3CodeTarget).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        kind: "thread",
+        desktopUrl: "t3code://threads/env-local/thread-bound-1",
+      }),
+      "desktop",
     );
   });
 
@@ -310,7 +358,7 @@ describe("TaskHeaderActions T3 Code entry", () => {
     );
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith(
-        expect.stringContaining("Task: NOK-8 - Launch task in T3 Code"),
+        expect.stringContaining("- 任务：NOK-8 - Launch task in T3 Code"),
       ),
     );
     expect(mocks.toastMessage).toHaveBeenCalledWith(

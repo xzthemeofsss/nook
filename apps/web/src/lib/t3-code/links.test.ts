@@ -10,10 +10,11 @@ import {
   resolveT3CodeLaunchTarget,
   resolveT3CodeRepository,
   T3_CODE_MAX_PROMPT_LENGTH,
+  T3_CODE_TASK_EXECUTION_INSTRUCTIONS,
 } from "./links";
 
 describe("parseT3CodeThreadUrl", () => {
-  it("parses t3code://, t3code-dev://, and hosted app.t3.codes thread links", () => {
+  it("parses t3code://, t3code-dev://, t3-thread://, and hosted app.t3.codes thread links", () => {
     expect(parseT3CodeThreadUrl("t3code://threads/env-1/thread-42")).toEqual({
       environmentId: "env-1",
       threadId: "thread-42",
@@ -23,6 +24,14 @@ describe("parseT3CodeThreadUrl", () => {
     ).toEqual({
       environmentId: "env 1",
       threadId: "mcp:thread-1",
+    });
+    expect(parseT3CodeThreadUrl("t3-thread://v2/env-3/thread-77")).toEqual({
+      environmentId: "env-3",
+      threadId: "thread-77",
+    });
+    expect(parseT3CodeThreadUrl("t3-thread://v1/env-4/thread-88")).toEqual({
+      environmentId: "env-4",
+      threadId: "thread-88",
     });
     expect(
       parseT3CodeThreadUrl(
@@ -95,6 +104,41 @@ describe("findLinkedT3CodeThread", () => {
     });
   });
 
+  it("prefers bound T3 Code sessions from NOK-10, prioritizing running sessions and falling back to project environmentId", () => {
+    const linked = findLinkedT3CodeThread({
+      boundSessions: [
+        {
+          t3ThreadId: "th-old",
+          environmentId: "env-1",
+          t3ThreadUrl: "t3-thread://v2/env-1/th-old",
+          t3ThreadTitle: "Completed run",
+          t3Status: "completed",
+          updatedAt: "2026-12-23T12:00:00.000Z",
+        },
+        {
+          t3ThreadId: "th-active",
+          environmentId: null,
+          t3ThreadUrl: "t3-thread://th-active",
+          t3ThreadTitle: "Active session",
+          t3Status: "running",
+          updatedAt: "2026-12-23T11:00:00.000Z",
+        },
+      ],
+      defaultEnvironmentId: "env-project",
+      externalLinks: [
+        { url: "https://app.t3.codes/threads/env-manual/th-manual" },
+      ],
+    });
+    expect(linked).toMatchObject({
+      environmentId: "env-project",
+      threadId: "th-active",
+      source: "integration",
+      label: "Active session",
+      desktopUrl: "t3code://threads/env-project/th-active",
+      webUrl: "https://app.t3.codes/threads/env-project/th-active",
+    });
+  });
+
   it("extracts manually attached T3 Code thread links from task resources", () => {
     const linked = findLinkedT3CodeThread({
       externalLinks: [
@@ -155,7 +199,7 @@ describe("resolveT3CodeRepository", () => {
 });
 
 describe("buildT3CodePrompt and URL builders", () => {
-  it("includes ticketId, title, project, link, and description", () => {
+  it("includes ticketId, title, project, link, description, and fixed execution instructions", () => {
     const prompt = buildT3CodePrompt({
       ticketId: "NOK-8",
       title: "Add T3 Code launch entry",
@@ -164,17 +208,19 @@ describe("buildT3CodePrompt and URL builders", () => {
       description: "Support launching T3 Code from task views.",
     });
 
-    expect(prompt).toContain("Task: NOK-8 - Add T3 Code launch entry");
-    expect(prompt).toContain("Project: Nook");
+    expect(prompt).toContain("请完成以下 Nook 任务：");
+    expect(prompt).toContain("- 任务：NOK-8 - Add T3 Code launch entry");
+    expect(prompt).toContain("- 项目：Nook");
     expect(prompt).toContain(
-      "Link: https://nook.neight.site/neight/task/NOK-8",
+      "- 链接：https://nook.neight.site/neight/task/NOK-8",
     );
     expect(prompt).toContain(
-      "Description:\nSupport launching T3 Code from task views.",
+      "任务描述：\nSupport launching T3 Code from task views.",
     );
+    expect(prompt).toContain(T3_CODE_TASK_EXECUTION_INSTRUCTIONS);
   });
 
-  it("truncates long descriptions so the prompt never exceeds T3 Code's 8000-char limit", () => {
+  it("truncates long descriptions while preserving fixed execution instructions within 8000 chars", () => {
     const hugeDescription = "x".repeat(20_000);
     const prompt = buildT3CodePrompt({
       ticketId: "NOK-8",
@@ -183,7 +229,8 @@ describe("buildT3CodePrompt and URL builders", () => {
       description: hugeDescription,
     });
     expect(prompt.length).toBeLessThanOrEqual(T3_CODE_MAX_PROMPT_LENGTH);
-    expect(prompt.endsWith("…")).toBe(true);
+    expect(prompt).toContain("…");
+    expect(prompt.endsWith(T3_CODE_TASK_EXECUTION_INSTRUCTIONS)).toBe(true);
   });
 
   it("builds valid desktop and web URLs for new and existing threads", () => {

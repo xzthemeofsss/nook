@@ -1,4 +1,5 @@
 import type {
+  T3CodeBoundSession,
   T3CodeLaunchTarget,
   T3CodeLinkCandidate,
   T3CodeLinkedThread,
@@ -15,8 +16,16 @@ export const T3_CODE_WEB_ORIGIN = "https://app.t3.codes";
 export const T3_CODE_MAX_PROMPT_LENGTH = 8000;
 export const T3_CODE_PROMPT_BUDGET = 7200;
 
+export const T3_CODE_TASK_EXECUTION_INSTRUCTIONS = [
+  "执行要求：",
+  "1. 先核对任务详情、相关代码与仓库规范，明确改动范围与边界。",
+  "2. 完成实现并补充或更新对应测试，避免引入无关变更。",
+  "3. 运行受影响范围的类型检查、lint 与测试，全部通过后汇报改动摘要与验证结果。",
+].join("\n");
+
 const T3_CODE_SCHEME_RE = /^t3code(?:-[a-z]+)?$/i;
 const T3_CODE_PROTOCOL_RE = /^t3code(?:-[a-z]+)?:$/i;
+const T3_THREAD_PROTOCOL = "t3-thread:";
 const THREAD_PATH_RE = /^\/([^/]+)\/([^/]+)\/?$/;
 const SAFE_REPO_SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
 
@@ -80,6 +89,13 @@ export function parseT3CodeThreadUrl(
   let match: RegExpExecArray | null = null;
   if (T3_CODE_PROTOCOL_RE.test(parsed.protocol)) {
     if (parsed.host.toLowerCase() === "threads") {
+      match = THREAD_PATH_RE.exec(parsed.pathname);
+    }
+  } else if (parsed.protocol.toLowerCase() === T3_THREAD_PROTOCOL) {
+    if (
+      parsed.host.toLowerCase() === "v1" ||
+      parsed.host.toLowerCase() === "v2"
+    ) {
       match = THREAD_PATH_RE.exec(parsed.pathname);
     }
   } else if (parsed.origin === normalizeWebOrigin(webOrigin)) {
@@ -190,8 +206,82 @@ function isT3CodeIntegrationLink(link: T3CodeLinkCandidate): boolean {
   return link.metadata?.createdFrom === "t3code";
 }
 
+function sessionStatusPriority(status: string | null | undefined): number {
+  switch (status) {
+    case "running":
+      return 0;
+    case "waiting":
+      return 1;
+    default:
+      return 2;
+  }
+}
+
+function sessionTimestamp(session: T3CodeBoundSession): number {
+  const raw = session.updatedAt ?? session.createdAt;
+  if (!raw) return 0;
+  const parsed = Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function resolveBoundSessionThread(
+  sessions: readonly T3CodeBoundSession[] | null | undefined,
+  defaultEnvironmentId: string | null | undefined,
+  options?: T3CodeLinkOptions,
+): T3CodeLinkedThread | null {
+  if (!sessions || sessions.length === 0) return null;
+
+  const fallbackEnv = parseNonEmptyString(defaultEnvironmentId);
+  const candidates: {
+    session: T3CodeBoundSession;
+    ref: T3CodeThreadRef;
+    index: number;
+  }[] = [];
+
+  for (const [index, session] of sessions.entries()) {
+    const parsedFromUrl = session.t3ThreadUrl
+      ? parseT3CodeThreadUrl(session.t3ThreadUrl, options?.webOrigin)
+      : null;
+    const environmentId =
+      parseNonEmptyString(session.environmentId) ??
+      parsedFromUrl?.environmentId ??
+      fallbackEnv;
+    const threadId =
+      parseNonEmptyString(session.t3ThreadId) ?? parsedFromUrl?.threadId;
+    if (!environmentId || !threadId) continue;
+    candidates.push({ session, ref: { environmentId, threadId }, index });
+  }
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((left, right) => {
+    const statusDiff =
+      sessionStatusPriority(left.session.t3Status) -
+      sessionStatusPriority(right.session.t3Status);
+    if (statusDiff !== 0) return statusDiff;
+    const timeDiff =
+      sessionTimestamp(right.session) - sessionTimestamp(left.session);
+    if (timeDiff !== 0) return timeDiff;
+    return left.index - right.index;
+  });
+
+  const best = candidates[0];
+  if (!best) return null;
+  const urls = buildT3CodeThreadUrls(best.ref, options);
+  return {
+    ...best.ref,
+    ...urls,
+    source: "integration",
+    label: best.session.t3ThreadTitle ?? null,
+    originalUrl: best.session.t3ThreadUrl ?? undefined,
+  };
+}
+
 export function findLinkedT3CodeThread(
-  context: Pick<T3CodeTaskContext, "externalLinks" | "linkedThread">,
+  context: Pick<
+    T3CodeTaskContext,
+    "externalLinks" | "boundSessions" | "defaultEnvironmentId" | "linkedThread"
+  >,
   options?: T3CodeLinkOptions,
 ): T3CodeLinkedThread | null {
   if (isValidThreadRef(context.linkedThread)) {
@@ -205,6 +295,15 @@ export function findLinkedT3CodeThread(
       ...urls,
       source: "explicit",
     };
+  }
+
+  const boundSession = resolveBoundSessionThread(
+    context.boundSessions,
+    context.defaultEnvironmentId,
+    options,
+  );
+  if (boundSession) {
+    return boundSession;
   }
 
   const links = context.externalLinks ?? [];
@@ -306,24 +405,27 @@ export function buildT3CodePrompt(
   const taskUrl = context.taskUrl.trim();
   const description = context.description?.trim() ?? "";
 
-  const headerLines = [
-    ticketId ? `Task: ${ticketId} - ${title}` : `Task: ${title}`,
-    projectName ? `Project: ${projectName}` : null,
-    taskUrl ? `Link: ${taskUrl}` : null,
+  const metaLines = [
+    ticketId ? `- 任务：${ticketId} - ${title}` : `- 任务：${title}`,
+    projectName ? `- 项目：${projectName}` : null,
+    taskUrl ? `- 链接：${taskUrl}` : null,
   ].filter((line): line is string => Boolean(line));
 
-  const header = headerLines.join("\n");
+  const header = `请完成以下 Nook 任务：\n\n${metaLines.join("\n")}`;
+  const footer = `\n\n${T3_CODE_TASK_EXECUTION_INSTRUCTIONS}`;
+
   if (!description) {
-    return truncateToLength(header, budget);
+    return truncateToLength(`${header}${footer}`, budget);
   }
 
-  const separator = "\n\nDescription:\n";
-  const remaining = budget - header.length - separator.length;
+  const descriptionPrefix = "\n\n任务描述：\n";
+  const remaining =
+    budget - header.length - descriptionPrefix.length - footer.length;
   if (remaining <= 20) {
-    return truncateToLength(header, budget);
+    return truncateToLength(`${header}${footer}`, budget);
   }
 
-  return `${header}${separator}${truncateToLength(description, remaining)}`;
+  return `${header}${descriptionPrefix}${truncateToLength(description, remaining)}${footer}`;
 }
 
 export function buildNewT3CodeLaunchTarget(

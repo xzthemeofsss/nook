@@ -7,6 +7,10 @@ const duplicateTask = vi.fn();
 const promoteSubtask = vi.fn();
 const canCreateProjects = vi.fn(() => true);
 const launchT3CodeTarget = vi.fn();
+const boundT3CodeLinks = vi.fn(() => [] as Record<string, unknown>[]);
+const t3CodeConnection = vi.fn(
+  () => null as { environmentId: string | null } | null,
+);
 const canCreateTasks = vi.fn(() => true);
 const canUpdateTasks = vi.fn(() => true);
 const canUpdateLabels = vi.fn(() => true);
@@ -61,6 +65,8 @@ afterEach(() => {
   canCreateTasks.mockReturnValue(true);
   canUpdateTasks.mockReturnValue(true);
   canUpdateLabels.mockReturnValue(true);
+  boundT3CodeLinks.mockReturnValue([]);
+  t3CodeConnection.mockReturnValue(null);
   getColumns.mockReset();
   getQueryData.mockReset();
   cleanup();
@@ -140,6 +146,14 @@ vi.mock(
 
 vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
   default: () => ({ data: [] }),
+}));
+
+vi.mock("@/hooks/queries/t3-code-integration/use-task-t3-code-links", () => ({
+  useTaskT3CodeLinks: () => ({ data: boundT3CodeLinks() }),
+}));
+
+vi.mock("@/hooks/queries/t3-code-integration/use-t3-code-integration", () => ({
+  useT3CodeIntegration: () => ({ data: t3CodeConnection() }),
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
@@ -383,7 +397,41 @@ it("launches a new T3 Code thread with task context from the context menu", () =
   expect(launchT3CodeTarget).toHaveBeenCalledWith(
     expect.objectContaining({
       kind: "new",
-      prompt: expect.stringContaining("Task: NOK-8 - Ship T3 Code button"),
+      prompt: expect.stringContaining("- 任务：NOK-8 - Ship T3 Code button"),
+    }),
+    "desktop",
+  );
+  const target = launchT3CodeTarget.mock.calls[0]?.[0];
+  expect(target.prompt).toContain("执行要求：");
+});
+
+it("jumps directly to a bound T3 Code session from NOK-10 in the context menu", () => {
+  launchT3CodeTarget.mockImplementation((target, mode = "desktop") => ({
+    ok: true,
+    target,
+    mode,
+    url: target.desktopUrl,
+  }));
+  boundT3CodeLinks.mockReturnValue([
+    {
+      id: "bound-1",
+      t3ThreadId: "th-bound-ctx",
+      environmentId: null,
+      t3ThreadUrl: "t3-thread://th-bound-ctx",
+      t3Status: "running",
+    },
+  ]);
+  t3CodeConnection.mockReturnValue({ environmentId: "env-proj-1" });
+
+  renderTask(task);
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:t3Code.openThread" }),
+  );
+  expect(launchT3CodeTarget).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: "thread",
+      desktopUrl: "t3code://threads/env-proj-1/th-bound-ctx",
     }),
     "desktop",
   );

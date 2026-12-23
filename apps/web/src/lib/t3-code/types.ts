@@ -41,6 +41,16 @@ export type T3CodeRepositorySource = {
   } | null;
 };
 
+export type T3CodeBoundSession = {
+  t3ThreadId: string;
+  environmentId?: string | null;
+  t3ThreadUrl?: string | null;
+  t3ThreadTitle?: string | null;
+  t3Status?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+};
+
 export type T3CodeTaskContext = {
   taskId: string;
   ticketId?: string | null;
@@ -50,6 +60,8 @@ export type T3CodeTaskContext = {
   projectName?: string | null;
   repository?: string | null;
   externalLinks?: readonly T3CodeLinkCandidate[] | null;
+  boundSessions?: readonly T3CodeBoundSession[] | null;
+  defaultEnvironmentId?: string | null;
   linkedThread?: T3CodeThreadRef | null;
 };
 

@@ -7,6 +7,7 @@ import {
   buildNewT3CodeLaunchTarget,
   launchT3CodeTarget,
   resolveT3CodeLaunchTarget,
+  type T3CodeBoundSession,
   type T3CodeLaunchMode,
   type T3CodeLaunchTarget,
   type T3CodeLinkCandidate,
@@ -33,6 +34,8 @@ export type T3CodeTaskActionInput = {
   project?: { id: string; name?: string | null; slug?: string | null } | null;
   workspaceProjects?: { id: string; slug: string }[];
   externalLinks?: readonly T3CodeLinkCandidate[] | null;
+  boundSessions?: readonly T3CodeBoundSession[] | null;
+  defaultEnvironmentId?: string | null;
   repository?: string | null;
   linkedThread?: T3CodeThreadRef | null;
   resolveLinkedThread?: T3CodeThreadResolver;
@@ -45,6 +48,8 @@ export function useT3CodeTaskActions({
   project,
   workspaceProjects = [],
   externalLinks,
+  boundSessions,
+  defaultEnvironmentId,
   repository,
   linkedThread,
   resolveLinkedThread,
@@ -79,6 +84,8 @@ export function useT3CodeTaskActions({
       projectName: project?.name ?? null,
       repository: repository ?? null,
       externalLinks: externalLinks ?? task.externalLinks ?? [],
+      boundSessions: boundSessions ?? null,
+      defaultEnvironmentId: defaultEnvironmentId ?? null,
       linkedThread: linkedThread ?? null,
     };
 
@@ -97,6 +104,8 @@ export function useT3CodeTaskActions({
     workspace,
     repository,
     externalLinks,
+    boundSessions,
+    defaultEnvironmentId,
     linkedThread,
     resolveLinkedThread,
   ]);

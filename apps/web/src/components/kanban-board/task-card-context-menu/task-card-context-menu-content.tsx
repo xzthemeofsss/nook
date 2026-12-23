@@ -36,6 +36,8 @@ import type { GithubIntegration } from "@/fetchers/github-integration/get-github
 import type { GitlabIntegration } from "@/fetchers/gitlab-integration/get-gitlab-integration";
 import type getProjects from "@/fetchers/project/get-projects";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { useT3CodeIntegration } from "@/hooks/queries/t3-code-integration/use-t3-code-integration";
+import { useTaskT3CodeLinks } from "@/hooks/queries/t3-code-integration/use-task-t3-code-links";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
 import { useT3CodeTaskActions } from "@/hooks/use-t3-code-task-action";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -94,6 +96,11 @@ export default function TaskCardContextMenuContent({
     workspaceId: taskCardContext.worskpaceId,
     projectId: task.projectId,
   });
+  const { data: boundT3CodeLinks = [] } = useTaskT3CodeLinks(
+    task.id,
+    task.projectId,
+  );
+  const { data: t3CodeConnection } = useT3CodeIntegration(task.projectId);
   const { mutateAsync: updateTask } = useUpdateTask();
   const { mutateAsync: updateTaskPriority } = useUpdateTaskPriority();
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
@@ -159,6 +166,8 @@ export default function TaskCardContextMenuContent({
     project: taskProject,
     workspaceProjects,
     externalLinks: task.externalLinks,
+    boundSessions: boundT3CodeLinks,
+    defaultEnvironmentId: t3CodeConnection?.environmentId ?? null,
     repository: resolveT3CodeRepository({
       github: cachedGithub,
       gitlab: cachedGitlab,
