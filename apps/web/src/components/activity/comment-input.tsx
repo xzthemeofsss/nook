@@ -56,9 +56,11 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
     [],
   );
 
+  const hasContent = content.trim().length > 0;
+
   return (
     <div className="w-full" data-task-action="comment">
-      <div className="rounded-xl border border-border/80 bg-card/70 transition-colors focus-within:border-ring/60 focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_20%,transparent)]">
+      <div className="rounded-lg border border-border/75 bg-card shadow-xs/5 transition-colors focus-within:border-border focus-within:ring-1 focus-within:ring-ring/25">
         <CommentEditor
           value={content}
           onChange={setContent}
@@ -68,16 +70,16 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
           uploadSurface="comment"
           showQuickAttachButton={false}
           onAttachActionChange={handleAttachActionChange}
-          className="[&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[3rem] [&_.kaneo-comment-editor-content_.ProseMirror]:max-h-none [&_.kaneo-comment-editor-content_.ProseMirror]:overflow-visible [&_.kaneo-comment-editor-content_.ProseMirror]:px-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pt-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-2"
+          className="[&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[3rem] [&_.kaneo-comment-editor-content_.ProseMirror]:max-h-none [&_.kaneo-comment-editor-content_.ProseMirror]:overflow-visible [&_.kaneo-comment-editor-content_.ProseMirror]:px-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pt-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-1.5"
           onSubmitShortcut={handleSubmit}
         />
-        <div className="flex items-center justify-end gap-2 border-border/70 border-t px-2 py-2">
+        <div className="flex items-center justify-end gap-1.5 px-2.5 pt-0.5 pb-2">
           <Button
-            size="xs"
+            size="icon-xs"
             variant="ghost"
             onClick={() => attachAction?.()}
             disabled={!attachAction}
-            className="text-muted-foreground"
+            className="size-6 rounded-full p-0 text-muted-foreground hover:text-foreground"
             aria-label={t("activity:comment.attachFile")}
           >
             <Paperclip className="size-3.5" />
@@ -86,15 +88,16 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  size="xs"
+                  size="icon-xs"
                   variant="default"
                   onClick={handleSubmit}
-                  disabled={isPending || !content.trim()}
+                  disabled={isPending || !hasContent}
+                  aria-label={t("activity:comment.submitShortcut")}
                   className={cn(
-                    isPending ||
-                      (!content.trim() && "opacity-50 cursor-not-allowed"),
-                    content.trim().length > 0 &&
-                      "bg-primary text-primary-foreground",
+                    "size-6 rounded-full p-0 transition-colors",
+                    hasContent
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                      : "bg-muted text-muted-foreground shadow-none hover:bg-muted",
                   )}
                 >
                   <ArrowUp className="size-3.5" />

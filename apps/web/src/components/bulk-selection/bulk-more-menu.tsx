@@ -7,7 +7,9 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
-import { barButtonClass } from "./bar-button-class";
+
+const actionButtonClass =
+  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg px-0 font-medium text-subtle text-xs outline-none transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted/70 data-popup-open:text-foreground max-sm:size-9 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground data-popup-open:[&_svg]:text-foreground max-sm:[&_svg]:size-4";
 
 type BulkMoreMenuProps = {
   onSearch: () => void;
@@ -29,7 +31,7 @@ export function BulkMoreMenu({
           <button
             type="button"
             aria-label={t("tasks:bulk.moreActions")}
-            className={`${barButtonClass} w-7 justify-center px-0`}
+            className={actionButtonClass}
           />
         }
       >

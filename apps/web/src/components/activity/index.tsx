@@ -543,7 +543,7 @@ function Activity({
         };
 
     return (
-      <TimelineItem className="m-0! flex-row items-start py-1!" step={step}>
+      <TimelineItem className="m-0! flex-row items-start py-1.5!" step={step}>
         <TimelineContent className="min-w-0 flex-1">
           <CommentCard
             commentId={activity.id}
@@ -574,10 +574,10 @@ function Activity({
 
   return (
     <TimelineItem
-      className="m-0! min-h-7 flex-row items-start gap-2.5 py-1! pl-2"
+      className="m-0! min-h-7 flex-row items-start gap-2.5 py-1.5! pl-1.5"
       step={step}
     >
-      <span className="flex h-5 w-4.5 shrink-0 items-center justify-center text-muted-foreground">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground/80">
         {isCreated ? (
           <ActorAvatar user={user || null} fallbackName={actorName} />
         ) : (
@@ -592,7 +592,7 @@ function Activity({
           workspaceUsers: workspaceUsers as WorkspaceUser[] | undefined,
           t,
         })}{" "}
-        <span className="whitespace-nowrap text-muted-foreground/60 text-xs">
+        <span className="whitespace-nowrap text-muted-foreground/70 text-xs">
           · {formatRelativeTime(activity.createdAt)}
         </span>
       </TimelineContent>

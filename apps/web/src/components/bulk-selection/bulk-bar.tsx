@@ -177,8 +177,9 @@ export function BulkBar({
         toolbarPresenceClass(hidden),
       )}
     >
-      <Toolbar className="min-h-10 flex-wrap items-center justify-evenly gap-x-2 gap-y-1 rounded-xl border-border/80 bg-popover px-1.5 py-1 shadow-lg/8 max-sm:min-h-12 max-sm:gap-x-0.5 max-sm:px-1">
+      <Toolbar className="min-h-10 flex-wrap items-center justify-evenly gap-x-1.5 gap-y-1 rounded-xl border border-popover-border bg-popover px-1.5 py-1 shadow-popup max-sm:min-h-12 max-sm:gap-x-0.5 max-sm:px-1">
         <BulkCountChip count={displayCount} onClear={clearSelection} />
+        <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border/70" />
         <div className="flex flex-wrap items-center justify-center gap-0.5">
           {can.edit && (
             <BulkOptionPopover

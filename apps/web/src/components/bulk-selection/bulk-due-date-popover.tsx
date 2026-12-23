@@ -8,9 +8,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { ShortcutId } from "@/lib/shortcuts/catalog";
-import { barButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import { useBulkPickerRequest } from "./use-bulk-picker-request";
+
+const actionButtonClass =
+  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2 font-medium text-subtle text-xs outline-none transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted/70 data-popup-open:text-foreground max-lg:w-7 max-lg:justify-center max-lg:px-0 max-sm:size-9 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground data-popup-open:[&_svg]:text-foreground max-sm:[&_svg]:size-4";
 
 export function BulkDueDatePopover({
   onSelect,
@@ -47,7 +49,7 @@ export function BulkDueDatePopover({
     >
       <BarTooltip label={label} shortcutId={shortcutId}>
         <PopoverTrigger
-          render={<button type="button" className={barButtonClass} />}
+          render={<button type="button" className={actionButtonClass} />}
         >
           <CalendarDays />
           <span className="max-lg:sr-only">{label}</span>

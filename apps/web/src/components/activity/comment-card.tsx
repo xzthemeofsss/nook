@@ -170,8 +170,8 @@ export default function CommentCard({
 
   return (
     <TooltipProvider>
-      <div className="group relative w-full rounded-lg border border-border/80 bg-foreground/2">
-        <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
+      <div className="group relative w-full rounded-lg border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-none">
+        <div className="flex flex-wrap items-center gap-2 px-3.5 pt-3">
           <HoverCard>
             <HoverCardTrigger>
               <div className="flex cursor-pointer items-center gap-2">
@@ -264,7 +264,7 @@ export default function CommentCard({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="cursor-default text-xs text-muted-foreground/60 outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="cursor-default text-muted-foreground/70 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 aria-label={fullTimestamp}
                 title={fullTimestamp}
               >
@@ -295,14 +295,15 @@ export default function CommentCard({
         </div>
 
         {canEdit && !isEditing && (
-          <div className="absolute top-2 right-2 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon-xs"
+                  aria-label={t("activity:comment.edit")}
                   onClick={handleEdit}
-                  className="h-6 w-6 rounded-md p-0 text-muted-foreground hover:text-foreground"
+                  className="size-6 rounded-full p-0 text-muted-foreground hover:text-foreground"
                 >
                   <Pencil className="size-3.5" />
                 </Button>
@@ -315,11 +316,11 @@ export default function CommentCard({
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon-xs"
                   aria-label={t("common:actions.delete")}
                   onClick={() => setIsDeleteOpen(true)}
                   disabled={isDeleting}
-                  className="h-6 w-6 rounded-md p-0 text-muted-foreground hover:text-destructive"
+                  className="size-6 rounded-full p-0 text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
@@ -340,8 +341,8 @@ export default function CommentCard({
             uploadSurface="comment"
             className={
               isEditing
-                ? "[&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[3rem] [&_.kaneo-comment-editor-content_.ProseMirror]:max-h-none [&_.kaneo-comment-editor-content_.ProseMirror]:overflow-visible [&_.kaneo-comment-editor-content_.ProseMirror]:px-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pt-2.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-2"
-                : "kaneo-comment-viewer [&_.kaneo-comment-editor-content_.ProseMirror]:pt-1.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pr-3.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-3.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pl-10"
+                ? "[&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[3rem] [&_.kaneo-comment-editor-content_.ProseMirror]:max-h-none [&_.kaneo-comment-editor-content_.ProseMirror]:overflow-visible [&_.kaneo-comment-editor-content_.ProseMirror]:px-3.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pt-2.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-2"
+                : "kaneo-comment-viewer [&_.kaneo-comment-editor-content_.ProseMirror]:pt-1.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pr-3.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-3.5 [&_.kaneo-comment-editor-content_.ProseMirror]:pl-10.5"
             }
             autoFocus={isEditing}
             readOnly={!isEditing}
@@ -365,13 +366,13 @@ export default function CommentCard({
         )}
 
         {isEditing && (
-          <div className="flex items-center justify-end gap-2 border-border/70 border-t bg-card/60 px-3 py-2">
+          <div className="flex items-center justify-end gap-2 border-border/60 border-t px-3 py-2">
             <Button
               variant="secondary"
               size="sm"
               onClick={handleCancel}
               disabled={isPending}
-              className="h-7 px-2.5 text-xs"
+              className="h-7 rounded-full px-3 text-xs"
             >
               {t("common:actions.cancel")}
             </Button>
@@ -380,7 +381,7 @@ export default function CommentCard({
               size="sm"
               onClick={handleSave}
               disabled={isPending || !editedContent.trim()}
-              className="h-7 px-2.5 text-xs"
+              className="h-7 rounded-full px-3 text-xs"
             >
               {t("activity:comment.save")}
             </Button>
