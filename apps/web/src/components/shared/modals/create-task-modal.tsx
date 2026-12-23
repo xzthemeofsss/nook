@@ -29,7 +29,6 @@ import {
 } from "@/components/custom-fields/missing-required-fields";
 import type { CustomFieldDefinition } from "@/components/project/custom-fields/types";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
-import { AgentBadge } from "@/components/team/agent-badge";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
 import TaskDueDatePicker from "@/components/task/task-due-date-picker";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
@@ -235,7 +234,7 @@ function CreateTaskModalContent({
   const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(
     workspace?.id || "",
   );
-  const { canCreateTasks, canCreateLabels, canUpdateTasks } =
+  const { canCreateTasks, canCreateLabels, canUpdateTasks, member } =
     useWorkspacePermission();
   const canAddTaskLabels = canCreateLabels() && canUpdateTasks();
   const canCreateTaskCapability =
@@ -248,7 +247,8 @@ function CreateTaskModalContent({
   // the full form on every keystroke interrupts composition on Android.
   const descriptionRef = useRef("");
   const [priority, setPriority] = useState<Priority>("no-priority");
-  const [assigneeId, setAssigneeId] = useState("");
+  // null means "use default (current user if assignable)"; "" means explicitly Unassigned.
+  const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [recurrence, setRecurrence] = useState<TaskRecurrence | null>(null);
@@ -295,9 +295,12 @@ function CreateTaskModalContent({
       })),
     [workspaceUsers?.members],
   );
+  const defaultAssigneeId = member?.userId ?? "";
+  const effectiveAssigneeId = assigneeId ?? defaultAssigneeId;
   const projectMembersPending =
     Boolean(resolvedProjectId) && projectMembers === undefined;
-  const assigneeUnconfirmed = Boolean(assigneeId) && projectMembersPending;
+  const assigneeUnconfirmed =
+    Boolean(effectiveAssigneeId) && projectMembersPending;
   const assigneeOptions = useMemo(
     () =>
       resolvedProjectId
@@ -311,9 +314,11 @@ function CreateTaskModalContent({
     [resolvedProjectId, projectMembers, workspaceAssigneeOptions],
   );
   const selectedUser =
-    assigneeOptions.find((option) => option.id === assigneeId) ??
+    assigneeOptions.find((option) => option.id === effectiveAssigneeId) ??
     (projectMembersPending
-      ? workspaceAssigneeOptions.find((option) => option.id === assigneeId)
+      ? workspaceAssigneeOptions.find(
+          (option) => option.id === effectiveAssigneeId,
+        )
       : undefined);
   const {
     data: projectColumns,
@@ -453,7 +458,7 @@ function CreateTaskModalContent({
       title.trim() ||
       descriptionRef.current.trim() ||
       priority !== "no-priority" ||
-      assigneeId ||
+      assigneeId !== null ||
       startDate ||
       dueDate ||
       recurrence ||
@@ -638,7 +643,7 @@ function CreateTaskModalContent({
         setTitle("");
         descriptionRef.current = "";
         setPriority("no-priority");
-        setAssigneeId("");
+        setAssigneeId(null);
         setStartDate(undefined);
         setDueDate(undefined);
         setRecurrence(null);
@@ -1077,9 +1082,6 @@ function CreateTaskModalContent({
                           </Avatar>
                         )}
                         <span>{selectedUser.name}</span>
-                        {isAgentRole(selectedUser.role) ? (
-                          <AgentBadge size="xs" />
-                        ) : null}
                       </>
                     ) : (
                       <>
@@ -1148,7 +1150,6 @@ function CreateTaskModalContent({
                           <span className="truncate text-sm">
                             {member.name}
                           </span>
-                          {memberIsAgent ? <AgentBadge size="xs" /> : null}
                           {selectedUser?.id === member.id && (
                             <Check className="ml-auto h-4 w-4 shrink-0" />
                           )}

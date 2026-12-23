@@ -15,7 +15,6 @@ import { GithubIcon } from "@/components/icons/github-icon";
 import { GitlabIcon } from "@/components/icons/gitlab-icon";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { ConfirmDialog } from "@/components/settings/confirm-dialog";
-import { AgentBadge } from "@/components/team/agent-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -195,7 +194,6 @@ export default function CommentCard({
                 <span className="font-medium text-[13px] text-foreground transition-colors hover:text-foreground/80">
                   {user?.name}
                 </span>
-                {isAgent ? <AgentBadge size="xs" /> : null}
               </div>
             </HoverCardTrigger>
             <HoverCardContent className="w-64 p-3">
@@ -217,12 +215,9 @@ export default function CommentCard({
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-medium text-foreground leading-none">
-                      {user?.name}
-                    </p>
-                    {isAgent ? <AgentBadge size="xs" /> : null}
-                  </div>
+                  <p className="truncate text-sm font-medium text-foreground leading-none">
+                    {user?.name}
+                  </p>
                   {showUserEmail ? (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {user?.email}

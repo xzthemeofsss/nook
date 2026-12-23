@@ -2,7 +2,6 @@ import { isAgentRole } from "@kaneo/permissions";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
-import { AgentBadge } from "@/components/team/agent-badge";
 import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
@@ -41,7 +40,6 @@ export function useBulkOptions(actions: BulkActions) {
             className="size-4"
           />
         ),
-        badge: memberIsAgent ? <AgentBadge size="xs" /> : undefined,
       };
     });
     const labelOptions: OptionMenuItem[] = labels.map((label) => ({

@@ -16,7 +16,6 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { T3CodeIcon } from "@/components/icons/t3-code-icon";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
-import { AgentBadge } from "@/components/team/agent-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   ContextMenuCheckboxItem,
@@ -401,7 +400,6 @@ export default function TaskCardContextMenuContent({
                   )}
 
                   <span className="truncate">{user.label}</span>
-                  {user.isAgent ? <AgentBadge size="xs" /> : null}
                 </ContextMenuCheckboxItem>
               ))}
             </ContextMenuSubContent>

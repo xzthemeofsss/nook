@@ -2,7 +2,6 @@ import { isAgentRole } from "@kaneo/permissions";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
 import { UnassignedAvatar } from "@/components/common/unassigned-avatar";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
-import { AgentBadge } from "@/components/team/agent-badge";
 
 type AssignableMember = {
   id: string;
@@ -38,7 +37,6 @@ export function assigneeMenuOptions(
             className="size-4"
           />
         ),
-        badge: memberIsAgent ? <AgentBadge size="xs" /> : undefined,
         selected: member.id === current,
       };
     }),

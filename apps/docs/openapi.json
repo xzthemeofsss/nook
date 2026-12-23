@@ -5438,6 +5438,39 @@
           "revoked"
         ]
       },
+      "UserAvatar": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public URL for the stored avatar, served from /api/user/avatar/{id}."
+          },
+          "size": {
+            "type": "number",
+            "description": "Decoded size in bytes."
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "size"
+        ]
+      },
+      "UserAvatarDeleted": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "False when the user had no uploaded avatar to remove."
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
       "CustomFieldDefinition": {
         "type": "object",
         "properties": {
@@ -6091,39 +6124,6 @@
           "image",
           "role",
           "managedProfileFields"
-        ]
-      },
-      "UserAvatar": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "description": "Public URL for the stored avatar, served from /api/user/avatar/{id}."
-          },
-          "size": {
-            "type": "number",
-            "description": "Decoded size in bytes."
-          }
-        },
-        "required": [
-          "id",
-          "url",
-          "size"
-        ]
-      },
-      "UserAvatarDeleted": {
-        "type": "object",
-        "properties": {
-          "deleted": {
-            "type": "boolean",
-            "description": "False when the user had no uploaded avatar to remove."
-          }
-        },
-        "required": [
-          "deleted"
         ]
       },
       "ActiveSessionList": {
@@ -28351,6 +28351,197 @@
           },
           "404": {
             "description": "Workspace, agent, or API key not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/agents/{userId}/avatar": {
+      "put": {
+        "operationId": "setWorkspaceAgentAvatar",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Set workspace agent avatar",
+        "description": "Upload a base64 encoded avatar (PNG, JPEG, or WebP, up to 512KB) for a dedicated workspace agent.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contentType": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "One of image/png, image/jpeg, or image/webp.",
+                    "example": "image/png"
+                  },
+                  "data": {
+                    "type": "string",
+                    "maxLength": 700076,
+                    "description": "Base64 encoded image bytes."
+                  }
+                },
+                "required": [
+                  "contentType",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avatar stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAvatar"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image upload, or target member is not a workspace agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing member:update permission, or agent belongs to multiple workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeWorkspaceAgentAvatar",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Remove workspace agent avatar",
+        "description": "Remove the uploaded avatar from a dedicated workspace agent.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avatar removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAvatarDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Target member is not a workspace agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing member:update permission, or agent belongs to multiple workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or agent not found",
             "content": {
               "application/json": {
                 "schema": {

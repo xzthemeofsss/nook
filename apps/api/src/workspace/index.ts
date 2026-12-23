@@ -6,6 +6,10 @@ import {
   jsonResponse,
 } from "../openapi";
 import { listWorkspaceProjectAccess } from "../project-access/list-workspace-project-access";
+import { MAX_AVATAR_BYTES, MAX_AVATAR_REQUEST_BYTES } from "../user/avatar";
+import { avatarDeletedSchema, avatarSchema } from "../user/response";
+import { uploadAvatarBody } from "../user/schema";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { isInstanceAdmin } from "../utils/is-instance-admin";
 import {
   requireApiKeyScope,
@@ -21,7 +25,9 @@ import getWorkspaceCtrl from "./controllers/get-workspace";
 import getWorkspaceMembersCtrl from "./controllers/get-workspace-members";
 import listWorkspaceAgentApiKeysCtrl from "./controllers/list-workspace-agent-api-keys";
 import listWorkspacesCtrl from "./controllers/list-workspaces";
+import removeWorkspaceAgentAvatarCtrl from "./controllers/remove-workspace-agent-avatar";
 import revokeWorkspaceAgentApiKeyCtrl from "./controllers/revoke-workspace-agent-api-key";
+import setWorkspaceAgentAvatarCtrl from "./controllers/set-workspace-agent-avatar";
 import updateMemberProjectAccessCtrl from "./controllers/update-member-project-access";
 import updateWorkspaceAgentCtrl from "./controllers/update-workspace-agent";
 import {
@@ -340,6 +346,61 @@ const revokeWorkspaceAgentApiKeyRoute = createRoute({
   },
 });
 
+const setWorkspaceAgentAvatarRoute = createRoute({
+  method: "put",
+  operationId: "setWorkspaceAgentAvatar",
+  path: "/{workspaceId}/agents/{userId}/avatar",
+  tags: ["Workspaces"],
+  summary: "Set workspace agent avatar",
+  description: `Upload a base64 encoded avatar (PNG, JPEG, or WebP, up to ${Math.floor(
+    MAX_AVATAR_BYTES / 1024,
+  )}KB) for a dedicated workspace agent.`,
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["update"] }),
+    boundedRequestBody(MAX_AVATAR_REQUEST_BYTES),
+  ] as const,
+  request: {
+    params: workspaceMemberParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: uploadAvatarBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("Avatar stored", avatarSchema),
+    400: errorResponse(
+      "Invalid image upload, or target member is not a workspace agent",
+    ),
+    403: errorResponse(
+      "Missing member:update permission, or agent belongs to multiple workspaces",
+    ),
+    404: errorResponse("Workspace or agent not found"),
+  },
+});
+
+const removeWorkspaceAgentAvatarRoute = createRoute({
+  method: "delete",
+  operationId: "removeWorkspaceAgentAvatar",
+  path: "/{workspaceId}/agents/{userId}/avatar",
+  tags: ["Workspaces"],
+  summary: "Remove workspace agent avatar",
+  description: "Remove the uploaded avatar from a dedicated workspace agent.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["update"] }),
+  ] as const,
+  request: { params: workspaceMemberParam },
+  responses: {
+    200: jsonResponse("Avatar removed", avatarDeletedSchema),
+    400: errorResponse("Target member is not a workspace agent"),
+    403: errorResponse(
+      "Missing member:update permission, or agent belongs to multiple workspaces",
+    ),
+    404: errorResponse("Workspace or agent not found"),
+  },
+});
+
 const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listWorkspacesRoute, async (c) =>
     c.json(await listWorkspacesCtrl(c.get("userId")), 200),
@@ -447,6 +508,31 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
         workspaceId: c.get("workspaceId"),
         userId,
         apiKeyId,
+        allowMultiWorkspace: await isInstanceAdmin(c),
+      }),
+      200,
+    );
+  })
+  .openapi(setWorkspaceAgentAvatarRoute, async (c) => {
+    const { userId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    return c.json(
+      await setWorkspaceAgentAvatarCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId,
+        contentType: body.contentType,
+        data: body.data,
+        allowMultiWorkspace: await isInstanceAdmin(c),
+      }),
+      200,
+    );
+  })
+  .openapi(removeWorkspaceAgentAvatarRoute, async (c) => {
+    const { userId } = c.req.valid("param");
+    return c.json(
+      await removeWorkspaceAgentAvatarCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId,
         allowMultiWorkspace: await isInstanceAdmin(c),
       }),
       200,

@@ -7,7 +7,6 @@ import {
   type RowAction,
   RowActionsMenu,
 } from "@/components/settings/row-actions-menu";
-import { AgentBadge } from "@/components/team/agent-badge";
 import type { ProjectAccessValue } from "@/components/team/project-access/project-access-value";
 import { Badge } from "@/components/ui/badge";
 import type { AdminWorkspaceMember } from "@/fetchers/admin/workspace-types";
@@ -79,10 +78,7 @@ function WorkspaceMemberRow({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <DirectoryAvatar name={name} image={member.image} />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="block truncate text-sm font-medium">{name}</span>
-              {isAgent ? <AgentBadge size="xs" /> : null}
-            </div>
+            <span className="block truncate text-sm font-medium">{name}</span>
             <span className="block truncate text-xs text-muted-foreground">
               {hideSyntheticEmail
                 ? t("team:members.agentSubtitle", {

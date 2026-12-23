@@ -67,7 +67,6 @@ import {
   TableRow,
 } from "../ui/table";
 import AgentApiKeysDialog from "./agent-api-keys-dialog";
-import { AgentBadge } from "./agent-badge";
 import MemberProjectAccessDialog from "./member-project-access-dialog";
 import RenameAgentDialog from "./rename-agent-dialog";
 import {
@@ -364,7 +363,6 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           <span className="truncate text-sm font-medium">
                             {member.user.name}
                           </span>
-                          {memberIsAgent ? <AgentBadge size="xs" /> : null}
                           {isSelf ? (
                             <span className="text-xs text-muted-foreground">
                               ({t("team:members.you", { defaultValue: "You" })})
@@ -427,8 +425,6 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           ))}
                         </SelectContent>
                       </Select>
-                    ) : memberIsAgent ? (
-                      <AgentBadge />
                     ) : (
                       <Badge variant="secondary" className="capitalize">
                         {t(`team:roles.${member.role}`, {

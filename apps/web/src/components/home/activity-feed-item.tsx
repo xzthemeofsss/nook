@@ -2,7 +2,6 @@ import { isAgentRole } from "@kaneo/permissions";
 import { Link } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { AgentBadge } from "@/components/team/agent-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { WorkspaceActivity } from "@/fetchers/activity/get-workspace-activities";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
@@ -48,10 +47,7 @@ export function ActivityFeedItem({
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-[13px] text-muted-foreground leading-[18px]">
-          <span className="inline-flex items-center gap-1.5 align-baseline font-medium text-foreground">
-            <span>{actorName}</span>
-            {actorIsAgent ? <AgentBadge size="xs" /> : null}
-          </span>{" "}
+          <span className="font-medium text-foreground">{actorName}</span>{" "}
           {describeActivity(activity, t)}
         </p>
         {activity.type === "comment" && activity.excerpt && (

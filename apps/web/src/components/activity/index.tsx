@@ -10,7 +10,6 @@ import {
   UserRound,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { AgentBadge } from "@/components/team/agent-badge";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import useGetWorkspaceUsers from "@/hooks/queries/workspace-users/use-get-workspace-users";
 import { formatDateMedium, formatRelativeTime } from "@/lib/format";
@@ -136,9 +135,8 @@ function UserHoverName({
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <span className="inline-flex cursor-pointer items-center gap-1.5 align-baseline font-medium text-foreground/85 transition-colors hover:text-foreground">
-          <span>{user.user.name}</span>
-          {userIsAgent ? <AgentBadge size="xs" /> : null}
+        <span className="cursor-pointer font-medium text-foreground/85 transition-colors hover:text-foreground">
+          {user.user.name}
         </span>
       </HoverCardTrigger>
       <HoverCardContent className="w-52 p-3">
@@ -163,12 +161,9 @@ function UserHoverName({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <p className="truncate text-sm font-medium text-foreground leading-none">
-                {user.user.name}
-              </p>
-              {userIsAgent ? <AgentBadge size="xs" /> : null}
-            </div>
+            <p className="truncate text-sm font-medium text-foreground leading-none">
+              {user.user.name}
+            </p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
               {showEmail
                 ? user.user.email

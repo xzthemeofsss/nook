@@ -30,7 +30,7 @@ describe("assigneeMenuOptions", () => {
     expect(selectedValues(undefined)).toEqual([]);
   });
 
-  it("tags agent members with the agent badge", () => {
+  it("keeps agent options clean without extra badge or hint text", () => {
     const options = assigneeMenuOptions(
       [
         {
@@ -42,7 +42,7 @@ describe("assigneeMenuOptions", () => {
         },
         {
           id: "agent-1",
-          name: "T3 Code",
+          name: "odo",
           email: null,
           image: null,
           role: "agent",
@@ -54,7 +54,7 @@ describe("assigneeMenuOptions", () => {
 
     expect(options[1]?.badge).toBeUndefined();
     expect(options[1]?.hint).toBeUndefined();
-    expect(options[2]?.badge).toBeDefined();
+    expect(options[2]?.badge).toBeUndefined();
     expect(options[2]?.hint).toBeUndefined();
   });
 });
