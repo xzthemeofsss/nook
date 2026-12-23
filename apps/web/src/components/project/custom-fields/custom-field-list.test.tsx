@@ -1,5 +1,6 @@
 import {
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
@@ -155,6 +156,39 @@ describe("CustomFieldList", () => {
     ).toBeNull();
     expect(
       screen.queryByRole("button", { name: "settings:customFields.dragAria" }),
+    ).toBeNull();
+  });
+
+  it("opens the same actions on right-click when editable and ignores right-click without permission", async () => {
+    const { onEdit } = renderList(true);
+    const row = screen.getByText("Size");
+    const openEvent = createEvent.contextMenu(row);
+    fireEvent(row, openEvent);
+
+    expect(openEvent.defaultPrevented).toBe(true);
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "settings:customFields.edit",
+      }),
+    );
+    expect(onEdit).toHaveBeenCalledWith(size);
+
+    fireEvent(row, createEvent.contextMenu(row));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "common:actions.delete" }),
+    );
+    expect(await screen.findByRole("alertdialog")).toBeVisible();
+
+    cleanup();
+
+    renderList(false);
+    const readOnlyRow = screen.getByText("Size");
+    const readOnlyEvent = createEvent.contextMenu(readOnlyRow);
+    fireEvent(readOnlyRow, readOnlyEvent);
+
+    expect(readOnlyEvent.defaultPrevented).toBe(false);
+    expect(
+      screen.queryByRole("menuitem", { name: "settings:customFields.edit" }),
     ).toBeNull();
   });
 

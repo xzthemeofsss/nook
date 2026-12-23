@@ -1,17 +1,21 @@
 import { DEFAULT_ROLE_NAMES } from "@kaneo/permissions";
 import {
   CopyIcon,
-  EllipsisIcon,
   MailIcon,
+  MailXIcon,
   PencilIcon,
+  ShieldCheckIcon,
   ShieldIcon,
   TrashIcon,
-  MailXIcon,
   UserMinusIcon,
-  ShieldCheckIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { RowActionsContextMenu } from "@/components/settings/row-actions-context-menu";
+import {
+  type RowAction,
+  RowActionsMenu,
+} from "@/components/settings/row-actions-menu";
 import useCancelInvitation from "@/hooks/mutations/workspace-user/use-cancel-invitation";
 import useDeleteWorkspaceUser from "@/hooks/mutations/workspace-user/use-delete-workspace-user";
 import useUpdateWorkspaceUserRole from "@/hooks/mutations/workspace-user/use-update-workspace-user-role";
@@ -41,7 +45,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import {
   Select,
   SelectContent,
@@ -267,234 +270,236 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
             const accessLabel = describeAccess(access);
             const memberName = member.user.name || member.user.email;
             const tone = toneFor(member.user.email);
+            const memberActions: RowAction[] =
+              !isSelf && canRemove
+                ? [
+                    {
+                      id: "remove",
+                      label: t("team:membersTable.removeMember"),
+                      icon: TrashIcon,
+                      destructive: true,
+                      onSelect: () => setMemberToDelete(member),
+                    },
+                  ]
+                : [];
             return (
-              <TableRow key={member.user.email}>
-                <TableCell className="ps-6 py-3">
-                  <div className="flex items-center gap-3">
-                    <Avatar className={cn("size-8", tone)}>
-                      <AvatarImage
-                        src={member.user.image ?? ""}
-                        alt={member.user.name ?? ""}
-                      />
-                      <AvatarFallback className="bg-transparent text-[11px] font-medium">
-                        {getInitials(member.user.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    {/* Capped on phones so the email truncates and the role column
-                        peeks in, hinting that the table scrolls sideways. */}
-                    <div className="min-w-0 max-w-[55vw] sm:max-w-none">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium">
-                          {member.user.name}
-                        </span>
-                        {isSelf ? (
-                          <span className="text-xs text-muted-foreground">
-                            ({t("team:members.you", { defaultValue: "You" })})
+              <RowActionsContextMenu
+                key={member.user.email}
+                actions={memberActions}
+              >
+                <TableRow>
+                  <TableCell className="ps-6 py-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar className={cn("size-8", tone)}>
+                        <AvatarImage
+                          src={member.user.image ?? ""}
+                          alt={member.user.name ?? ""}
+                        />
+                        <AvatarFallback className="bg-transparent text-[11px] font-medium">
+                          {getInitials(member.user.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      {/* Capped on phones so the email truncates and the role column
+                          peeks in, hinting that the table scrolls sideways. */}
+                      <div className="min-w-0 max-w-[55vw] sm:max-w-none">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-sm font-medium">
+                            {member.user.name}
                           </span>
-                        ) : null}
-                      </div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {member.user.email}
+                          {isSelf ? (
+                            <span className="text-xs text-muted-foreground">
+                              ({t("team:members.you", { defaultValue: "You" })})
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="truncate text-xs text-muted-foreground">
+                          {member.user.email}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell className="py-3">
-                  {member.role === "owner" ? (
-                    <Badge variant="outline" className="gap-1">
-                      <ShieldIcon className="size-3" />
-                      {t("team:roles.owner", { defaultValue: "Owner" })}
-                    </Badge>
-                  ) : showRoleSelect ? (
-                    <Select
-                      value={member.role}
-                      onValueChange={(value) => {
-                        if (typeof value === "string" && value) {
-                          handleChangeRole(member, value);
-                        }
-                      }}
-                    >
-                      <SelectTrigger size="sm" className="h-8 w-32">
-                        <SelectValue>
-                          {t(`team:roles.${member.role}`, {
-                            defaultValue: capitalize(member.role),
-                          })}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="viewer">
-                          {t("team:roles.viewer", { defaultValue: "Viewer" })}
-                        </SelectItem>
-                        <SelectItem value="member">
-                          {t("team:roles.member", { defaultValue: "Member" })}
-                        </SelectItem>
-                        <SelectItem value="admin">
-                          {t("team:roles.admin", { defaultValue: "Admin" })}
-                        </SelectItem>
-                        {/* Owner is intentionally NOT offered here: the better-auth
-                            organization plugin requires an explicit ownership
-                            transfer flow (a workspace must have exactly one owner).
-                            That UI lives in workspace settings (TODO). */}
-                        {customRoles.map((r) => (
-                          <SelectItem key={r.id} value={r.role}>
-                            {capitalize(r.role)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <Badge variant="secondary" className="capitalize">
-                      {t(`team:roles.${member.role}`, {
-                        defaultValue: capitalize(member.role),
-                      })}
-                    </Badge>
-                  )}
-                </TableCell>
-                {canManageProjectAccess ? (
-                  <TableCell className="py-3 text-sm text-muted-foreground">
-                    {!projectAccessEntries ? (
-                      "–"
-                    ) : showAccessEdit ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 gap-1.5 px-2 text-muted-foreground"
-                        aria-label={t("team:projectAccess.editAria", {
-                          name: memberName,
-                          access: accessLabel,
-                        })}
-                        onClick={() => {
-                          setAccessTarget({
-                            userId: member.userId,
-                            name: memberName,
-                            access,
-                          });
-                          setIsAccessDialogOpen(true);
+                  </TableCell>
+                  <TableCell className="py-3">
+                    {member.role === "owner" ? (
+                      <Badge variant="outline" className="gap-1">
+                        <ShieldIcon className="size-3" />
+                        {t("team:roles.owner", { defaultValue: "Owner" })}
+                      </Badge>
+                    ) : showRoleSelect ? (
+                      <Select
+                        value={member.role}
+                        onValueChange={(value) => {
+                          if (typeof value === "string" && value) {
+                            handleChangeRole(member, value);
+                          }
                         }}
                       >
-                        {accessLabel}
-                        <PencilIcon className="size-3" />
-                      </Button>
+                        <SelectTrigger size="sm" className="h-8 w-32">
+                          <SelectValue>
+                            {t(`team:roles.${member.role}`, {
+                              defaultValue: capitalize(member.role),
+                            })}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="viewer">
+                            {t("team:roles.viewer", { defaultValue: "Viewer" })}
+                          </SelectItem>
+                          <SelectItem value="member">
+                            {t("team:roles.member", { defaultValue: "Member" })}
+                          </SelectItem>
+                          <SelectItem value="admin">
+                            {t("team:roles.admin", { defaultValue: "Admin" })}
+                          </SelectItem>
+                          {/* Owner is intentionally NOT offered here: the better-auth
+                              organization plugin requires an explicit ownership
+                              transfer flow (a workspace must have exactly one owner).
+                              That UI lives in workspace settings (TODO). */}
+                          {customRoles.map((r) => (
+                            <SelectItem key={r.id} value={r.role}>
+                              {capitalize(r.role)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     ) : (
-                      accessLabel
+                      <Badge variant="secondary" className="capitalize">
+                        {t(`team:roles.${member.role}`, {
+                          defaultValue: capitalize(member.role),
+                        })}
+                      </Badge>
                     )}
                   </TableCell>
-                ) : null}
-                <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">
-                  {member.createdAt ? formatDateMedium(member.createdAt) : "–"}
-                </TableCell>
-                <TableCell className="pe-6 py-3 text-right">
-                  {!isSelf && canRemove ? (
-                    <Menu>
-                      <MenuTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground"
-                            aria-label={t("team:membersTable.ariaRemoveMember")}
-                          />
-                        }
-                      >
-                        <EllipsisIcon className="size-4" />
-                      </MenuTrigger>
-                      <MenuPopup align="end">
-                        <MenuItem onClick={() => setMemberToDelete(member)}>
-                          <TrashIcon className="size-4" />
-                          {t("team:membersTable.removeMember")}
-                        </MenuItem>
-                      </MenuPopup>
-                    </Menu>
+                  {canManageProjectAccess ? (
+                    <TableCell className="py-3 text-sm text-muted-foreground">
+                      {!projectAccessEntries ? (
+                        "–"
+                      ) : showAccessEdit ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 gap-1.5 px-2 text-muted-foreground"
+                          aria-label={t("team:projectAccess.editAria", {
+                            name: memberName,
+                            access: accessLabel,
+                          })}
+                          onClick={() => {
+                            setAccessTarget({
+                              userId: member.userId,
+                              name: memberName,
+                              access,
+                            });
+                            setIsAccessDialogOpen(true);
+                          }}
+                        >
+                          {accessLabel}
+                          <PencilIcon className="size-3" />
+                        </Button>
+                      ) : (
+                        accessLabel
+                      )}
+                    </TableCell>
                   ) : null}
-                </TableCell>
-              </TableRow>
+                  <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">
+                    {member.createdAt
+                      ? formatDateMedium(member.createdAt)
+                      : "–"}
+                  </TableCell>
+                  <TableCell className="pe-6 py-3 text-right">
+                    {memberActions.length > 0 ? (
+                      <RowActionsMenu
+                        label={t("team:membersTable.ariaRemoveMember")}
+                        actions={memberActions}
+                      />
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              </RowActionsContextMenu>
             );
           })}
 
-          {pendingInvitations.map((invitation) => (
-            <TableRow key={`invite-${invitation.id}`}>
-              <TableCell className="ps-6 py-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <MailIcon className="size-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">
-                        {invitation.email}
-                      </span>
-                      <Badge
-                        variant="outline"
-                        size="sm"
-                        className="font-mono text-[9px] uppercase tracking-wider"
-                      >
-                        {t("team:invitations.pendingBadge", {
-                          defaultValue: "pending",
-                        })}
-                      </Badge>
+          {pendingInvitations.map((invitation) => {
+            const invitationActions: RowAction[] = canInvite
+              ? [
+                  {
+                    id: "copy-link",
+                    label: t("team:invitations.copyLink"),
+                    icon: CopyIcon,
+                    onSelect: () => copyInvitationLink(invitation.id),
+                  },
+                  {
+                    id: "cancel",
+                    label: t("team:membersTable.cancelInvitation"),
+                    icon: TrashIcon,
+                    destructive: true,
+                    onSelect: () => setInvitationToCancel(invitation),
+                  },
+                ]
+              : [];
+
+            return (
+              <RowActionsContextMenu
+                key={`invite-${invitation.id}`}
+                actions={invitationActions}
+              >
+                <TableRow>
+                  <TableCell className="ps-6 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <MailIcon className="size-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">
+                            {invitation.email}
+                          </span>
+                          <Badge
+                            variant="outline"
+                            size="sm"
+                            className="font-mono text-[9px] uppercase tracking-wider"
+                          >
+                            {t("team:invitations.pendingBadge", {
+                              defaultValue: "pending",
+                            })}
+                          </Badge>
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {invitation.expiresAt
+                            ? t("team:invitations.expires", {
+                                defaultValue: "Expires {{date}}",
+                                date: formatDateMedium(invitation.expiresAt),
+                              })
+                            : "–"}
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {invitation.expiresAt
-                        ? t("team:invitations.expires", {
-                            defaultValue: "Expires {{date}}",
-                            date: formatDateMedium(invitation.expiresAt),
-                          })
-                        : "–"}
-                    </div>
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell className="py-3">
-                <Badge variant="outline" className="capitalize">
-                  {t(`team:roles.${invitation.role}`, {
-                    defaultValue: capitalize(invitation.role),
-                  })}
-                </Badge>
-              </TableCell>
-              {canManageProjectAccess ? (
-                <TableCell className="py-3 text-sm text-muted-foreground">
-                  {describeAccess(getInvitationProjectAccess(invitation))}
-                </TableCell>
-              ) : null}
-              <TableCell className="py-3 text-sm text-muted-foreground">
-                –
-              </TableCell>
-              <TableCell className="pe-6 py-3 text-right">
-                {canInvite ? (
-                  <Menu>
-                    <MenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground"
-                          aria-label={t(
-                            "team:membersTable.ariaInvitationActions",
-                          )}
-                        />
-                      }
-                    >
-                      <EllipsisIcon className="size-4" />
-                    </MenuTrigger>
-                    <MenuPopup align="end">
-                      <MenuItem
-                        onClick={() => copyInvitationLink(invitation.id)}
-                      >
-                        <CopyIcon className="size-4" />
-                        {t("team:invitations.copyLink")}
-                      </MenuItem>
-                      <MenuItem
-                        onClick={() => setInvitationToCancel(invitation)}
-                      >
-                        <TrashIcon className="size-4" />
-                        {t("team:membersTable.cancelInvitation")}
-                      </MenuItem>
-                    </MenuPopup>
-                  </Menu>
-                ) : null}
-              </TableCell>
-            </TableRow>
-          ))}
+                  </TableCell>
+                  <TableCell className="py-3">
+                    <Badge variant="outline" className="capitalize">
+                      {t(`team:roles.${invitation.role}`, {
+                        defaultValue: capitalize(invitation.role),
+                      })}
+                    </Badge>
+                  </TableCell>
+                  {canManageProjectAccess ? (
+                    <TableCell className="py-3 text-sm text-muted-foreground">
+                      {describeAccess(getInvitationProjectAccess(invitation))}
+                    </TableCell>
+                  ) : null}
+                  <TableCell className="py-3 text-sm text-muted-foreground">
+                    –
+                  </TableCell>
+                  <TableCell className="pe-6 py-3 text-right">
+                    {invitationActions.length > 0 ? (
+                      <RowActionsMenu
+                        label={t("team:membersTable.ariaInvitationActions")}
+                        actions={invitationActions}
+                      />
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              </RowActionsContextMenu>
+            );
+          })}
 
           {users.length === 0 && pendingInvitations.length === 0 ? (
             <TableRow>

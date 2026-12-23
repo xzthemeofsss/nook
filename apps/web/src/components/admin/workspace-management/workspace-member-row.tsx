@@ -1,7 +1,11 @@
 import { CrownIcon, ShieldIcon, UserMinusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DirectoryAvatar } from "@/components/admin/directory/directory-avatar";
-import { RowActionsMenu } from "@/components/settings/row-actions-menu";
+import { RowActionsContextMenu } from "@/components/settings/row-actions-context-menu";
+import {
+  type RowAction,
+  RowActionsMenu,
+} from "@/components/settings/row-actions-menu";
 import type { ProjectAccessValue } from "@/components/team/project-access/project-access-value";
 import { Badge } from "@/components/ui/badge";
 import type { AdminWorkspaceMember } from "@/fetchers/admin/workspace-types";
@@ -39,78 +43,86 @@ function WorkspaceMemberRow({
   const { t } = useTranslation();
   const isOwner = isWorkspaceOwnerRole(member.role);
   const name = member.name || member.email;
+  const actions: RowAction[] =
+    isOnlyOwner || !canManage
+      ? []
+      : [
+          {
+            id: "make-owner",
+            label: t("settings:adminWorkspaces.members.makeOwner"),
+            icon: CrownIcon,
+            onSelect: onMakeOwner,
+          },
+          {
+            id: "remove",
+            label: t("settings:adminWorkspaces.members.remove"),
+            icon: UserMinusIcon,
+            destructive: true,
+            onSelect: onRemove,
+          },
+        ];
 
   return (
-    <div
-      role="listitem"
-      className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
-    >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <DirectoryAvatar name={name} image={member.image} />
-        <div className="min-w-0">
-          <span className="block truncate text-sm font-medium">{name}</span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {member.email}
-          </span>
+    <RowActionsContextMenu actions={actions}>
+      <div
+        role="listitem"
+        className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <DirectoryAvatar name={name} image={member.image} />
+          <div className="min-w-0">
+            <span className="block truncate text-sm font-medium">{name}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {member.email}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
+            {isOwner ? (
+              <Badge variant="outline" className="gap-1 px-1.5">
+                <ShieldIcon aria-hidden="true" />
+                {t("team:roles.owner")}
+              </Badge>
+            ) : !canManage ? (
+              <Badge variant="secondary" className="px-1.5">
+                {getWorkspaceRoleLabel(member.role, t)}
+              </Badge>
+            ) : (
+              <WorkspaceRoleSelect
+                size="sm"
+                className="w-full"
+                label={t("settings:adminWorkspaces.members.roleLabel", {
+                  name,
+                })}
+                value={member.role}
+                options={roleOptions}
+                disabled={isUpdatingRole}
+                onValueChange={(role) => {
+                  if (role !== member.role) onRoleChange(role);
+                }}
+              />
+            )}
+          </div>
+          <div className="shrink-0 sm:w-28">
+            <MemberAccessButton
+              name={name}
+              isOwner={isOwner}
+              access={access}
+              onEditAccess={onEditAccess}
+            />
+          </div>
+          <div className="flex w-7 shrink-0 justify-end">
+            {actions.length > 0 ? (
+              <RowActionsMenu
+                label={t("settings:adminWorkspaces.members.actions", { name })}
+                actions={actions}
+              />
+            ) : null}
+          </div>
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
-          {isOwner ? (
-            <Badge variant="outline" className="gap-1 px-1.5">
-              <ShieldIcon aria-hidden="true" />
-              {t("team:roles.owner")}
-            </Badge>
-          ) : !canManage ? (
-            <Badge variant="secondary" className="px-1.5">
-              {getWorkspaceRoleLabel(member.role, t)}
-            </Badge>
-          ) : (
-            <WorkspaceRoleSelect
-              size="sm"
-              className="w-full"
-              label={t("settings:adminWorkspaces.members.roleLabel", { name })}
-              value={member.role}
-              options={roleOptions}
-              disabled={isUpdatingRole}
-              onValueChange={(role) => {
-                if (role !== member.role) onRoleChange(role);
-              }}
-            />
-          )}
-        </div>
-        <div className="shrink-0 sm:w-28">
-          <MemberAccessButton
-            name={name}
-            isOwner={isOwner}
-            access={access}
-            onEditAccess={onEditAccess}
-          />
-        </div>
-        <div className="flex w-7 shrink-0 justify-end">
-          {isOnlyOwner || !canManage ? null : (
-            <RowActionsMenu
-              label={t("settings:adminWorkspaces.members.actions", { name })}
-              actions={[
-                {
-                  id: "make-owner",
-                  label: t("settings:adminWorkspaces.members.makeOwner"),
-                  icon: CrownIcon,
-                  onSelect: onMakeOwner,
-                },
-                {
-                  id: "remove",
-                  label: t("settings:adminWorkspaces.members.remove"),
-                  icon: UserMinusIcon,
-                  destructive: true,
-                  onSelect: onRemove,
-                },
-              ]}
-            />
-          )}
-        </div>
-      </div>
-    </div>
+    </RowActionsContextMenu>
   );
 }
 

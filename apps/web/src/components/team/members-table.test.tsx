@@ -1,5 +1,6 @@
 import {
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
@@ -106,12 +107,13 @@ vi.mock("@/hooks/queries/project/use-get-projects", () => ({
 }));
 
 const canInviteUsers = vi.fn(() => true);
+const canRemoveMembers = vi.fn(() => true);
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canManageTeam: () => true,
     canUpdateMembers: () => true,
-    canRemoveMembers: () => true,
+    canRemoveMembers: () => canRemoveMembers(),
     canInviteUsers: () => canInviteUsers(),
   }),
 }));
@@ -122,6 +124,11 @@ vi.mock("../providers/auth-provider/hooks/use-auth", () => ({
 
 beforeEach(() => {
   canInviteUsers.mockReturnValue(true);
+  canRemoveMembers.mockReturnValue(true);
+  Object.defineProperty(Element.prototype, "getAnimations", {
+    configurable: true,
+    value: () => [],
+  });
 });
 
 afterEach(() => {
@@ -210,6 +217,54 @@ describe("MembersTable pending invitation row menu", () => {
     expect(
       screen.queryByRole("button", {
         name: "team:membersTable.ariaInvitationActions",
+      }),
+    ).toBeNull();
+  });
+
+  it("opens the same invitation actions on right-click and suppresses them without canInvite", async () => {
+    copyToClipboard.mockResolvedValue(true);
+
+    const { rerender } = render(
+      <MembersTable
+        workspaceId="workspace-1"
+        invitations={[pendingInvitation]}
+        users={[] as WorkspaceUser[]}
+      />,
+    );
+
+    const invitationRow = screen.getByText("invitee@example.com");
+    const openEvent = createEvent.contextMenu(invitationRow);
+    fireEvent(invitationRow, openEvent);
+
+    expect(openEvent.defaultPrevented).toBe(true);
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "team:invitations.copyLink",
+      }),
+    );
+
+    expect(copyToClipboard).toHaveBeenCalledWith(
+      `${window.location.origin}/invitation/accept/invite-1`,
+    );
+
+    canInviteUsers.mockReturnValue(false);
+    rerender(
+      <MembersTable
+        workspaceId="workspace-1"
+        invitations={[pendingInvitation]}
+        users={[] as WorkspaceUser[]}
+      />,
+    );
+
+    const disabledEvent = createEvent.contextMenu(
+      screen.getByText("invitee@example.com"),
+    );
+    fireEvent(screen.getByText("invitee@example.com"), disabledEvent);
+
+    expect(disabledEvent.defaultPrevented).toBe(false);
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "team:invitations.copyLink",
       }),
     ).toBeNull();
   });
@@ -330,5 +385,60 @@ describe("MembersTable project access", () => {
       await screen.findByText("team:projectAccess.selectAtLeastOne"),
     ).toBeVisible();
     expect(updateProjectAccess).not.toHaveBeenCalled();
+  });
+
+  it("opens remove action on right-click for removable members, but not for self or without permission", async () => {
+    render(
+      <MembersTable
+        workspaceId="workspace-1"
+        invitations={[]}
+        users={members}
+      />,
+    );
+
+    const selfRow = screen.getByText("Casey Current");
+    const selfEvent = createEvent.contextMenu(selfRow);
+    fireEvent(selfRow, selfEvent);
+    expect(selfEvent.defaultPrevented).toBe(false);
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "team:membersTable.removeMember",
+      }),
+    ).toBeNull();
+
+    const otherRow = screen.getByText("Riley Restricted");
+    const otherEvent = createEvent.contextMenu(otherRow);
+    fireEvent(otherRow, otherEvent);
+    expect(otherEvent.defaultPrevented).toBe(true);
+
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "team:membersTable.removeMember",
+      }),
+    );
+    expect(
+      await screen.findByText("team:membersTable.removeDialogTitle"),
+    ).toBeVisible();
+
+    cleanup();
+
+    canRemoveMembers.mockReturnValue(false);
+    render(
+      <MembersTable
+        workspaceId="workspace-1"
+        invitations={[]}
+        users={[members[2]]}
+      />,
+    );
+
+    const noPermRow = screen.getByText("Riley Restricted");
+    const noPermEvent = createEvent.contextMenu(noPermRow);
+    fireEvent(noPermRow, noPermEvent);
+    expect(noPermEvent.defaultPrevented).toBe(false);
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "team:membersTable.removeMember",
+      }),
+    ).toBeNull();
   });
 });

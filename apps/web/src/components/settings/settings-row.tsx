@@ -1,15 +1,14 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { SettingsIconTile } from "@/components/settings/settings-icon-tile";
 import { cn } from "@/lib/cn";
 
-type SettingsRowProps = {
+type SettingsRowProps = Omit<ComponentProps<"div">, "title"> & {
   title: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
   iconClassName?: string;
   badge?: ReactNode;
   children?: ReactNode;
-  className?: string;
   titleClassName?: string;
   stack?: boolean;
 };
@@ -24,9 +23,11 @@ export function SettingsRow({
   className,
   titleClassName,
   stack = false,
+  ...props
 }: SettingsRowProps) {
   return (
     <div
+      {...props}
       className={cn(
         "flex gap-3.5 px-4 py-3.5 sm:gap-6",
         stack ? "flex-col gap-3 sm:flex-row sm:items-center" : "items-center",

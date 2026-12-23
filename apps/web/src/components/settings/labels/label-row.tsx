@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LabelDot } from "@/components/settings/labels/label-dot";
 import type { WorkspaceLabel } from "@/components/settings/labels/workspace-label";
+import { RowActionsContextMenu } from "@/components/settings/row-actions-context-menu";
 import {
   type RowAction,
   RowActionsMenu,
@@ -76,38 +77,40 @@ export function LabelRow({
   }
 
   return (
-    <SettingsRow
-      className={cn(
-        editable && "relative transition-colors hover:bg-accent/40",
-      )}
-      icon={
-        <LabelDot
-          color={label.color}
-          className={cn("size-2.5", removing && "opacity-40")}
-        />
-      }
-      title={
-        editable ? (
-          <button
-            type="button"
-            aria-label={t("settings:workspaceLabels.editNamed", {
-              name: label.name,
-            })}
-            onClick={() => onEdit(label)}
-            className="max-w-full cursor-pointer truncate text-start outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-          >
-            {label.name}
-          </button>
-        ) : (
-          label.name
-        )
-      }
-      titleClassName={removing ? "text-muted-foreground" : undefined}
-      description={
-        removing ? t("settings:workspaceLabels.deletionPending") : undefined
-      }
-    >
-      {trailing}
-    </SettingsRow>
+    <RowActionsContextMenu actions={removing ? [] : actions}>
+      <SettingsRow
+        className={cn(
+          editable && "relative transition-colors hover:bg-accent/40",
+        )}
+        icon={
+          <LabelDot
+            color={label.color}
+            className={cn("size-2.5", removing && "opacity-40")}
+          />
+        }
+        title={
+          editable ? (
+            <button
+              type="button"
+              aria-label={t("settings:workspaceLabels.editNamed", {
+                name: label.name,
+              })}
+              onClick={() => onEdit(label)}
+              className="max-w-full cursor-pointer truncate text-start outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+            >
+              {label.name}
+            </button>
+          ) : (
+            label.name
+          )
+        }
+        titleClassName={removing ? "text-muted-foreground" : undefined}
+        description={
+          removing ? t("settings:workspaceLabels.deletionPending") : undefined
+        }
+      >
+        {trailing}
+      </SettingsRow>
+    </RowActionsContextMenu>
   );
 }
