@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { FolderKanbanIcon } from "lucide-react";
+import { FolderKanbanIcon, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectIconPicker } from "@/components/project-icon/project-icon-picker";
@@ -155,24 +155,37 @@ export default function ConvertTaskToProjectModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-md" showCloseButton={false}>
-        <DialogHeader className="px-3 pt-4 pb-1 gap-1.5">
-          <DialogTitle className="sr-only">
-            {t("tasks:convertToProject.title")}
-          </DialogTitle>
-          <Breadcrumb>
-            <BreadcrumbList className="gap-1 text-xs">
-              <BreadcrumbItem className="text-muted-foreground font-medium tracking-wide">
-                {workspace?.name?.toUpperCase() ||
-                  t("common:modals.createProject.workspaceFallback")}
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="[&>svg]:size-3.5" />
-              <BreadcrumbItem className="text-foreground font-medium">
-                {t("tasks:convertToProject.breadcrumb")}
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-          <DialogDescription className="text-xs text-muted-foreground">
+      <DialogContent
+        className="max-w-[560px] gap-0 overflow-hidden rounded-2xl border-popover-border bg-popover p-0 shadow-dialog"
+        showCloseButton={false}
+      >
+        <DialogHeader className="gap-1.5 px-4 pt-3.5 pb-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <DialogTitle className="sr-only">
+              {t("tasks:convertToProject.title")}
+            </DialogTitle>
+            <Breadcrumb>
+              <BreadcrumbList className="gap-1.5 text-xs">
+                <BreadcrumbItem className="inline-flex h-6 items-center rounded-md border border-border/75 bg-secondary/70 px-2 text-xs font-medium text-foreground">
+                  {workspace?.name?.toUpperCase() ||
+                    t("common:modals.createProject.workspaceFallback")}
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="text-muted-foreground/60 [&>svg]:size-3" />
+                <BreadcrumbItem className="font-medium text-muted-foreground text-xs">
+                  {t("tasks:convertToProject.breadcrumb")}
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+            <button
+              type="button"
+              aria-label={t("common:actions.close")}
+              onClick={onClose}
+              className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <X aria-hidden="true" className="size-3.5" />
+            </button>
+          </div>
+          <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
             {subtaskCount > 0
               ? t("tasks:convertToProject.descriptionWithSubtasks", {
                   count: subtaskCount,
@@ -181,8 +194,8 @@ export default function ConvertTaskToProjectModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-5 px-3 pt-1">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          <div className="space-y-3 px-4 pt-1">
             <ProjectIconPicker
               variant="icon"
               align="start"
@@ -197,17 +210,17 @@ export default function ConvertTaskToProjectModal({
               onChange={handleNameChange}
               autoFocus
               placeholder={t("common:modals.createProject.projectName")}
-              className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-1.5 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
+              className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-1 [&_[data-slot=input]]:text-lg [&_[data-slot=input]]:leading-6 [&_[data-slot=input]]:font-medium [&_[data-slot=input]]:tracking-[-0.012em] [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground/65 [&_[data-slot=input]]:outline-none"
               required
             />
           </div>
 
-          <div className="space-y-3 px-3">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
+          <div className="space-y-3 px-4">
+            <div className="flex items-center gap-3 rounded-xl border border-border/75 bg-secondary/50 p-2.5">
               <div className="flex items-center gap-2">
                 <label
                   htmlFor="convert-project-key"
-                  className="text-sm font-medium text-muted-foreground"
+                  className="text-xs font-medium text-muted-foreground"
                 >
                   {t("common:modals.createProject.keyLabel")}
                 </label>
@@ -220,11 +233,11 @@ export default function ConvertTaskToProjectModal({
                   }}
                   placeholder="PRO"
                   maxLength={8}
-                  className="w-20 h-8 text-center font-semibold text-base sm:text-sm bg-background border-border rounded-lg transition-colors duration-150"
+                  className="h-7 w-20 rounded-md border-border bg-background text-center font-medium text-xs transition-colors duration-150"
                   required
                 />
               </div>
-              <div className="flex-1 text-xs text-muted-foreground opacity-80">
+              <div className="flex-1 text-xs text-muted-foreground/80">
                 {t("common:modals.createProject.keyHint", {
                   example: slug || "ABC",
                 })}
@@ -253,7 +266,7 @@ export default function ConvertTaskToProjectModal({
               />
             </div>
 
-            <div className="space-y-2 pt-1">
+            <div className="space-y-1.5 pt-0.5">
               <span className="block text-xs font-medium text-muted-foreground">
                 {t("tasks:convertToProject.sourceTaskLabel")}
               </span>
@@ -264,11 +277,11 @@ export default function ConvertTaskToProjectModal({
                     setSourceTaskAction(value);
                   }
                 }}
-                className="gap-2"
+                className="gap-1.5"
               >
                 <label
                   htmlFor="convert-source-archive"
-                  className="flex items-start gap-2.5 rounded-lg border border-border/70 p-2.5 cursor-pointer hover:bg-muted/40 transition-colors"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border/70 px-3 py-2 transition-colors hover:bg-secondary/50"
                 >
                   <Radio
                     id="convert-source-archive"
@@ -288,7 +301,7 @@ export default function ConvertTaskToProjectModal({
                 {canDelete && (
                   <label
                     htmlFor="convert-source-delete"
-                    className="flex items-start gap-2.5 rounded-lg border border-border/70 p-2.5 cursor-pointer hover:bg-muted/40 transition-colors"
+                    className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border/70 px-3 py-2 transition-colors hover:bg-secondary/50"
                   >
                     <Radio
                       id="convert-source-delete"
@@ -309,13 +322,13 @@ export default function ConvertTaskToProjectModal({
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="border-t border-border/60 bg-popover px-4 py-2.5 sm:py-2.5">
             <Button
               type="button"
               onClick={onClose}
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="border-border text-foreground hover:bg-accent"
+              className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
             >
               {t("common:actions.cancel")}
             </Button>
@@ -324,7 +337,7 @@ export default function ConvertTaskToProjectModal({
               disabled={!name.trim() || !slug.trim()}
               loading={isSubmitting}
               size="sm"
-              className="bg-primary hover:bg-primary/90 disabled:opacity-50"
+              className="h-7 rounded-full bg-primary px-3 text-xs font-medium hover:bg-primary/90 disabled:opacity-50"
             >
               {t("tasks:convertToProject.submitButton")}
             </Button>

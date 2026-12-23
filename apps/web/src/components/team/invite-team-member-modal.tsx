@@ -188,8 +188,8 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
       onOpenChangeComplete={resetAfterClose}
     >
       <DialogPopup className="w-full max-w-md">
-        <DialogHeader>
-          <DialogTitle>
+        <DialogHeader className="gap-1 px-5 pt-4 pb-2 in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-2">
+          <DialogTitle className="text-[15px] leading-5 font-medium">
             {createdInvitation
               ? t("team:inviteModal.createdTitle")
               : t("team:inviteModal.title")}
@@ -198,16 +198,20 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
 
         {createdInvitation ? (
           <>
-            <DialogPanel className="space-y-3">
-              <p className="text-sm text-muted-foreground">
+            <DialogPanel className="space-y-3 px-5 py-3 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-3">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 {t("team:inviteModal.shareLinkDescription", {
                   email: createdInvitation.email,
                 })}
               </p>
               <InvitationLinkField invitationId={createdInvitation.id} />
             </DialogPanel>
-            <DialogFooter>
-              <Button size="sm" onClick={closeModal}>
+            <DialogFooter className="border-t border-border/60 px-5 py-3 sm:py-3">
+              <Button
+                size="sm"
+                onClick={closeModal}
+                className="h-7 rounded-full px-3 text-xs font-medium"
+              >
                 {t("team:inviteModal.done")}
               </Button>
             </DialogFooter>
@@ -215,13 +219,15 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="contents">
-              <DialogPanel className="space-y-5">
+              <DialogPanel className="space-y-3.5 px-5 py-3 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-3">
                 <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("team:inviteModal.emailLabel")}</FormLabel>
+                    <FormItem className="space-y-1.5">
+                      <FormLabel className="text-[13px] sm:text-[13px]">
+                        {t("team:inviteModal.emailLabel")}
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -237,8 +243,8 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
                   control={form.control}
                   name="role"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
+                    <FormItem className="space-y-1.5">
+                      <FormLabel className="text-[13px] sm:text-[13px]">
                         {t("team:inviteModal.roleLabel", {
                           defaultValue: "Role",
                         })}
@@ -301,9 +307,16 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
                 />
               </DialogPanel>
 
-              <DialogFooter>
+              <DialogFooter className="border-t border-border/60 px-5 py-3 sm:py-3">
                 <DialogClose
-                  render={<Button variant="outline" size="sm" type="button" />}
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
+                    />
+                  }
                 >
                   {t("common:actions.cancel")}
                 </DialogClose>
@@ -311,6 +324,7 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
                   type="submit"
                   size="sm"
                   disabled={!workspaceId || !canInvite || isMyAccessPending}
+                  className="h-7 rounded-full px-3 text-xs font-medium"
                 >
                   {t("team:inviteModal.sendInvitation")}
                 </Button>

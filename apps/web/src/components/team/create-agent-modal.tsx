@@ -173,8 +173,8 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
       onOpenChangeComplete={resetAfterClose}
     >
       <DialogPopup className="w-full max-w-md">
-        <DialogHeader>
-          <DialogTitle>
+        <DialogHeader className="gap-1 px-5 pt-4 pb-2 in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-2">
+          <DialogTitle className="text-[15px] leading-5 font-medium">
             {createdAgentKey
               ? t("team:createAgentModal.createdTitle", {
                   name: createdAgentKey.name,
@@ -190,7 +190,7 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
 
         {createdAgentKey ? (
           <>
-            <DialogPanel>
+            <DialogPanel className="px-5 py-3 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-3">
               <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/40 py-1.5 ps-3 pe-1.5">
                 <code className="min-w-0 flex-1 select-all truncate font-mono text-xs">
                   {createdAgentKey.key}
@@ -218,8 +218,12 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
                 </Button>
               </div>
             </DialogPanel>
-            <DialogFooter>
-              <Button size="sm" onClick={onClose}>
+            <DialogFooter className="border-t border-border/60 px-5 py-3 sm:py-3">
+              <Button
+                size="sm"
+                onClick={onClose}
+                className="h-7 rounded-full px-3 text-xs font-medium"
+              >
                 {t("team:inviteModal.done")}
               </Button>
             </DialogFooter>
@@ -227,13 +231,13 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="contents">
-              <DialogPanel className="space-y-5">
+              <DialogPanel className="space-y-3.5 px-5 py-3 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-3">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
+                    <FormItem className="space-y-1.5">
+                      <FormLabel className="text-[13px] sm:text-[13px]">
                         {t("team:createAgentModal.nameLabel")}
                       </FormLabel>
                       <FormControl>
@@ -251,11 +255,11 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
                   )}
                 />
                 {canIssueKey ? (
-                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border/75 bg-secondary/35 px-3 py-2">
                     <div className="space-y-0.5">
                       <Label
                         htmlFor="create-agent-generate-api-key"
-                        className="text-sm font-medium"
+                        className="text-[13px] font-medium sm:text-[13px]"
                       >
                         {t("team:createAgentModal.generateApiKeyLabel")}
                       </Label>
@@ -289,9 +293,16 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
                 />
               </DialogPanel>
 
-              <DialogFooter>
+              <DialogFooter className="border-t border-border/60 px-5 py-3 sm:py-3">
                 <DialogClose
-                  render={<Button variant="outline" size="sm" type="button" />}
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      type="button"
+                      className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
+                    />
+                  }
                 >
                   {t("common:actions.cancel")}
                 </DialogClose>
@@ -304,6 +315,7 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
                     isMyAccessPending ||
                     form.formState.isSubmitting
                   }
+                  className="h-7 rounded-full px-3 text-xs font-medium"
                 >
                   {t("team:createAgentModal.submit")}
                 </Button>
