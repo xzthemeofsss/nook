@@ -1,6 +1,11 @@
 import { useEffect, useRef } from "react";
 import { isComposing } from "@/lib/is-composing";
-import { isInsideBlockingPopup } from "@/lib/shortcuts/registry";
+import {
+  isEditableTarget,
+  isInsideBlockingPopup,
+  matchesEffectiveShortcut,
+  shortcutRegistry,
+} from "@/lib/shortcuts/registry";
 
 export function useFindShortcut(onFind: () => void) {
   const handler = useRef(onFind);
@@ -11,14 +16,20 @@ export function useFindShortcut(onFind: () => void) {
       if (
         event.defaultPrevented ||
         isComposing(event) ||
-        event.altKey ||
-        event.shiftKey ||
+        shortcutRegistry.isSuspended() ||
         isInsideBlockingPopup(event.target)
       ) {
         return;
       }
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "f")
+      if (
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        isEditableTarget(event.target)
+      ) {
         return;
+      }
+      if (!matchesEffectiveShortcut("findInProject", event)) return;
       event.preventDefault();
       handler.current();
     };

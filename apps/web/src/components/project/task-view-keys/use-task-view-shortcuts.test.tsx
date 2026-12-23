@@ -34,6 +34,9 @@ const callbacks = {
   onMove: vi.fn(),
   onToggleGroup: vi.fn(),
   onToggleAllGroups: vi.fn(),
+  onExpandRow: vi.fn(),
+  onCollapseRow: vi.fn(),
+  onCreateTaskInGroup: vi.fn(),
 };
 
 function Harness({
@@ -211,5 +214,33 @@ describe("useTaskViewShortcuts", () => {
 
     expect(callbacks.onToggleGroup).toHaveBeenCalledWith("doing");
     expect(callbacks.onToggleAllGroups).toHaveBeenCalledTimes(1);
+  });
+
+  it("extends selection with shift+j/k and creates a task in the focused group with shift+c", () => {
+    renderView("list");
+    focus("a");
+
+    press({ key: "J", code: "KeyJ", shiftKey: true });
+    expect(focused()).toBe("b");
+    expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
+      new Set(["a", "b"]),
+    );
+
+    press({ key: "J", code: "KeyJ", shiftKey: true });
+    expect(focused()).toBe("c");
+    expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
+      new Set(["a", "b", "c"]),
+    );
+
+    press({ key: "K", code: "KeyK", shiftKey: true });
+    expect(focused()).toBe("b");
+
+    press({ key: "ArrowRight", code: "ArrowRight" });
+    press({ key: "ArrowLeft", code: "ArrowLeft" });
+    expect(callbacks.onExpandRow).toHaveBeenCalledWith("b");
+    expect(callbacks.onCollapseRow).toHaveBeenCalledWith("b");
+
+    press({ key: "C", code: "KeyC", shiftKey: true });
+    expect(callbacks.onCreateTaskInGroup).toHaveBeenCalledWith("todo");
   });
 });

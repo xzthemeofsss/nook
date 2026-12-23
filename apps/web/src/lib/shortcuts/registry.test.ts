@@ -6,8 +6,13 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { useCustomShortcutsStore } from "./custom-shortcuts";
 import { parseBinding } from "./key-combo";
-import { createShortcutRegistry, type ShortcutScope } from "./registry";
+import {
+  createShortcutRegistry,
+  matchesEffectiveShortcut,
+  type ShortcutScope,
+} from "./registry";
 
 let registry: ReturnType<typeof createShortcutRegistry>;
 const listener = (event: KeyboardEvent) => registry.handleKeyDown(event);
@@ -21,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   document.removeEventListener("keydown", listener);
   document.body.innerHTML = "";
+  useCustomShortcutsStore.getState().resetAllShortcuts();
   vi.useRealTimers();
 });
 
@@ -280,5 +286,58 @@ describe("shortcut registry", () => {
 
     unregister();
     expect(registry.getListed()).toEqual([]);
+  });
+
+  it("suspends dispatching with ref counting and clears pending sequences", () => {
+    const handler = add("c").handler;
+    add("g i");
+
+    press("g", "KeyG");
+    expect(registry.getPendingKey()).toBe("g");
+
+    const releaseA = registry.suspend();
+    const releaseB = registry.suspend();
+    expect(registry.isSuspended()).toBe(true);
+    expect(registry.getPendingKey()).toBeNull();
+
+    const event = press("c", "KeyC");
+    expect(handler).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+
+    releaseA();
+    releaseA(); // idempotent
+    expect(registry.isSuspended()).toBe(true);
+
+    releaseB();
+    expect(registry.isSuspended()).toBe(false);
+    press("c", "KeyC");
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("matches effective custom shortcuts via matchesEffectiveShortcut", () => {
+    const defaultEvent = new KeyboardEvent("keydown", {
+      key: "f",
+      code: "KeyF",
+      ctrlKey: true,
+    });
+    expect(matchesEffectiveShortcut("findInProject", defaultEvent, false)).toBe(
+      true,
+    );
+
+    useCustomShortcutsStore
+      .getState()
+      .setShortcutKeys("findInProject", ["mod+shift+f"]);
+    expect(matchesEffectiveShortcut("findInProject", defaultEvent, false)).toBe(
+      false,
+    );
+    const customEvent = new KeyboardEvent("keydown", {
+      key: "F",
+      code: "KeyF",
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    expect(matchesEffectiveShortcut("findInProject", customEvent, false)).toBe(
+      true,
+    );
   });
 });

@@ -43,6 +43,7 @@ import useBulkSelectionStore from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
+import CreateTaskModal from "../shared/modals/create-task-modal";
 import Column from "./column";
 import { AddBoardColumn } from "./column/add-board-column";
 import TaskCardContent from "./task-card/task-card-content";
@@ -91,8 +92,13 @@ function KanbanBoard({
   const { t } = useTranslation();
   const { mutate: reorder, isPending: isReordering } = useReorderTasks();
   const { mutateAsync: reorderColumns } = useReorderColumns();
-  const { canUpdateProjects } = useWorkspacePermission();
+  const { canCreateTasks, canUpdateProjects } = useWorkspacePermission();
+  const canCreate = Boolean(canCreateTasks?.());
   const canEditColumns = Boolean(canUpdateProjects?.());
+  const [createTaskColumn, setCreateTaskColumn] = useState<{
+    status: string;
+    columnId?: string | null;
+  } | null>(null);
   const background = useProjectBackground({
     backgroundVersion: project.backgroundVersion,
     projectId: project.id,
@@ -283,6 +289,11 @@ function KanbanBoard({
     });
   };
 
+  const realColumns = useMemo(
+    () => completeProject.columns.filter((column) => !isVirtualColumn(column)),
+    [completeProject.columns],
+  );
+
   useTaskViewShortcuts({
     layout: "board",
     selection: useBulkSelectionStore,
@@ -296,6 +307,19 @@ function KanbanBoard({
     canMove: !disableDragDrop,
     onMove: (activeId, overId, expectedGroupId) =>
       queueBoardMove({ activeId, overId, expectedGroupId }),
+    onCreateTaskInGroup: canCreate
+      ? (groupId) => {
+          const matched =
+            queuedProject.columns.find(
+              (column) => columnKey(column) === groupId,
+            ) ?? realColumns[0];
+          if (!matched || isVirtualColumn(matched)) return;
+          setCreateTaskColumn({
+            status: matched.slug,
+            columnId: matched.columnId,
+          });
+        }
+      : undefined,
   });
 
   const completeColumns = useMemo(
@@ -303,11 +327,6 @@ function KanbanBoard({
       new Map(
         completeProject.columns.map((column) => [columnKey(column), column]),
       ),
-    [completeProject.columns],
-  );
-
-  const realColumns = useMemo(
-    () => completeProject.columns.filter((column) => !isVirtualColumn(column)),
     [completeProject.columns],
   );
   const realColumnIndexByKey = useMemo(
@@ -495,6 +514,16 @@ function KanbanBoard({
           </div>
         ) : null}
       </DragOverlay>
+
+      {createTaskColumn ? (
+        <CreateTaskModal
+          open
+          projectId={project.id}
+          status={createTaskColumn.status}
+          initialColumnId={createTaskColumn.columnId}
+          onClose={() => setCreateTaskColumn(null)}
+        />
+      ) : null}
 
       <BulkToolbar />
     </DndContext>

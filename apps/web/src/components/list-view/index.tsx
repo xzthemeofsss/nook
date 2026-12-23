@@ -33,6 +33,7 @@ import {
   readExpandedRows,
   writeExpandedRows,
 } from "@/lib/expanded-rows-storage";
+import { isVirtualColumn } from "@/lib/project-board-columns";
 import { buildSubtaskChildren, flattenSubtaskRows } from "@/lib/subtask-tree";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
@@ -139,6 +140,15 @@ function ListView({
     });
   }, []);
 
+  const collapseTaskRow = useCallback((rowId: string) => {
+    setExpanded((previous) => {
+      if (!previous.rows[rowId]) return previous;
+      const rows = { ...previous.rows };
+      delete rows[rowId];
+      return { ...previous, rows };
+    });
+  }, []);
+
   const ambiguous = useMemo(
     () => duplicateStatuses(completeProject.columns),
     [completeProject.columns],
@@ -241,6 +251,41 @@ function ListView({
     setOverColumnId(null);
   };
 
+  const expandTaskRow = useCallback(
+    (rowId: string) => {
+      let hasChildren = false;
+      for (const rows of rowsByColumn.values()) {
+        const match = rows.find((row) => row.rowId === rowId);
+        if (match) {
+          hasChildren = match.childCount > 0;
+          break;
+        }
+      }
+      if (!hasChildren) return;
+      setExpanded((previous) => {
+        if (previous.rows[rowId]) return previous;
+        return { ...previous, rows: { ...previous.rows, [rowId]: true } };
+      });
+    },
+    [rowsByColumn],
+  );
+
+  const handleAddTask = useCallback((columnId: string) => {
+    setIsTaskModalOpen(true);
+    setActiveColumn(columnId);
+  }, []);
+
+  const handleCreateTaskInGroup = useCallback(
+    (groupId: string) => {
+      const matched =
+        project.columns.find((column) => sectionId(column) === groupId) ??
+        project.columns.find((column) => !isVirtualColumn(column));
+      if (!matched || isVirtualColumn(matched)) return;
+      handleAddTask(matched.id);
+    },
+    [handleAddTask, project.columns, sectionId],
+  );
+
   useTaskViewShortcuts({
     layout: "list",
     selection: useBulkSelectionStore,
@@ -272,12 +317,10 @@ function ListView({
     onMove: moveTask,
     onToggleGroup: toggleSection,
     onToggleAllGroups: () => toggleAllSections(project.columns.map(sectionId)),
+    onExpandRow: expandTaskRow,
+    onCollapseRow: collapseTaskRow,
+    onCreateTaskInGroup: handleCreateTaskInGroup,
   });
-
-  const handleAddTask = useCallback((columnId: string) => {
-    setIsTaskModalOpen(true);
-    setActiveColumn(columnId);
-  }, []);
 
   if (!project?.columns) {
     return null;

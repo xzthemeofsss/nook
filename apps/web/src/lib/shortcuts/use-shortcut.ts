@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { SHORTCUTS, type ShortcutDefinition, type ShortcutId } from "./catalog";
+import { useCustomShortcutsStore } from "./custom-shortcuts";
 import { parseBinding } from "./key-combo";
 import { type ShortcutScope, shortcutRegistry } from "./registry";
 
@@ -19,17 +20,19 @@ export function useShortcut(
   });
 
   const definition: ShortcutDefinition = SHORTCUTS[id];
+  const customKeys = useCustomShortcutsStore((state) => state.overrides[id]);
+  const effectiveKeys = customKeys ?? definition.keys;
   const resolvedScope = scope ?? definition.scope ?? "global";
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || effectiveKeys.length === 0) return;
     return shortcutRegistry.register({
       id,
-      bindings: definition.keys.map(parseBinding),
+      bindings: effectiveKeys.map(parseBinding),
       scope: resolvedScope,
       allowInInput: definition.allowInInput,
       allowInPopup: definition.allowInPopup,
       handler: (event) => handlerRef.current(event),
     });
-  }, [definition, enabled, id, resolvedScope]);
+  }, [definition, effectiveKeys, enabled, id, resolvedScope]);
 }

@@ -3062,6 +3062,25 @@
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
 			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+		},
+		"shortcutsPage": {
+			"builtIn": "Built-in",
+			"cancel": "Cancel",
+			"conflictWarning": "Already used by {{actions}}. Replace it?",
+			"filterAll": "All",
+			"filterCustomized": "Customized",
+			"navLabel": "Keyboard shortcuts",
+			"noCustomized": "No customized shortcuts yet. Click any shortcut to rebind it.",
+			"noResults": "No shortcuts match your search.",
+			"pressNextKey": "then next key...",
+			"recordingHint": "Press keys...",
+			"replace": "Replace",
+			"resetAll": "Reset all",
+			"resetOne": "Reset to default",
+			"searchPlaceholder": "Search shortcuts by action or key...",
+			"subtitle": "Customize keyboard shortcuts to match your workflow. Changes are saved to this browser.",
+			"title": "Keyboard shortcuts",
+			"unbind": "Clear shortcut"
 		}
 	},
 	"navigation": {
@@ -3158,7 +3177,8 @@
 				"list": "Tavle og liste",
 				"inbox": "Indbakke",
 				"filters": "Filtre",
-				"editor": "Editor"
+				"editor": "Editor",
+				"calendar": "Calendar"
 			},
 			"items": {
 				"openCommandMenu": "Åbn kommandomenu",
@@ -3256,7 +3276,29 @@
 				"goToBoard": "Go to board",
 				"viewBoard": "Board view",
 				"viewCalendar": "Calendar view",
-				"viewList": "List view"
+				"viewList": "List view",
+				"archiveTask": "Archive task",
+				"calendarNext": "Next month",
+				"calendarPrevious": "Previous month",
+				"calendarToday": "Jump to today",
+				"createTaskInGroup": "Create task in current group",
+				"duplicateTask": "Duplicate task",
+				"goToMembers": "Go to members",
+				"goToShortcutsSettings": "Go to keyboard shortcuts",
+				"historyBack": "Navigate back",
+				"historyForward": "Navigate forward",
+				"nextTaskDetail": "Next task",
+				"previousTaskDetail": "Previous task",
+				"selectNextTask": "Extend selection down",
+				"selectPreviousTask": "Extend selection up",
+				"setPriorityHigh": "Set priority: High",
+				"setPriorityLow": "Set priority: Low",
+				"setPriorityMedium": "Set priority: Medium",
+				"setPriorityNone": "Set priority: No priority",
+				"setPriorityUrgent": "Set priority: Urgent",
+				"toggleTaskDetails": "Toggle properties sidebar",
+				"toggleTheme": "Toggle light/dark theme",
+				"unassignTask": "Unassign task"
 			},
 			"title": "Tastaturgenveje",
 			"searchPlaceholder": "Søg efter handling eller tast",
@@ -3265,7 +3307,9 @@
 			"noResults": "Ingen genveje matcher",
 			"then": "derefter",
 			"or": "eller",
-			"thenEllipsis": "derefter…"
+			"thenEllipsis": "derefter…",
+			"customize": "Customize",
+			"unbound": "Not set"
 		}
 	},
 	"notifications": {
@@ -4062,7 +4106,11 @@
 			"titleCopied": "Opgavetitel kopieret",
 			"markdownCopied": "Kopieret som Markdown",
 			"copyFailed": "Der kunne ikke kopieres til udklipsholderen.",
-			"pageUrlCopied": "Sidens URL kopieret"
+			"pageUrlCopied": "Sidens URL kopieret",
+			"archived": "Task archived",
+			"duplicated": "Task duplicated",
+			"priorityUpdated": "Priority updated",
+			"unassigned": "Unassigned"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} dag over forfald",

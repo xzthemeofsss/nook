@@ -66,6 +66,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({ canUpdateProjects: () => false }),
 }));
 vi.mock("../bulk-selection/bulk-toolbar", () => ({ default: () => null }));
+vi.mock("../shared/modals/create-task-modal", () => ({ default: () => null }));
 vi.mock("./column", () => ({
   default: ({
     column,

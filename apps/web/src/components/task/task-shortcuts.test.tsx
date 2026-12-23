@@ -16,9 +16,13 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   updateAssignee: vi.fn(),
   updateDueDate: vi.fn(),
+  updatePriority: vi.fn(),
+  updateStatus: vi.fn(),
+  duplicateTask: vi.fn(),
   writeText: vi.fn(),
   message: vi.fn(),
   error: vi.fn(),
+  canCreateTasks: vi.fn(),
   canUpdateTasks: vi.fn(),
   canAssignTasks: vi.fn(),
   canUpdateLabels: vi.fn(),
@@ -28,8 +32,20 @@ const mocks = vi.hoisted(() => ({
     title: "Fix login",
     description: "Steps to reproduce",
     dueDate: "2026-10-20T00:00:00.000Z",
+    status: "in-progress",
     userId: null,
   } as Record<string, unknown> | undefined,
+  projectTasks: {
+    columns: [
+      {
+        tasks: [
+          { id: "task-0", projectId: "project-1" },
+          { id: "task-1", projectId: "project-1" },
+          { id: "task-2", projectId: "project-1" },
+        ],
+      },
+    ],
+  },
   relations: [
     {
       id: "parent-link",
@@ -63,8 +79,20 @@ vi.mock("@/hooks/mutations/task/use-update-task-assignee", () => ({
 vi.mock("@/hooks/mutations/task/use-update-task-due-date", () => ({
   useUpdateTaskDueDate: () => ({ mutateAsync: mocks.updateDueDate }),
 }));
+vi.mock("@/hooks/mutations/task/use-update-task-status-priority", () => ({
+  useUpdateTaskPriority: () => ({ mutateAsync: mocks.updatePriority }),
+}));
+vi.mock("@/hooks/mutations/task/use-update-task-status", () => ({
+  useUpdateTaskStatus: () => ({ mutateAsync: mocks.updateStatus }),
+}));
+vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
+  useDuplicateTask: () => ({ mutate: mocks.duplicateTask }),
+}));
 vi.mock("@/hooks/queries/task/use-get-task", () => ({
   default: () => ({ data: mocks.task }),
+}));
+vi.mock("@/hooks/queries/task/use-get-tasks", () => ({
+  useGetTasks: () => ({ data: mocks.projectTasks }),
 }));
 vi.mock("@/hooks/queries/project/use-get-project", () => ({
   default: () => ({ data: { slug: "KAN" } }),
@@ -95,6 +123,7 @@ vi.mock("@/hooks/queries/task-relation/use-get-task-relations", () => ({
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
+    canCreateTasks: mocks.canCreateTasks,
     canUpdateTasks: mocks.canUpdateTasks,
     canAssignTasks: mocks.canAssignTasks,
     canUpdateLabels: mocks.canUpdateLabels,
@@ -129,11 +158,14 @@ function press(init: KeyboardEventInit) {
 }
 
 beforeEach(() => {
+  mocks.canCreateTasks.mockReturnValue(true);
   mocks.canUpdateTasks.mockReturnValue(true);
   mocks.canAssignTasks.mockReturnValue(true);
   mocks.canUpdateLabels.mockReturnValue(true);
   mocks.updateAssignee.mockResolvedValue({});
   mocks.updateDueDate.mockResolvedValue({});
+  mocks.updatePriority.mockResolvedValue({});
+  mocks.updateStatus.mockResolvedValue({});
   mocks.writeText.mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
@@ -294,5 +326,35 @@ describe("TaskShortcuts", () => {
 
     expect(onStatus).not.toHaveBeenCalled();
     expect(mocks.writeText).not.toHaveBeenCalled();
+  });
+
+  it("supports direct priorities 0-4, unassign, duplicate, archive, and j/k sibling navigation", async () => {
+    renderTaskShortcuts();
+
+    press({ key: "0", code: "Digit0" });
+    press({ key: "1", code: "Digit1" });
+    press({ key: "2", code: "Digit2" });
+    press({ key: "3", code: "Digit3" });
+    press({ key: "4", code: "Digit4" });
+    press({ key: "I", code: "KeyI", shiftKey: true });
+    press({ key: "d", code: "KeyD", ctrlKey: true });
+    press({ key: "Backspace", code: "Backspace", altKey: true });
+    press({ key: "j", code: "KeyJ" });
+    press({ key: "k", code: "KeyK" });
+    await act(async () => {});
+
+    expect(
+      mocks.updatePriority.mock.calls.map(([arg]) => arg.priority),
+    ).toEqual(["no-priority", "urgent", "high", "medium", "low"]);
+    expect(mocks.updateAssignee).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "task-1", userId: null }),
+    );
+    expect(mocks.duplicateTask).toHaveBeenCalledWith({ taskId: "task-1" });
+    expect(mocks.updateStatus).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "task-1", status: "archived" }),
+    );
+    expect(
+      mocks.navigate.mock.calls.map(([options]) => options.params.taskId),
+    ).toEqual(["task-2", "task-0"]);
   });
 });

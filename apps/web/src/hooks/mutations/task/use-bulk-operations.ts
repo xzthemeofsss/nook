@@ -75,7 +75,7 @@ export function useBulkOperations() {
       userId,
     }: {
       taskIds: string[];
-      userId: string;
+      userId: string | null;
     }) => {
       await bulkOperation({
         taskIds,

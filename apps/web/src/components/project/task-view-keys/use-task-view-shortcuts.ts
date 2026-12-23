@@ -32,6 +32,9 @@ type TaskViewShortcutsOptions = {
   onMove?: (taskId: string, overId: string, expectedGroupId?: string) => void;
   onToggleGroup?: (groupId: string) => void;
   onToggleAllGroups?: () => void;
+  onExpandRow?: (rowId: string) => void;
+  onCollapseRow?: (rowId: string) => void;
+  onCreateTaskInGroup?: (groupId: string) => void;
 };
 
 export function useTaskViewShortcuts({
@@ -45,6 +48,9 @@ export function useTaskViewShortcuts({
   onMove,
   onToggleGroup,
   onToggleAllGroups,
+  onExpandRow,
+  onCollapseRow,
+  onCreateTaskInGroup,
 }: TaskViewShortcutsOptions) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -73,7 +79,9 @@ export function useTaskViewShortcuts({
     focusTaskElement(taskId, true, rowId);
   };
 
-  const step = (direction: FocusDirection) => {
+  const resolveStep = (
+    direction: FocusDirection,
+  ): { taskId: string; rowId?: string } | null => {
     const groups = getGroups();
     const taskId = focused();
     if (layout === "list" && groups.some((group) => group.rows)) {
@@ -83,10 +91,24 @@ export function useTaskViewShortcuts({
         selection.getState().focusedTaskRowId,
         direction,
       );
-      if (next) focus(next.taskId, next.rowId);
-      return;
+      return next ? { taskId: next.taskId, rowId: next.rowId } : null;
     }
-    focus(stepFocus(groups, layout, taskId, direction));
+    const nextTaskId = stepFocus(groups, layout, taskId, direction);
+    return nextTaskId ? { taskId: nextTaskId } : null;
+  };
+
+  const step = (direction: FocusDirection) => {
+    const next = resolveStep(direction);
+    if (next) focus(next.taskId, next.rowId);
+  };
+
+  const stepSelect = (direction: "up" | "down") => {
+    const startingId = focused();
+    const next = resolveStep(direction);
+    if (!next) return;
+    focus(next.taskId, next.rowId);
+    const toSelect = startingId ? [startingId, next.taskId] : [next.taskId];
+    selection.getState().selectTasks(toSelect);
   };
 
   const move = (direction: MoveDirection) => {
@@ -106,13 +128,17 @@ export function useTaskViewShortcuts({
     requestAnimationFrame(() => focusTaskElement(taskId, true, rowId));
   };
 
-  const withFocusedGroup = (run: (group: TaskGroup) => void) => {
+  const findFocusedGroup = () => {
     const groups = getGroups().filter((group) => !group.collapsed);
     const rowId = selection.getState().focusedTaskRowId;
     const rowGroup =
       rowId &&
       groups.find((group) => group.rows?.some((row) => row.rowId === rowId));
-    const group = rowGroup || findTaskGroup(groups, focused())?.group;
+    return rowGroup || findTaskGroup(groups, focused())?.group || null;
+  };
+
+  const withFocusedGroup = (run: (group: TaskGroup) => void) => {
+    const group = findFocusedGroup();
     if (group) run(group);
   };
 
@@ -143,15 +169,49 @@ export function useTaskViewShortcuts({
   }, [enabled, selection]);
 
   const active = { enabled };
-  const board = { enabled: enabled && layout === "board" };
   const movable = { enabled: enabled && canMove && Boolean(onMove) };
   const boardMovable = { enabled: movable.enabled && layout === "board" };
   const grouped = { enabled: enabled && Boolean(onToggleGroup) };
 
   useShortcut("nextTask", () => step("down"), active);
   useShortcut("previousTask", () => step("up"), active);
-  useShortcut("focusRight", () => step("right"), board);
-  useShortcut("focusLeft", () => step("left"), board);
+  useShortcut("selectNextTask", () => stepSelect("down"), active);
+  useShortcut("selectPreviousTask", () => stepSelect("up"), active);
+  useShortcut(
+    "focusRight",
+    () => {
+      if (layout === "board") {
+        step("right");
+        return;
+      }
+      const rowId = selection.getState().focusedTaskRowId ?? focused();
+      if (rowId) onExpandRow?.(rowId);
+    },
+    { enabled: enabled && (layout === "board" || Boolean(onExpandRow)) },
+  );
+  useShortcut(
+    "focusLeft",
+    () => {
+      if (layout === "board") {
+        step("left");
+        return;
+      }
+      const rowId = selection.getState().focusedTaskRowId ?? focused();
+      if (rowId) onCollapseRow?.(rowId);
+    },
+    { enabled: enabled && (layout === "board" || Boolean(onCollapseRow)) },
+  );
+  useShortcut(
+    "createTaskInGroup",
+    () => {
+      const targetGroup =
+        findFocusedGroup() ??
+        getGroups().find((group) => !group.collapsed) ??
+        getGroups()[0];
+      if (targetGroup) onCreateTaskInGroup?.(targetGroup.id);
+    },
+    { enabled: enabled && Boolean(onCreateTaskInGroup) },
+  );
 
   useShortcut(
     "openFocusedTask",

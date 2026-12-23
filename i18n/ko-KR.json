@@ -3013,6 +3013,25 @@
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
 			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+		},
+		"shortcutsPage": {
+			"builtIn": "Built-in",
+			"cancel": "Cancel",
+			"conflictWarning": "Already used by {{actions}}. Replace it?",
+			"filterAll": "All",
+			"filterCustomized": "Customized",
+			"navLabel": "Keyboard shortcuts",
+			"noCustomized": "No customized shortcuts yet. Click any shortcut to rebind it.",
+			"noResults": "No shortcuts match your search.",
+			"pressNextKey": "then next key...",
+			"recordingHint": "Press keys...",
+			"replace": "Replace",
+			"resetAll": "Reset all",
+			"resetOne": "Reset to default",
+			"searchPlaceholder": "Search shortcuts by action or key...",
+			"subtitle": "Customize keyboard shortcuts to match your workflow. Changes are saved to this browser.",
+			"title": "Keyboard shortcuts",
+			"unbind": "Clear shortcut"
 		}
 	},
 	"navigation": {
@@ -3109,7 +3128,8 @@
 				"list": "보드와 목록",
 				"inbox": "받은 편지함",
 				"filters": "필터",
-				"editor": "에디터"
+				"editor": "에디터",
+				"calendar": "Calendar"
 			},
 			"items": {
 				"openCommandMenu": "명령 팔레트 열기",
@@ -3207,7 +3227,29 @@
 				"goToBoard": "Go to board",
 				"viewBoard": "Board view",
 				"viewCalendar": "Calendar view",
-				"viewList": "List view"
+				"viewList": "List view",
+				"archiveTask": "Archive task",
+				"calendarNext": "Next month",
+				"calendarPrevious": "Previous month",
+				"calendarToday": "Jump to today",
+				"createTaskInGroup": "Create task in current group",
+				"duplicateTask": "Duplicate task",
+				"goToMembers": "Go to members",
+				"goToShortcutsSettings": "Go to keyboard shortcuts",
+				"historyBack": "Navigate back",
+				"historyForward": "Navigate forward",
+				"nextTaskDetail": "Next task",
+				"previousTaskDetail": "Previous task",
+				"selectNextTask": "Extend selection down",
+				"selectPreviousTask": "Extend selection up",
+				"setPriorityHigh": "Set priority: High",
+				"setPriorityLow": "Set priority: Low",
+				"setPriorityMedium": "Set priority: Medium",
+				"setPriorityNone": "Set priority: No priority",
+				"setPriorityUrgent": "Set priority: Urgent",
+				"toggleTaskDetails": "Toggle properties sidebar",
+				"toggleTheme": "Toggle light/dark theme",
+				"unassignTask": "Unassign task"
 			},
 			"title": "키보드 단축키",
 			"searchPlaceholder": "작업 또는 키로 검색",
@@ -3215,7 +3257,9 @@
 			"noResults": "일치하는 단축키가 없습니다",
 			"then": "다음",
 			"or": "또는",
-			"thenEllipsis": "다음…"
+			"thenEllipsis": "다음…",
+			"customize": "Customize",
+			"unbound": "Not set"
 		}
 	},
 	"notifications": {
@@ -4007,7 +4051,11 @@
 			"titleCopied": "작업 제목을 복사했습니다",
 			"markdownCopied": "Markdown으로 복사했습니다",
 			"copyFailed": "클립보드에 복사하지 못했습니다.",
-			"pageUrlCopied": "페이지 URL을 복사했습니다"
+			"pageUrlCopied": "페이지 URL을 복사했습니다",
+			"archived": "Task archived",
+			"duplicated": "Task duplicated",
+			"priorityUpdated": "Priority updated",
+			"unassigned": "Unassigned"
 		},
 		"due": {
 			"overdueDays_other": "{{count}}일 지남",

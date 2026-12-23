@@ -13,6 +13,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { useCustomShortcutsStore } from "@/lib/shortcuts/custom-shortcuts";
 import { parseBinding } from "@/lib/shortcuts/key-combo";
 import { shortcutRegistry } from "@/lib/shortcuts/registry";
 import { ShortcutTestWrapper } from "@/lib/shortcuts/shortcut-test-wrapper";
@@ -30,12 +31,13 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  useCustomShortcutsStore.getState().resetAllShortcuts();
 });
 
-const renderPanel = () =>
+const renderPanel = (onCustomize?: () => void) =>
   render(
     <ShortcutTestWrapper>
-      <ShortcutsPanel />
+      <ShortcutsPanel onCustomize={onCustomize} />
     </ShortcutTestWrapper>,
   );
 
@@ -160,5 +162,22 @@ describe("ShortcutsPanel", () => {
     await act(async () => {});
     expect(search()).toHaveValue("inbox");
     expect(useShortcutsPanelStore.getState().open).toBe(true);
+  });
+
+  it("reflects custom/unbound shortcuts and triggers onCustomize from the header", async () => {
+    const onCustomize = vi.fn();
+    useCustomShortcutsStore.getState().unbindShortcut("createTask");
+    useShortcutsPanelStore.setState({ open: true });
+    renderPanel(onCustomize);
+
+    expect(
+      await screen.findByText("navigation:shortcuts.unbound"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "navigation:shortcuts.customize" }),
+    );
+    expect(onCustomize).toHaveBeenCalledTimes(1);
+    expect(useShortcutsPanelStore.getState().open).toBe(false);
   });
 });

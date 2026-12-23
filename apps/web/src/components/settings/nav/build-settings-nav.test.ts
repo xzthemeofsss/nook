@@ -112,6 +112,17 @@ describe("buildSettingsNav", () => {
     ).not.toContain("admin-overview");
   });
 
+  it("includes keyboard shortcuts right after preferences under account", () => {
+    expect(build().account.links.map((link) => link.id)).toEqual([
+      "information",
+      "preferences",
+      "shortcuts",
+      "notifications",
+      "security",
+      "developer",
+    ]);
+  });
+
   it("gives every project its own settings pages", () => {
     const nav = build({
       projects: [{ id: "p1", name: "Kaneo Web", icon: "Unknown" }],

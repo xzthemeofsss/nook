@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 
@@ -45,10 +46,15 @@ export default function CalendarToolbar({
           <Button
             variant="outline"
             size="xs"
-            className="min-h-11 touch-manipulation sm:min-h-0"
+            className="min-h-11 gap-1.5 touch-manipulation sm:min-h-0"
             onClick={onToday}
           >
-            {t("tasks:calendar.today")}
+            <span>{t("tasks:calendar.today")}</span>
+            <ShortcutKeys
+              id="calendarToday"
+              tone="muted"
+              className="hidden sm:inline-flex"
+            />
           </Button>
           <Button
             variant="outline"

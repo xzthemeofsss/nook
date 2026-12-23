@@ -3062,6 +3062,25 @@
 				"response": "Invalid response"
 			},
 			"save": "Save"
+		},
+		"shortcutsPage": {
+			"navLabel": "Keyboard shortcuts",
+			"title": "Keyboard shortcuts",
+			"subtitle": "Customize keyboard shortcuts to match your workflow. Changes are saved to this browser.",
+			"searchPlaceholder": "Search shortcuts by action or key...",
+			"filterAll": "All",
+			"filterCustomized": "Customized",
+			"resetAll": "Reset all",
+			"resetOne": "Reset to default",
+			"builtIn": "Built-in",
+			"unbind": "Clear shortcut",
+			"recordingHint": "Press keys...",
+			"pressNextKey": "then next key...",
+			"cancel": "Cancel",
+			"replace": "Replace",
+			"conflictWarning": "Already used by {{actions}}. Replace it?",
+			"noResults": "No shortcuts match your search.",
+			"noCustomized": "No customized shortcuts yet. Click any shortcut to rebind it."
 		}
 	},
 	"navigation": {
@@ -3158,7 +3177,8 @@
 				"list": "Board and list",
 				"inbox": "Inbox",
 				"filters": "Filters",
-				"editor": "Editor"
+				"editor": "Editor",
+				"calendar": "Calendar"
 			},
 			"items": {
 				"openCommandMenu": "Open command menu",
@@ -3256,7 +3276,29 @@
 				"editorNumberedList": "Numbered list",
 				"editorCodeBlock": "Code block",
 				"editorUndo": "Undo",
-				"editorRedo": "Redo"
+				"editorRedo": "Redo",
+				"toggleTheme": "Toggle light/dark theme",
+				"goToMembers": "Go to members",
+				"goToShortcutsSettings": "Go to keyboard shortcuts",
+				"historyBack": "Navigate back",
+				"historyForward": "Navigate forward",
+				"createTaskInGroup": "Create task in current group",
+				"unassignTask": "Unassign task",
+				"setPriorityNone": "Set priority: No priority",
+				"setPriorityUrgent": "Set priority: Urgent",
+				"setPriorityHigh": "Set priority: High",
+				"setPriorityMedium": "Set priority: Medium",
+				"setPriorityLow": "Set priority: Low",
+				"duplicateTask": "Duplicate task",
+				"archiveTask": "Archive task",
+				"toggleTaskDetails": "Toggle properties sidebar",
+				"nextTaskDetail": "Next task",
+				"previousTaskDetail": "Previous task",
+				"selectNextTask": "Extend selection down",
+				"selectPreviousTask": "Extend selection up",
+				"calendarToday": "Jump to today",
+				"calendarPrevious": "Previous month",
+				"calendarNext": "Next month"
 			},
 			"title": "Keyboard shortcuts",
 			"searchPlaceholder": "Search by action or key",
@@ -3265,7 +3307,9 @@
 			"noResults": "No shortcuts match",
 			"then": "then",
 			"or": "or",
-			"thenEllipsis": "then…"
+			"thenEllipsis": "then…",
+			"customize": "Customize",
+			"unbound": "Not set"
 		}
 	},
 	"notifications": {
@@ -4113,7 +4157,11 @@
 			"titleCopied": "Copied task title",
 			"markdownCopied": "Copied as Markdown",
 			"copyFailed": "Couldn't copy to the clipboard.",
-			"pageUrlCopied": "Copied page URL"
+			"pageUrlCopied": "Copied page URL",
+			"unassigned": "Unassigned",
+			"priorityUpdated": "Priority updated",
+			"duplicated": "Task duplicated",
+			"archived": "Task archived"
 		},
 		"rename": {
 			"title": "Rename task",

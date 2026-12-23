@@ -5,6 +5,7 @@ import {
   Code,
   CreditCard,
   Import,
+  Keyboard,
   KeyRound,
   LayoutDashboard,
   Puzzle,
@@ -153,6 +154,12 @@ export function buildSettingsNav({
           label: t("settings:preferences"),
           to: "/dashboard/settings/account/preferences",
           icon: SlidersHorizontal,
+        },
+        {
+          id: "shortcuts",
+          label: t("settings:shortcutsPage.navLabel"),
+          to: "/dashboard/settings/account/shortcuts",
+          icon: Keyboard,
         },
         {
           id: "notifications",

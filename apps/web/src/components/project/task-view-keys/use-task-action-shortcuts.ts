@@ -1,11 +1,15 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  ArchiveIcon,
   CalendarDaysIcon,
   CopyIcon,
   FileTextIcon,
+  FlagIcon,
+  GitBranchIcon,
   HashIcon,
   LinkIcon,
   type LucideIcon,
+  UserMinusIcon,
   UserRoundIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,15 +18,17 @@ import {
   useBulkRequestStore,
 } from "@/components/bulk-selection/bulk-request-store";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { generateBranchName } from "@/components/task/header/branch-name";
 import type getProjects from "@/fetchers/project/get-projects";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
+import { useDuplicateTask } from "@/hooks/mutations/task/use-duplicate-task";
+import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { generateLink } from "@/lib/generate-link";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
-import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import type { TaskSelectionStore } from "./task-selection";
@@ -37,11 +43,12 @@ const findTask = (project: ProjectWithTasks | undefined, taskId: string) =>
 
 type TaskActionShortcutOptions = {
   onRenameTask?: (task: Task) => void;
+  onCreateSubtask?: (task: Task) => void;
 };
 
 export function useTaskActionShortcuts(
   selection: TaskSelectionStore,
-  { onRenameTask }: TaskActionShortcutOptions = {},
+  { onRenameTask, onCreateSubtask }: TaskActionShortcutOptions = {},
 ) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -49,8 +56,14 @@ export function useTaskActionShortcuts(
   const project = useCachedProject();
   const { data: workspace } = useActiveWorkspace();
   const operations = useBulkOperations();
-  const { canUpdateTasks, canAssignTasks, canDeleteTasks, canUpdateLabels } =
-    useWorkspacePermission();
+  const { mutate: duplicateTask } = useDuplicateTask();
+  const {
+    canCreateTasks,
+    canUpdateTasks,
+    canAssignTasks,
+    canDeleteTasks,
+    canUpdateLabels,
+  } = useWorkspacePermission();
 
   const targets = () => {
     const { selectionTokens, focusedTaskId } = selection.getState();
@@ -112,14 +125,28 @@ export function useTaskActionShortcuts(
     return taskId ? findTask(project, taskId) : undefined;
   };
 
+  const setPriority = (priority: string) =>
+    void run(
+      (taskIds) => operations.bulkPriority({ taskIds, priority }),
+      () => t("tasks:shortcuts.priorityUpdated"),
+      FlagIcon,
+      t("tasks:bulk.updatePriorityError"),
+    );
+
   const view = { scope: "view" as const };
   const edit = { ...view, enabled: canUpdateTasks() };
+  const create = { ...view, enabled: canCreateTasks() };
   const assign = { ...view, enabled: canAssignTasks() };
   const labels = { ...view, enabled: canUpdateLabels() };
   const remove = { ...view, enabled: canDeleteTasks() };
 
   useShortcut("changeStatus", () => request("status"), edit);
   useShortcut("changePriority", () => request("priority"), edit);
+  useShortcut("setPriorityNone", () => setPriority("no-priority"), edit);
+  useShortcut("setPriorityUrgent", () => setPriority("urgent"), edit);
+  useShortcut("setPriorityHigh", () => setPriority("high"), edit);
+  useShortcut("setPriorityMedium", () => setPriority("medium"), edit);
+  useShortcut("setPriorityLow", () => setPriority("low"), edit);
   useShortcut("assignTask", () => request("assignee"), assign);
   useShortcut("changeLabels", () => request("labels"), labels);
   useShortcut("setDueDate", () => request("dueDate"), edit);
@@ -131,6 +158,36 @@ export function useTaskActionShortcuts(
       if (task) onRenameTask?.(task);
     },
     { ...view, enabled: canUpdateTasks() && Boolean(onRenameTask) },
+  );
+  useShortcut(
+    "createSubtask",
+    () => {
+      const task = singleTargetTask();
+      if (task) onCreateSubtask?.(task);
+    },
+    {
+      ...view,
+      enabled: canCreateTasks() && canUpdateTasks() && Boolean(onCreateSubtask),
+    },
+  );
+  useShortcut(
+    "duplicateTask",
+    () => {
+      const task = singleTargetTask();
+      if (task) duplicateTask({ taskId: task.id });
+    },
+    create,
+  );
+  useShortcut(
+    "archiveTask",
+    () =>
+      void run(
+        (taskIds) => operations.bulkArchive(taskIds),
+        () => t("tasks:shortcuts.archived"),
+        ArchiveIcon,
+        t("tasks:bulk.archiveError"),
+      ),
+    edit,
   );
 
   useShortcut(
@@ -144,6 +201,17 @@ export function useTaskActionShortcuts(
         t("tasks:bulk.assignError"),
       );
     },
+    assign,
+  );
+  useShortcut(
+    "unassignTask",
+    () =>
+      void run(
+        (taskIds) => operations.bulkAssign({ taskIds, userId: null }),
+        () => t("tasks:shortcuts.unassigned"),
+        UserMinusIcon,
+        t("tasks:bulk.assignError"),
+      ),
     assign,
   );
   useShortcut(
@@ -179,6 +247,25 @@ export function useTaskActionShortcuts(
         (task) =>
           void copy(task.title, t("tasks:shortcuts.titleCopied"), CopyIcon),
       ),
+    view,
+  );
+  useShortcut(
+    "copyBranchName",
+    () =>
+      withFocusedTask((task) => {
+        const branch = generateBranchName(
+          undefined,
+          project?.slug,
+          task.number,
+          task.title,
+        );
+        if (!branch) return;
+        void copy(
+          branch,
+          t("tasks:properties.taskBranchCopied"),
+          GitBranchIcon,
+        );
+      }),
     view,
   );
   useShortcut(

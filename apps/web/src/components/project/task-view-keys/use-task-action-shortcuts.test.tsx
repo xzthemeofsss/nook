@@ -18,12 +18,17 @@ const mocks = vi.hoisted(() => ({
   project: undefined as ProjectWithTasks | undefined,
   bulkAssign: vi.fn(),
   bulkDueDate: vi.fn(),
+  bulkPriority: vi.fn(),
+  bulkArchive: vi.fn(),
+  duplicateTask: vi.fn(),
   writeText: vi.fn(),
   message: vi.fn(),
   error: vi.fn(),
+  canCreateTasks: vi.fn(),
   canUpdateTasks: vi.fn(),
   canAssignTasks: vi.fn(),
   onRenameTask: vi.fn(),
+  onCreateSubtask: vi.fn(),
 }));
 
 vi.mock("@/hooks/queries/task/use-cached-project", () => ({
@@ -45,10 +50,16 @@ vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
   useBulkOperations: () => ({
     bulkAssign: mocks.bulkAssign,
     bulkDueDate: mocks.bulkDueDate,
+    bulkPriority: mocks.bulkPriority,
+    bulkArchive: mocks.bulkArchive,
   }),
+}));
+vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
+  useDuplicateTask: () => ({ mutate: mocks.duplicateTask }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
+    canCreateTasks: mocks.canCreateTasks,
     canUpdateTasks: mocks.canUpdateTasks,
     canAssignTasks: mocks.canAssignTasks,
     canDeleteTasks: () => true,
@@ -70,6 +81,7 @@ const task = (id: string, number: number, description?: string) => ({
 function Harness() {
   useTaskActionShortcuts(useBulkSelectionStore, {
     onRenameTask: mocks.onRenameTask,
+    onCreateSubtask: mocks.onCreateSubtask,
   });
   return null;
 }
@@ -79,10 +91,13 @@ const press = (init: KeyboardEventInit) =>
 const selection = () => useBulkSelectionStore.getState();
 
 beforeEach(() => {
+  mocks.canCreateTasks.mockReturnValue(true);
   mocks.canUpdateTasks.mockReturnValue(true);
   mocks.canAssignTasks.mockReturnValue(true);
   mocks.bulkAssign.mockResolvedValue(undefined);
   mocks.bulkDueDate.mockResolvedValue(undefined);
+  mocks.bulkPriority.mockResolvedValue(undefined);
+  mocks.bulkArchive.mockResolvedValue(undefined);
   mocks.writeText.mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
@@ -285,5 +300,46 @@ describe("useTaskActionShortcuts", () => {
     press({ key: "R", code: "KeyR", shiftKey: true });
 
     expect(mocks.onRenameTask).not.toHaveBeenCalled();
+  });
+
+  it("supports direct priority keys 0-4, unassign, archive, duplicate, copy branch, create subtask, and e rename", async () => {
+    act(() => selection().setFocusedTask("a"));
+
+    press({ key: "0", code: "Digit0" });
+    press({ key: "1", code: "Digit1" });
+    press({ key: "2", code: "Digit2" });
+    press({ key: "3", code: "Digit3" });
+    press({ key: "4", code: "Digit4" });
+    await act(async () => {});
+
+    expect(mocks.bulkPriority.mock.calls).toEqual([
+      [{ taskIds: ["a"], priority: "no-priority" }],
+      [{ taskIds: ["a"], priority: "urgent" }],
+      [{ taskIds: ["a"], priority: "high" }],
+      [{ taskIds: ["a"], priority: "medium" }],
+      [{ taskIds: ["a"], priority: "low" }],
+    ]);
+
+    press({ key: "I", code: "KeyI", shiftKey: true });
+    press({ key: "Backspace", code: "Backspace", altKey: true });
+    press({ key: "d", code: "KeyD", ctrlKey: true });
+    press({ key: ">", code: "Period", ctrlKey: true, shiftKey: true });
+    press({ key: "O", code: "KeyO", ctrlKey: true, shiftKey: true });
+    press({ key: "e", code: "KeyE" });
+    await act(async () => {});
+
+    expect(mocks.bulkAssign).toHaveBeenCalledWith({
+      taskIds: ["a"],
+      userId: null,
+    });
+    expect(mocks.bulkArchive).toHaveBeenCalledWith(["a"]);
+    expect(mocks.duplicateTask).toHaveBeenCalledWith({ taskId: "a" });
+    expect(mocks.writeText).toHaveBeenCalledWith("kan-1-task-1");
+    expect(mocks.onCreateSubtask).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "a" }),
+    );
+    expect(mocks.onRenameTask).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "a" }),
+    );
   });
 });

@@ -115,7 +115,13 @@ if (!rootElement.innerHTML) {
               <AppI18nProvider>
                 <ShortcutListener />
                 <App />
-                <ShortcutsPanel />
+                <ShortcutsPanel
+                  onCustomize={() =>
+                    void router.navigate({
+                      to: "/dashboard/settings/account/shortcuts",
+                    })
+                  }
+                />
                 <SequenceHint />
               </AppI18nProvider>
             </AuthProvider>

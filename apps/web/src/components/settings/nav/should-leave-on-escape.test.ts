@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { shouldLeaveOnEscape } from "@/components/settings/nav/should-leave-on-escape";
+import { shortcutRegistry } from "@/lib/shortcuts/registry";
 
 function escapeFrom(target: HTMLElement, init: KeyboardEventInit = {}) {
   const event = new KeyboardEvent("keydown", {
@@ -14,6 +15,7 @@ function escapeFrom(target: HTMLElement, init: KeyboardEventInit = {}) {
 
 afterEach(() => {
   document.body.innerHTML = "";
+  shortcutRegistry.reset();
 });
 
 describe("shouldLeaveOnEscape", () => {
@@ -141,5 +143,14 @@ describe("shouldLeaveOnEscape", () => {
         document,
       ),
     ).toBe(false);
+  });
+
+  it("does not leave on Escape while the shortcut registry is suspended", () => {
+    const release = shortcutRegistry.suspend();
+    expect(shouldLeaveOnEscape(escapeFrom(document.body), document)).toBe(
+      false,
+    );
+    release();
+    expect(shouldLeaveOnEscape(escapeFrom(document.body), document)).toBe(true);
   });
 });

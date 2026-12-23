@@ -1,7 +1,7 @@
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { type ReactNode, useCallback, useEffect } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCrumbSelect from "@/components/common/header/task-crumb-select";
 import Layout from "@/components/common/layout";
@@ -19,6 +19,7 @@ import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { getProjectUnavailableReason } from "@/lib/project-unavailable-reason";
+import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import ProjectUnavailable from "./project-unavailable";
 
 type TaskLayoutProps = {
@@ -48,8 +49,16 @@ export default function TaskLayout({
   });
   const { data: task } = useGetTask(taskId);
   const unavailableReason = getProjectUnavailableReason(projectError);
+  const [railVisible, setRailVisible] = useState(true);
 
   useProjectWebSocket(unavailableReason ? "" : projectId);
+  useShortcut(
+    "toggleTaskDetails",
+    () => setRailVisible((visible) => !visible),
+    {
+      enabled: !unavailableReason && Boolean(rail),
+    },
+  );
 
   const taskLabel =
     project?.slug && task?.number != null
@@ -174,7 +183,7 @@ export default function TaskLayout({
           )}
         </Layout.Content>
       </div>
-      {unavailableReason ? null : (
+      {unavailableReason || !railVisible ? null : (
         <div className="hidden border-border/80 border-l lg:flex lg:h-full lg:overflow-y-auto">
           {rail}
         </div>

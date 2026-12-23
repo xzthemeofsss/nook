@@ -38,7 +38,7 @@ export function parseBinding(input: string): Binding {
   return input.trim().split(/\s+/).map(parseCombo);
 }
 
-function codeKey(code: string) {
+export function codeKey(code: string) {
   if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
   if (/^Digit\d$/.test(code)) return code.slice(5);
   return CODE_KEYS[code];

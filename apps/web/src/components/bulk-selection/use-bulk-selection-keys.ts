@@ -3,6 +3,8 @@ import { isComposing } from "@/lib/is-composing";
 import {
   isEditableTarget,
   isInsideBlockingPopup,
+  matchesEffectiveShortcut,
+  shortcutRegistry,
 } from "@/lib/shortcuts/registry";
 
 export function isInsidePopup(target: EventTarget | null) {
@@ -22,14 +24,15 @@ export function useBulkSelectionKeys({
 }: Selection) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || isComposing(event)) return;
-      const target = event.target;
       if (
-        (event.metaKey || event.ctrlKey) &&
-        !event.altKey &&
-        !event.shiftKey &&
-        event.key.toLowerCase() === "a"
+        event.defaultPrevented ||
+        isComposing(event) ||
+        shortcutRegistry.isSuspended()
       ) {
+        return;
+      }
+      const target = event.target;
+      if (matchesEffectiveShortcut("selectAll", event)) {
         if (isEditableTarget(target) || isInsideBlockingPopup(target)) return;
         event.preventDefault();
         selectAll();

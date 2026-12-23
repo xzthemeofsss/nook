@@ -1,6 +1,12 @@
 import { isComposing } from "@/lib/is-composing";
-import type { ShortcutCategory } from "./catalog";
-import { type Binding, type KeyCombo, matchesCombo } from "./key-combo";
+import type { ShortcutCategory, ShortcutId } from "./catalog";
+import { getEffectiveKeys, useCustomShortcutsStore } from "./custom-shortcuts";
+import {
+  type Binding,
+  type KeyCombo,
+  matchesCombo,
+  parseBinding,
+} from "./key-combo";
 import { isMacPlatform } from "./platform";
 
 export type ShortcutScope = "global" | "view" | "task" | "overlay";
@@ -91,6 +97,7 @@ export function createShortcutRegistry(isMac: boolean, sequenceTimeout = 2000) {
   let pending: PendingKey | null = null;
   let pendingTimer: ReturnType<typeof setTimeout> | undefined;
   let listed: ListedShortcut[] = [];
+  let suspendedCount = 0;
 
   const notify = () => {
     for (const listener of listeners) listener();
@@ -131,6 +138,10 @@ export function createShortcutRegistry(isMac: boolean, sequenceTimeout = 2000) {
     binding[0].mod || binding[0].ctrl || binding[0].alt;
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (suspendedCount > 0) {
+      if (pending) setPending(null);
+      return false;
+    }
     if (event.defaultPrevented || isComposing(event)) return false;
     if (MODIFIER_KEYS.has(event.key)) return false;
 
@@ -247,9 +258,23 @@ export function createShortcutRegistry(isMac: boolean, sequenceTimeout = 2000) {
         listeners.delete(listener);
       };
     },
+    suspend() {
+      suspendedCount += 1;
+      if (pending) setPending(null);
+      else notify();
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        suspendedCount = Math.max(0, suspendedCount - 1);
+        notify();
+      };
+    },
+    isSuspended: () => suspendedCount > 0,
     reset() {
       entries.clear();
       listed = [];
+      suspendedCount = 0;
       setPending(null);
     },
   };
@@ -258,3 +283,18 @@ export function createShortcutRegistry(isMac: boolean, sequenceTimeout = 2000) {
 export type ShortcutRegistry = ReturnType<typeof createShortcutRegistry>;
 
 export const shortcutRegistry = createShortcutRegistry(isMacPlatform());
+
+export function matchesEffectiveShortcut(
+  id: ShortcutId,
+  event: KeyboardEvent,
+  isMac = isMacPlatform(),
+): boolean {
+  const keys = getEffectiveKeys(
+    id,
+    useCustomShortcutsStore.getState().overrides,
+  );
+  return keys.some((key) => {
+    const binding = parseBinding(key);
+    return binding.length === 1 && matchesCombo(binding[0], event, isMac);
+  });
+}

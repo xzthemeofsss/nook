@@ -23,6 +23,7 @@ import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toCalendarTasks } from "@/lib/calendar-tasks";
+import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { toast } from "@/lib/toast";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 
@@ -127,6 +128,10 @@ function RouteComponent() {
   const handleToday = useCallback(() => {
     setVisibleMonth(startOfMonth(new Date()));
   }, []);
+
+  useShortcut("calendarToday", handleToday);
+  useShortcut("calendarPrevious", handlePreviousMonth);
+  useShortcut("calendarNext", handleNextMonth);
 
   const handleOpenTask = useCallback(
     (nextTaskId: string) => {

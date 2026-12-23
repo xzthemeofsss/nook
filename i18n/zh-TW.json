@@ -3013,6 +3013,25 @@
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
 			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+		},
+		"shortcutsPage": {
+			"navLabel": "鍵盤快速鍵",
+			"title": "鍵盤快速鍵",
+			"subtitle": "自訂符合工作流程的鍵盤快速鍵，變更會自動儲存在此瀏覽器中。",
+			"searchPlaceholder": "依動作或按鍵搜尋快速鍵...",
+			"filterAll": "全部",
+			"filterCustomized": "已自訂",
+			"resetAll": "全部重設",
+			"resetOne": "恢復預設",
+			"builtIn": "內建",
+			"unbind": "清除快速鍵",
+			"recordingHint": "請按下按鍵...",
+			"pressNextKey": "接著按下一個鍵...",
+			"cancel": "取消",
+			"replace": "取代",
+			"conflictWarning": "已被「{{actions}}」使用，是否取代？",
+			"noResults": "沒有符合搜尋條件的快速鍵。",
+			"noCustomized": "尚未有自訂快速鍵。點擊任一快速鍵即可重新綁定。"
 		}
 	},
 	"navigation": {
@@ -3109,7 +3128,8 @@
 				"list": "看板與清單",
 				"inbox": "收件匣",
 				"filters": "篩選",
-				"editor": "編輯器"
+				"editor": "編輯器",
+				"calendar": "行事曆"
 			},
 			"items": {
 				"openCommandMenu": "開啟指令面板",
@@ -3207,7 +3227,29 @@
 				"editorNumberedList": "編號清單",
 				"editorCodeBlock": "程式碼區塊",
 				"editorUndo": "復原",
-				"editorRedo": "重做"
+				"editorRedo": "重做",
+				"toggleTheme": "切換淺色／深色主題",
+				"goToMembers": "前往成員",
+				"goToShortcutsSettings": "前往鍵盤快速鍵設定",
+				"historyBack": "返回上一頁",
+				"historyForward": "前往下一頁",
+				"createTaskInGroup": "在目前群組建立任務",
+				"unassignTask": "取消指派",
+				"setPriorityNone": "設定優先順序：無優先順序",
+				"setPriorityUrgent": "設定優先順序：緊急",
+				"setPriorityHigh": "設定優先順序：高",
+				"setPriorityMedium": "設定優先順序：中",
+				"setPriorityLow": "設定優先順序：低",
+				"duplicateTask": "複製任務",
+				"archiveTask": "封存任務",
+				"toggleTaskDetails": "顯示／隱藏屬性側邊欄",
+				"nextTaskDetail": "下一個任務",
+				"previousTaskDetail": "上一個任務",
+				"selectNextTask": "向下延伸選取",
+				"selectPreviousTask": "向上延伸選取",
+				"calendarToday": "跳至今天",
+				"calendarPrevious": "上一個月",
+				"calendarNext": "下一個月"
 			},
 			"title": "鍵盤快速鍵",
 			"searchPlaceholder": "依動作或按鍵搜尋",
@@ -3215,7 +3257,9 @@
 			"noResults": "沒有符合的快捷鍵",
 			"then": "然後",
 			"or": "或",
-			"thenEllipsis": "然後…"
+			"thenEllipsis": "然後…",
+			"customize": "自訂",
+			"unbound": "未設定"
 		}
 	},
 	"notifications": {
@@ -4022,7 +4066,11 @@
 			"titleCopied": "已複製任務標題",
 			"markdownCopied": "已複製為 Markdown",
 			"copyFailed": "無法複製到剪貼簿。",
-			"pageUrlCopied": "已複製頁面 URL"
+			"pageUrlCopied": "已複製頁面 URL",
+			"unassigned": "已取消指派",
+			"priorityUpdated": "已更新優先級",
+			"duplicated": "已複製任務",
+			"archived": "已封存任務"
 		},
 		"rename": {
 			"title": "重新命名任務",

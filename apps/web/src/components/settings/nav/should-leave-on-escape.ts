@@ -1,4 +1,5 @@
 import { isComposing } from "@/lib/is-composing";
+import { shortcutRegistry } from "@/lib/shortcuts/registry";
 
 // Escape belongs to whatever is open on top of the page (dialogs, menus,
 // selects, the mobile nav sheet) and to forms and controls; only a bare Escape on
@@ -31,6 +32,7 @@ function hasOpenOverlay(root: ParentNode) {
 
 export function shouldLeaveOnEscape(event: KeyboardEvent, root: ParentNode) {
   if (isComposing(event)) return false;
+  if (shortcutRegistry.isSuspended()) return false;
   if (event.key !== "Escape" || event.defaultPrevented) return false;
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
     return false;

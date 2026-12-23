@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BindingKeys } from "./binding-keys";
 
 type ShortcutRowProps = {
@@ -28,16 +29,24 @@ export function ShortcutRow({
   query,
   isHighlighted,
 }: ShortcutRowProps) {
+  const { t } = useTranslation();
+
   return (
     <li className="flex h-8 items-center justify-between gap-4 text-[13px] text-foreground/85">
       <span className="min-w-0 truncate">
         <HighlightedLabel label={label} query={query} />
       </span>
-      <BindingKeys
-        bindings={bindings}
-        size="md"
-        isHighlighted={isHighlighted ?? undefined}
-      />
+      {bindings.length === 0 ? (
+        <span className="shrink-0 text-muted-foreground text-xs">
+          {t("navigation:shortcuts.unbound")}
+        </span>
+      ) : (
+        <BindingKeys
+          bindings={bindings}
+          size="md"
+          isHighlighted={isHighlighted ?? undefined}
+        />
+      )}
     </li>
   );
 }

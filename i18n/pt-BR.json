@@ -3111,6 +3111,25 @@
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
 			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+		},
+		"shortcutsPage": {
+			"builtIn": "Built-in",
+			"cancel": "Cancel",
+			"conflictWarning": "Already used by {{actions}}. Replace it?",
+			"filterAll": "All",
+			"filterCustomized": "Customized",
+			"navLabel": "Keyboard shortcuts",
+			"noCustomized": "No customized shortcuts yet. Click any shortcut to rebind it.",
+			"noResults": "No shortcuts match your search.",
+			"pressNextKey": "then next key...",
+			"recordingHint": "Press keys...",
+			"replace": "Replace",
+			"resetAll": "Reset all",
+			"resetOne": "Reset to default",
+			"searchPlaceholder": "Search shortcuts by action or key...",
+			"subtitle": "Customize keyboard shortcuts to match your workflow. Changes are saved to this browser.",
+			"title": "Keyboard shortcuts",
+			"unbind": "Clear shortcut"
 		}
 	},
 	"navigation": {
@@ -3207,7 +3226,8 @@
 				"list": "Quadro e lista",
 				"inbox": "Caixa de entrada",
 				"filters": "Filtros",
-				"editor": "Editor"
+				"editor": "Editor",
+				"calendar": "Calendar"
 			},
 			"items": {
 				"openCommandMenu": "Abrir paleta de comandos",
@@ -3305,7 +3325,29 @@
 				"goToBoard": "Go to board",
 				"viewBoard": "Board view",
 				"viewCalendar": "Calendar view",
-				"viewList": "List view"
+				"viewList": "List view",
+				"archiveTask": "Archive task",
+				"calendarNext": "Next month",
+				"calendarPrevious": "Previous month",
+				"calendarToday": "Jump to today",
+				"createTaskInGroup": "Create task in current group",
+				"duplicateTask": "Duplicate task",
+				"goToMembers": "Go to members",
+				"goToShortcutsSettings": "Go to keyboard shortcuts",
+				"historyBack": "Navigate back",
+				"historyForward": "Navigate forward",
+				"nextTaskDetail": "Next task",
+				"previousTaskDetail": "Previous task",
+				"selectNextTask": "Extend selection down",
+				"selectPreviousTask": "Extend selection up",
+				"setPriorityHigh": "Set priority: High",
+				"setPriorityLow": "Set priority: Low",
+				"setPriorityMedium": "Set priority: Medium",
+				"setPriorityNone": "Set priority: No priority",
+				"setPriorityUrgent": "Set priority: Urgent",
+				"toggleTaskDetails": "Toggle properties sidebar",
+				"toggleTheme": "Toggle light/dark theme",
+				"unassignTask": "Unassign task"
 			},
 			"title": "Atalhos de teclado",
 			"searchPlaceholder": "Buscar por ação ou tecla",
@@ -3315,7 +3357,9 @@
 			"noResults": "Nenhum atalho corresponde",
 			"then": "depois",
 			"or": "ou",
-			"thenEllipsis": "depois…"
+			"thenEllipsis": "depois…",
+			"customize": "Customize",
+			"unbound": "Not set"
 		}
 	},
 	"notifications": {
@@ -4145,7 +4189,11 @@
 			"titleCopied": "Título da tarefa copiado",
 			"markdownCopied": "Copiado como Markdown",
 			"copyFailed": "Não foi possível copiar para a área de transferência.",
-			"pageUrlCopied": "URL da página copiada"
+			"pageUrlCopied": "URL da página copiada",
+			"archived": "Task archived",
+			"duplicated": "Task duplicated",
+			"priorityUpdated": "Priority updated",
+			"unassigned": "Unassigned"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} d de atraso",

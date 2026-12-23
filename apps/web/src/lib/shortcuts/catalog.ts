@@ -8,6 +8,7 @@ export type ShortcutCategory =
   | "tasks"
   | "list"
   | "inbox"
+  | "calendar"
   | "filters"
   | "editor";
 
@@ -40,7 +41,6 @@ export const SHORTCUTS = {
     keys: ["mod+f"],
     category: "general",
     scope: "view",
-    handledElsewhere: true,
   },
   openShortcuts: {
     keys: ["?", "mod+/"],
@@ -50,6 +50,7 @@ export const SHORTCUTS = {
   submit: { keys: ["mod+enter"], category: "general", handledElsewhere: true },
   back: { keys: ["escape"], category: "general", handledElsewhere: true },
   switchWorkspace: { keys: ["o w"], category: "general" },
+  toggleTheme: { keys: ["alt+shift+t"], category: "general" },
   logOut: { keys: ["alt+shift+q"], category: "general" },
   showDisplayOptions: { keys: ["shift+v"], category: "general", scope: "view" },
   dismissToasts: { keys: ["mod+alt+x"], category: "general" },
@@ -60,7 +61,11 @@ export const SHORTCUTS = {
   goToMyTasks: { keys: ["g m"], category: "navigation" },
   goToProjects: { keys: ["g p"], category: "navigation" },
   goToBoard: { keys: ["g b"], category: "navigation" },
-  goToSettings: { keys: ["g s"], category: "navigation" },
+  goToMembers: { keys: ["g t"], category: "navigation" },
+  goToSettings: { keys: ["g s", "mod+,"], category: "navigation" },
+  goToShortcutsSettings: { keys: ["g k"], category: "navigation" },
+  historyBack: { keys: ["mod+["], category: "navigation" },
+  historyForward: { keys: ["mod+]"], category: "navigation" },
   goToProject: {
     keys: projectDigits,
     category: "navigation",
@@ -70,6 +75,7 @@ export const SHORTCUTS = {
   openProject: { keys: ["o p"], category: "navigation" },
 
   createTask: { keys: ["c"], category: "create" },
+  createTaskInGroup: { keys: ["shift+c"], category: "create", scope: "view" },
   createProject: { keys: ["n p"], category: "create" },
 
   toggleLayout: { keys: ["mod+b"], category: "views", scope: "view" },
@@ -79,16 +85,27 @@ export const SHORTCUTS = {
 
   changeStatus: { keys: ["s"], category: "tasks", scope: "task" },
   changePriority: { keys: ["p"], category: "tasks", scope: "task" },
+  setPriorityNone: { keys: ["0"], category: "tasks", scope: "task" },
+  setPriorityUrgent: { keys: ["1"], category: "tasks", scope: "task" },
+  setPriorityHigh: { keys: ["2"], category: "tasks", scope: "task" },
+  setPriorityMedium: { keys: ["3"], category: "tasks", scope: "task" },
+  setPriorityLow: { keys: ["4"], category: "tasks", scope: "task" },
   assignTask: { keys: ["a"], category: "tasks", scope: "task" },
   assignToMe: { keys: ["i"], category: "tasks", scope: "task" },
+  unassignTask: { keys: ["shift+i"], category: "tasks", scope: "task" },
   changeLabels: { keys: ["l"], category: "tasks", scope: "task" },
   setDueDate: { keys: ["shift+d"], category: "tasks", scope: "task" },
   removeDueDate: { keys: ["mod+shift+d"], category: "tasks", scope: "task" },
-  renameTask: { keys: ["shift+r"], category: "tasks", scope: "task" },
+  renameTask: { keys: ["shift+r", "e"], category: "tasks", scope: "task" },
   editDescription: { keys: ["ctrl+shift+i"], category: "tasks", scope: "task" },
   commentOnTask: { keys: ["ctrl+m"], category: "tasks", scope: "task" },
+  duplicateTask: { keys: ["mod+d"], category: "tasks", scope: "task" },
   moveToProject: { keys: ["mod+shift+m"], category: "tasks", scope: "task" },
+  archiveTask: { keys: ["alt+backspace"], category: "tasks", scope: "task" },
   deleteTask: { keys: ["mod+backspace"], category: "tasks", scope: "task" },
+  toggleTaskDetails: { keys: ["mod+i"], category: "tasks", scope: "task" },
+  nextTaskDetail: { keys: ["j"], category: "tasks", scope: "task" },
+  previousTaskDetail: { keys: ["k"], category: "tasks", scope: "task" },
   createSubtask: { keys: ["mod+shift+o"], category: "tasks", scope: "task" },
   setParent: { keys: ["mod+shift+p"], category: "tasks", scope: "task" },
   openParent: { keys: ["mod+shift+arrowup"], category: "tasks", scope: "task" },
@@ -110,8 +127,18 @@ export const SHORTCUTS = {
 
   openFocusedTask: { keys: ["enter"], category: "list", scope: "view" },
   selectTask: { keys: ["x"], category: "list", scope: "view" },
+  selectNextTask: {
+    keys: ["shift+j", "shift+arrowdown"],
+    category: "list",
+    scope: "view",
+  },
+  selectPreviousTask: {
+    keys: ["shift+k", "shift+arrowup"],
+    category: "list",
+    scope: "view",
+  },
   selectGroup: { keys: ["mod+alt+a"], category: "list", scope: "view" },
-  selectAll: { keys: ["mod+a"], category: "list", handledElsewhere: true },
+  selectAll: { keys: ["mod+a"], category: "list", scope: "view" },
   clearSelection: {
     keys: ["escape"],
     category: "list",
@@ -149,6 +176,18 @@ export const SHORTCUTS = {
   markAllNotificationsRead: {
     keys: ["alt+u"],
     category: "inbox",
+    scope: "view",
+  },
+
+  calendarToday: { keys: ["t"], category: "calendar", scope: "view" },
+  calendarPrevious: {
+    keys: ["arrowleft", "k"],
+    category: "calendar",
+    scope: "view",
+  },
+  calendarNext: {
+    keys: ["arrowright", "j"],
+    category: "calendar",
     scope: "view",
   },
 
@@ -191,6 +230,7 @@ export const SHORTCUT_CATEGORIES: readonly ShortcutCategory[] = [
   "tasks",
   "list",
   "inbox",
+  "calendar",
   "filters",
   "editor",
 ];

@@ -3013,6 +3013,25 @@
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
 			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+		},
+		"shortcutsPage": {
+			"builtIn": "Built-in",
+			"cancel": "Cancel",
+			"conflictWarning": "Already used by {{actions}}. Replace it?",
+			"filterAll": "All",
+			"filterCustomized": "Customized",
+			"navLabel": "Keyboard shortcuts",
+			"noCustomized": "No customized shortcuts yet. Click any shortcut to rebind it.",
+			"noResults": "No shortcuts match your search.",
+			"pressNextKey": "then next key...",
+			"recordingHint": "Press keys...",
+			"replace": "Replace",
+			"resetAll": "Reset all",
+			"resetOne": "Reset to default",
+			"searchPlaceholder": "Search shortcuts by action or key...",
+			"subtitle": "Customize keyboard shortcuts to match your workflow. Changes are saved to this browser.",
+			"title": "Keyboard shortcuts",
+			"unbind": "Clear shortcut"
 		}
 	},
 	"navigation": {
@@ -3109,7 +3128,8 @@
 				"list": "Bảng và danh sách",
 				"inbox": "Hộp thư đến",
 				"filters": "Bộ lọc",
-				"editor": "Trình soạn thảo"
+				"editor": "Trình soạn thảo",
+				"calendar": "Calendar"
 			},
 			"items": {
 				"openCommandMenu": "Mở bảng lệnh",
@@ -3207,7 +3227,29 @@
 				"goToBoard": "Go to board",
 				"viewBoard": "Board view",
 				"viewCalendar": "Calendar view",
-				"viewList": "List view"
+				"viewList": "List view",
+				"archiveTask": "Archive task",
+				"calendarNext": "Next month",
+				"calendarPrevious": "Previous month",
+				"calendarToday": "Jump to today",
+				"createTaskInGroup": "Create task in current group",
+				"duplicateTask": "Duplicate task",
+				"goToMembers": "Go to members",
+				"goToShortcutsSettings": "Go to keyboard shortcuts",
+				"historyBack": "Navigate back",
+				"historyForward": "Navigate forward",
+				"nextTaskDetail": "Next task",
+				"previousTaskDetail": "Previous task",
+				"selectNextTask": "Extend selection down",
+				"selectPreviousTask": "Extend selection up",
+				"setPriorityHigh": "Set priority: High",
+				"setPriorityLow": "Set priority: Low",
+				"setPriorityMedium": "Set priority: Medium",
+				"setPriorityNone": "Set priority: No priority",
+				"setPriorityUrgent": "Set priority: Urgent",
+				"toggleTaskDetails": "Toggle properties sidebar",
+				"toggleTheme": "Toggle light/dark theme",
+				"unassignTask": "Unassign task"
 			},
 			"title": "Phím tắt",
 			"searchPlaceholder": "Tìm theo thao tác hoặc phím",
@@ -3215,7 +3257,9 @@
 			"noResults": "Không có phím tắt phù hợp",
 			"then": "rồi",
 			"or": "hoặc",
-			"thenEllipsis": "rồi…"
+			"thenEllipsis": "rồi…",
+			"customize": "Customize",
+			"unbound": "Not set"
 		}
 	},
 	"notifications": {
@@ -4007,7 +4051,11 @@
 			"titleCopied": "Đã sao chép tiêu đề công việc",
 			"markdownCopied": "Đã sao chép dưới dạng Markdown",
 			"copyFailed": "Không thể sao chép vào bộ nhớ tạm.",
-			"pageUrlCopied": "Đã sao chép URL trang"
+			"pageUrlCopied": "Đã sao chép URL trang",
+			"archived": "Task archived",
+			"duplicated": "Task duplicated",
+			"priorityUpdated": "Priority updated",
+			"unassigned": "Unassigned"
 		},
 		"due": {
 			"overdueDays_other": "Quá hạn {{count}} ngày",

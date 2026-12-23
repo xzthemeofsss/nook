@@ -15,6 +15,7 @@ import {
   SHORTCUTS,
   type ShortcutId,
 } from "@/lib/shortcuts/catalog";
+import { useCustomShortcutsStore } from "@/lib/shortcuts/custom-shortcuts";
 import {
   type ListedShortcut,
   shortcutRegistry,
@@ -29,10 +30,15 @@ import { useShortcutsPanelStore } from "./shortcuts-panel-store";
 const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ShortcutId[];
 const NO_LISTED: ListedShortcut[] = [];
 
-export function ShortcutsPanel() {
+type ShortcutsPanelProps = {
+  onCustomize?: () => void;
+};
+
+export function ShortcutsPanel({ onCustomize }: ShortcutsPanelProps = {}) {
   const { t } = useTranslation();
   const open = useShortcutsPanelStore((state) => state.open);
   const setOpen = useShortcutsPanelStore((state) => state.setOpen);
+  const overrides = useCustomShortcutsStore((state) => state.overrides);
   const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -56,7 +62,8 @@ export function ShortcutsPanel() {
         (id) => ({
           id,
           label: t(`navigation:shortcuts.items.${id}`),
-          bindings: shortcutBindings(id),
+          bindings:
+            overrides[id] !== undefined ? overrides[id] : shortcutBindings(id),
         }),
       ),
       ...listed
@@ -95,17 +102,32 @@ export function ShortcutsPanel() {
           <DialogTitle className="font-semibold text-sm">
             {t("navigation:shortcuts.title")}
           </DialogTitle>
-          <DialogClose
-            render={
+          <div className="flex items-center gap-1">
+            {onCustomize && (
               <Button
                 variant="ghost"
-                size="icon-sm"
-                aria-label={t("common:actions.close")}
-              />
-            }
-          >
-            <X />
-          </DialogClose>
+                size="xs"
+                className="text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  setOpen(false);
+                  onCustomize();
+                }}
+              >
+                {t("navigation:shortcuts.customize")}
+              </Button>
+            )}
+            <DialogClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("common:actions.close")}
+                />
+              }
+            >
+              <X />
+            </DialogClose>
+          </div>
         </div>
         <div
           className={cn(

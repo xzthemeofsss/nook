@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { shortcutRegistry } from "@/lib/shortcuts/registry";
+import { ShortcutTestWrapper } from "@/lib/shortcuts/shortcut-test-wrapper";
 import TaskLayout from "./task-layout";
 
 const mocks = vi.hoisted(() => ({
@@ -52,16 +54,19 @@ vi.mock("@/hooks/use-project-websocket", () => ({
 
 afterEach(() => {
   cleanup();
+  shortcutRegistry.reset();
   mocks.canGoBack = true;
   mocks.back.mockReset();
   mocks.navigate.mockReset();
 });
 
-function renderLayout(children?: ReactNode) {
+function renderLayout(children?: ReactNode, rail?: ReactNode) {
   return render(
-    <TaskLayout taskId="t1" projectId="p1" workspaceId="w1">
-      {children ?? <div>Task body</div>}
-    </TaskLayout>,
+    <ShortcutTestWrapper>
+      <TaskLayout taskId="t1" projectId="p1" workspaceId="w1" rail={rail}>
+        {children ?? <div>Task body</div>}
+      </TaskLayout>
+    </ShortcutTestWrapper>,
   );
 }
 
@@ -105,5 +110,25 @@ describe("TaskLayout back navigation", () => {
 
     expect(mocks.back).not.toHaveBeenCalled();
     expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it("toggles the properties rail with Mod+I", () => {
+    renderLayout(<div>Task body</div>, <div>Properties rail</div>);
+
+    expect(screen.getByText("Properties rail")).toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, {
+      key: "i",
+      code: "KeyI",
+      ctrlKey: true,
+    });
+    expect(screen.queryByText("Properties rail")).toBeNull();
+
+    fireEvent.keyDown(document.body, {
+      key: "i",
+      code: "KeyI",
+      ctrlKey: true,
+    });
+    expect(screen.getByText("Properties rail")).toBeInTheDocument();
   });
 });
