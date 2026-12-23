@@ -36,7 +36,7 @@ export function CreateTaskStatusPicker({
         <button
           type="button"
           disabled={disabled}
-          className="flex max-w-full items-center gap-1.5 rounded-md border border-border bg-accent/50 px-2.5 py-1.5 font-medium text-foreground text-xs enabled:hover:bg-accent disabled:opacity-50"
+          className="inline-flex h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-secondary/85 px-2.5 font-medium text-foreground text-xs transition-colors enabled:hover:bg-accent disabled:opacity-50 [&_svg]:size-3.5"
         >
           <span className="sr-only">{t("tasks:status.label")}</span>
           {getColumnIcon(

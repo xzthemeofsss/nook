@@ -150,19 +150,22 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md" showCloseButton={false}>
-        <DialogHeader className="px-3 pt-4 pb-1 gap-1.5">
+      <DialogContent
+        className="max-w-md gap-0 overflow-hidden rounded-2xl border-border/80 bg-popover p-0 shadow-2xl"
+        showCloseButton
+      >
+        <DialogHeader className="px-4 pt-3.5 pb-1.5 gap-1.5">
           <DialogTitle className="sr-only">
             {t("common:modals.createProject.title")}
           </DialogTitle>
           <Breadcrumb>
-            <BreadcrumbList className="gap-1 text-xs">
-              <BreadcrumbItem className="text-muted-foreground font-medium tracking-wide">
+            <BreadcrumbList className="gap-1.5 text-xs">
+              <BreadcrumbItem className="inline-flex h-6 items-center rounded-full border border-border/60 bg-secondary/85 px-2.5 font-medium tracking-wide text-foreground">
                 {workspace?.name?.toUpperCase() ||
                   t("common:modals.createProject.workspaceFallback")}
               </BreadcrumbItem>
-              <BreadcrumbSeparator className="[&>svg]:size-3.5" />
-              <BreadcrumbItem className="text-foreground font-medium">
+              <BreadcrumbSeparator className="text-muted-foreground/60 [&>svg]:size-3" />
+              <BreadcrumbItem className="text-muted-foreground font-medium">
                 {t("common:modals.createProject.breadcrumbNew")}
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -173,7 +176,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-6 px-3 pt-2">
+          <div className="space-y-4 px-4 pt-1">
             <ProjectIconPicker
               variant="icon"
               align="start"
@@ -192,15 +195,15 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
               onChange={handleNameChange}
               autoFocus
               placeholder={t("common:modals.createProject.projectName")}
-              className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-2 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground [&_[data-slot=input]]:outline-none"
+              className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-1 [&_[data-slot=input]]:text-[18px] [&_[data-slot=input]]:leading-[24px] [&_[data-slot=input]]:font-medium [&_[data-slot=input]]:tracking-[-0.01em] [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:placeholder:text-muted-foreground/65 [&_[data-slot=input]]:outline-none"
               required
             />
           </div>
 
-          <div className="space-y-3 px-3">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border">
+          <div className="space-y-2.5 px-4">
+            <div className="flex items-center gap-3 rounded-xl border border-border/75 bg-secondary/50 p-2.5">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground">
+                <span className="text-xs font-medium text-muted-foreground">
                   {t("common:modals.createProject.keyLabel")}
                 </span>
                 <Input
@@ -209,11 +212,11 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="PRO"
                   maxLength={8}
-                  className="w-20 h-8 text-center font-semibold text-base sm:text-sm bg-background border-border rounded-lg transition-colors duration-150"
+                  className="h-7 w-20 rounded-md border-border bg-background text-center font-medium text-xs transition-colors duration-150"
                   required
                 />
               </div>
-              <div className="flex-1 text-xs text-muted-foreground opacity-80">
+              <div className="flex-1 text-xs text-muted-foreground/80">
                 {t("common:modals.createProject.keyHint", {
                   example: slug || "ABC",
                 })}
@@ -233,13 +236,13 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="border-t border-border/75 bg-popover px-4 py-2.5">
             <Button
               type="button"
               onClick={handleClose}
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="border-border text-foreground hover:bg-accent"
+              className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
             >
               {t("common:actions.cancel")}
             </Button>
@@ -248,7 +251,7 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
               disabled={!name.trim() || !slug.trim()}
               loading={isSubmitting}
               size="sm"
-              className="bg-primary hover:bg-primary/90  disabled:opacity-50"
+              className="h-7 rounded-full bg-primary px-3.5 text-xs font-medium hover:bg-primary/90 disabled:opacity-50"
             >
               {t("common:modals.createProject.createButton")}
             </Button>

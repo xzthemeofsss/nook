@@ -800,23 +800,31 @@ function CreateTaskModalContent({
   // shortcut after the capability has changed).
   if (!canCreateTaskCapability) return null;
 
+  const chipClass = (active: boolean) =>
+    cn(
+      "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-secondary/85 px-2.5 text-xs font-medium transition-colors hover:bg-accent [&_svg]:size-3.5",
+      active
+        ? "text-foreground"
+        : "text-muted-foreground hover:text-foreground",
+    );
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="kaneo-create-task-modal max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
+        className="kaneo-create-task-modal max-w-[720px] max-h-[88vh] flex flex-col gap-0 overflow-hidden rounded-2xl border-border/80 bg-popover p-0 shadow-2xl"
         showCloseButton={false}
         instant={instant}
       >
-        <DialogHeader className="flex-shrink-0">
+        <DialogHeader className="flex-shrink-0 flex-row items-center justify-between gap-2 px-4 pt-3.5 pb-1.5">
           <DialogTitle asChild>
             <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="text-muted-foreground font-semibold tracking-wider text-sm">
+              <BreadcrumbList className="gap-1.5 text-xs">
+                <BreadcrumbItem className="inline-flex h-6 items-center rounded-full border border-border/60 bg-secondary/85 px-2.5 font-medium tracking-wide text-foreground text-xs">
                   {resolvedProject?.slug?.toUpperCase() ||
                     t("common:modals.createTask.breadcrumbTask")}
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem className="text-foreground font-medium text-sm">
+                <BreadcrumbSeparator className="text-muted-foreground/60 [&>svg]:size-3" />
+                <BreadcrumbItem className="font-medium text-muted-foreground text-xs">
                   {parentTaskId
                     ? t("tasks:subtasks.create")
                     : t("common:modals.createTask.title")}
@@ -824,18 +832,23 @@ function CreateTaskModalContent({
               </BreadcrumbList>
             </Breadcrumb>
           </DialogTitle>
+          <button
+            type="button"
+            aria-label={t("common:actions.close")}
+            onClick={() => handleOpenChange(false)}
+            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <X aria-hidden="true" className="size-3.5" />
+          </button>
           <DialogDescription className="sr-only">
             {t("common:modals.createTask.description")}
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col flex-1 min-h-0 space-y-6"
-        >
-          <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-3">
             {parentTaskTitle && (
-              <p className="text-sm text-muted-foreground">
+              <p className="mb-1 text-xs text-muted-foreground">
                 {t("tasks:subtasks.parentIndicator", {
                   title: parentTaskTitle,
                 })}
@@ -856,11 +869,11 @@ function CreateTaskModalContent({
               autoFocus
               placeholder={t("common:modals.createTask.taskTitlePlaceholder")}
               aria-label={t("common:modals.createTask.taskTitlePlaceholder")}
-              className="block w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-3 font-semibold text-2xl text-foreground leading-tight tracking-tight outline-none placeholder:text-muted-foreground"
+              className="block w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-1 font-medium text-[18px] leading-[24px] tracking-[-0.01em] text-foreground outline-none placeholder:text-muted-foreground/65"
               required
             />
 
-            <div className="min-h-[200px]">
+            <div className="mt-1 [&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[4.5rem]!">
               <TaskDescriptionEditor
                 key={editorVersion}
                 onChange={(value) => {
@@ -875,41 +888,36 @@ function CreateTaskModalContent({
             </div>
 
             {labels.length > 0 && (
-              <div className="flex flex-wrap mb-2">
+              <div className="mb-1.5 flex flex-wrap gap-1.5">
                 {labels.map((label) => (
                   <Badge
                     key={label.name}
                     color={label.color}
                     variant="outline"
-                    className="flex items-center gap-1 pl-3 cursor-pointer hover:bg-accent/50 transition-colors"
+                    className="flex h-6 cursor-pointer items-center gap-1 rounded-full pl-2.5 text-xs transition-colors hover:bg-accent/50"
                     onClick={() => removeLabel(label.name)}
                   >
                     <span
-                      className="inline-block w-2 h-2 mr-1.5 rounded-full"
+                      className="mr-1 inline-block size-2 rounded-full"
                       style={{
                         backgroundColor: resolveLabelColor(label.color),
                       }}
                     />
-                    <span className="max-w-20 truncate">{label.name}</span>
+                    <span className="max-w-24 truncate">{label.name}</span>
                   </Badge>
                 ))}
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 py-2">
+            <div className="flex flex-wrap items-center gap-1.5 pt-2">
               {!explicitProjectId && (
                 <Popover open={projectOpen} onOpenChange={setProjectOpen}>
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      className={cn(
-                        "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                        resolvedProjectId
-                          ? "bg-accent/30 text-foreground"
-                          : "text-muted-foreground",
-                      )}
+                      className={chipClass(Boolean(resolvedProjectId))}
                     >
-                      <FolderKanban className="w-3.5 h-3.5" />
+                      <FolderKanban className="size-3.5" />
                       <span>
                         {resolvedProject?.name ||
                           t("common:modals.createTask.selectProject")}
@@ -976,14 +984,9 @@ function CreateTaskModalContent({
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      startDate
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
+                    className={chipClass(Boolean(startDate))}
                   >
-                    <CalendarIcon className="w-3.5 h-3.5" />
+                    <CalendarIcon className="size-3.5" />
                     <span>
                       {startDate
                         ? formatDateMedium(startDate)
@@ -1011,12 +1014,7 @@ function CreateTaskModalContent({
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      priority !== "no-priority"
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
+                    className={chipClass(priority !== "no-priority")}
                   >
                     {getPriorityIcon(priority)}
                     <span>
@@ -1053,12 +1051,7 @@ function CreateTaskModalContent({
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      selectedUser
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
+                    className={chipClass(Boolean(selectedUser))}
                   >
                     {selectedUser ? (
                       <>
@@ -1164,14 +1157,9 @@ function CreateTaskModalContent({
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      dueDate || recurrence
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
+                    className={chipClass(Boolean(dueDate || recurrence))}
                   >
-                    <CalendarIcon className="w-3.5 h-3.5" />
+                    <CalendarIcon className="size-3.5" />
                     <span>
                       {dueDate
                         ? formatDateMedium(dueDate)
@@ -1206,14 +1194,9 @@ function CreateTaskModalContent({
                   <button
                     type="button"
                     disabled={!canAddTaskLabels}
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      labels.length > 0
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
+                    className={chipClass(labels.length > 0)}
                   >
-                    <Tag className="w-3.5 h-3.5" />
+                    <Tag className="size-3.5" />
                     <span>{t("common:modals.createTask.labels")}</span>
                   </button>
                 </PopoverTrigger>
@@ -1382,25 +1365,11 @@ function CreateTaskModalContent({
               {t("common:modals.createTask.statusChangedError")}
             </p>
           )}
-          <DialogFooter className="flex-shrink-0 border-t border-border bg-background px-6 py-4">
-            <div className="mr-auto flex items-center gap-2">
-              <Switch
-                id={createMoreId}
-                checked={createMore}
-                onCheckedChange={setCreateMore}
-              />
-              <label
-                htmlFor={createMoreId}
-                className="cursor-pointer text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {t("common:modals.createTask.createMore")}
-              </label>
-            </div>
-
+          <DialogFooter className="flex-shrink-0 items-center justify-end gap-2 border-t border-border/75 bg-popover px-4 py-2.5">
             {showMissingRequired && missingRequired.length > 0 && (
               <p
                 role="alert"
-                className="flex items-center gap-1.5 text-destructive-foreground text-xs"
+                className="mr-auto flex items-center gap-1.5 text-destructive-foreground text-xs"
               >
                 <CircleAlert aria-hidden="true" className="size-3.5" />
                 {t("tasks:customFields.missingRequired", {
@@ -1408,12 +1377,26 @@ function CreateTaskModalContent({
                 })}
               </p>
             )}
+            <div className="flex items-center gap-2 pe-1">
+              <Switch
+                id={createMoreId}
+                checked={createMore}
+                onCheckedChange={setCreateMore}
+              />
+              <label
+                htmlFor={createMoreId}
+                className="cursor-pointer text-xs text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t("common:modals.createTask.createMore")}
+              </label>
+            </div>
+
             <Button
               type="button"
               onClick={() => handleOpenChange(false)}
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="border-border text-foreground hover:bg-accent"
+              className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
             >
               {t("common:actions.cancel")}
             </Button>
@@ -1430,7 +1413,7 @@ function CreateTaskModalContent({
               }
               aria-busy={isPreparingDraft || isSubmitting}
               size="sm"
-              className="disabled:opacity-50"
+              className="h-7 rounded-full px-3.5 text-xs font-medium disabled:opacity-50"
             >
               {isPreparingDraft
                 ? t("activity:comment.editor.uploadingFile")
