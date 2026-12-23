@@ -21,13 +21,13 @@ export function CalendarDisplayOptions() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={wrapId} className="text-sm">
+        <label htmlFor={wrapId} className="text-[13px]">
           {t("tasks:calendar.wrapTaskTitles")}
         </label>
         <Switch id={wrapId} checked={wrap} onCheckedChange={setWrap} />
       </div>
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={allId} className="text-sm">
+        <label htmlFor={allId} className="text-[13px]">
           {t("tasks:calendar.showAllTasks")}
         </label>
         <Switch id={allId} checked={showAll} onCheckedChange={setShowAll} />

@@ -55,7 +55,7 @@ function RouteComponent() {
       <WorkspaceLayout title={t("workspace:home.pageTitle")}>
         <div className="h-full overflow-y-auto">
           <TrialExpiredCallout workspaceId={workspaceId} className="m-4" />
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-9 px-4 py-6 sm:px-6 sm:py-10 lg:px-10">
+          <div className="flex w-full flex-col gap-6 px-(--page-gutter) py-2">
             <header className="flex items-end justify-between gap-4">
               <div className="flex flex-col gap-1.5">
                 <p className="font-medium text-[13px] text-muted-foreground">
@@ -65,7 +65,7 @@ function RouteComponent() {
                     day: "numeric",
                   })}
                 </p>
-                <h1 className="font-semibold text-3xl text-foreground tracking-tight">
+                <h1 className="font-semibold text-2xl text-foreground tracking-tight">
                   {greetings[getDayPart()]}
                 </h1>
               </div>
@@ -98,7 +98,7 @@ function RouteComponent() {
               </p>
             )}
 
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
               <div className="flex min-w-0 flex-col gap-9">
                 <UpNext
                   tasks={assigned?.tasks}

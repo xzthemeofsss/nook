@@ -54,7 +54,7 @@ export function CardFieldToggles() {
           size="sm"
           pressed={field.pressed}
           onPressedChange={field.onPressedChange}
-          className="px-2.5 text-xs text-muted-foreground data-pressed:text-foreground"
+          className="rounded-md px-2 sm:h-6 sm:text-xs text-xs text-muted-foreground data-pressed:text-foreground"
         >
           {field.label}
         </Toggle>

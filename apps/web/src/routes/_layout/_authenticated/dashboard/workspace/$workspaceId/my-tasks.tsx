@@ -40,7 +40,7 @@ function RouteComponent() {
       <PageTitle title={t("workspace:myTasks.pageTitle")} />
       <WorkspaceLayout
         title={t("workspace:myTasks.pageTitle")}
-        headerActions={
+        toolbar={
           assigned?.tasks.length ? (
             <MyTasksGroupByToggle value={groupBy} onChange={setGroupBy} />
           ) : null
@@ -48,11 +48,11 @@ function RouteComponent() {
       >
         <div className="h-full overflow-y-auto">
           {isLoading ? (
-            <div className="flex flex-col px-4">
+            <div className="flex flex-col px-(--page-gutter)">
               {[1, 2, 3, 4].map((row) => (
                 <div
                   key={row}
-                  className="flex h-11 items-center gap-3 border-border/50 border-b px-1"
+                  className="flex h-11 items-center gap-3 px-(--row-inset)"
                 >
                   <Skeleton className="size-4 rounded-full" />
                   <Skeleton className="h-3.5 w-14" />

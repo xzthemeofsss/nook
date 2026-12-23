@@ -192,7 +192,7 @@ function RouteComponent() {
             : undefined
         }
       />
-      <div className="flex h-full min-h-0 flex-col bg-background">
+      <div className="flex h-full min-h-0 flex-col bg-canvas">
         <CalendarToolbar
           visibleMonth={visibleMonth}
           onPreviousMonth={handlePreviousMonth}

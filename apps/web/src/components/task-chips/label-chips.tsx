@@ -31,7 +31,7 @@ export function LabelChips({ task, workspaceId, max = 2 }: LabelChipsProps) {
         type="button"
         aria-label={t("tasks:popover.labels.editLabels")}
         title={sorted.map((label) => label.name).join(", ")}
-        className="group/labels inline-flex min-w-0 max-w-full cursor-pointer flex-wrap items-center gap-1 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-board-card-ring"
+        className="group/labels inline-flex min-w-0 max-w-full cursor-pointer flex-wrap in-data-[task-row-id]:flex-nowrap items-center gap-1 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-board-card-ring"
         {...stopCardEvents}
       >
         {visible.map((label) => (
@@ -39,7 +39,7 @@ export function LabelChips({ task, workspaceId, max = 2 }: LabelChipsProps) {
             key={label.id}
             className={cn(
               taskChipClass,
-              "max-w-36 gap-1.5 group-hover/labels:border-chip-border-hover group-hover/labels:bg-chip-hover group-data-popup-open/labels:border-chip-border-open group-data-popup-open/labels:bg-chip-open",
+              "max-w-36 shrink gap-1.5 group-hover/labels:border-chip-border-hover group-hover/labels:bg-chip-hover group-data-popup-open/labels:border-chip-border-open group-data-popup-open/labels:bg-chip-open",
             )}
           >
             <span

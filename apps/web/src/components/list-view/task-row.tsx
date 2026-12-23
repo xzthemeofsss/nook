@@ -23,7 +23,7 @@ import { useTaskHoverPrefetch } from "@/hooks/use-task-hover-prefetch";
 import { cn } from "@/lib/cn";
 import { isKeyboardFocus } from "@/lib/is-keyboard-focus";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
-import { isTaskCompleted } from "@/lib/due-date-status";
+import { isTaskCompleted, resolveTaskColumn } from "@/lib/due-date-status";
 import { toast } from "@/lib/toast";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
@@ -211,7 +211,7 @@ function TaskRow({
         // The indent and the toggle sit beside the draggable region rather
         // than inside it: dnd-kit gives its activator role="button", and a
         // button nested in one is an ambiguous control for assistive tech.
-        "group/row flex items-stretch border-b border-border/50 transition-colors duration-150 select-none",
+        "group/row flex items-stretch rounded-lg transition-colors duration-150 select-none",
         (isDragging || isTaskDragging) && "opacity-50",
         isTaskSelected &&
           "bg-accent/60 shadow-sm ring-1 ring-inset ring-ring/30",
@@ -221,7 +221,7 @@ function TaskRow({
       {showToggleColumn && (
         <div
           className={cn(
-            "flex shrink-0 items-center pl-3.5",
+            "flex shrink-0 items-center ps-(--row-inset)",
             isTaskSelected ? "bg-accent/45" : "group-hover/row:bg-accent/60",
           )}
         >
@@ -272,8 +272,8 @@ function TaskRow({
           <div
             onClick={handleClick}
             className={cn(
-              "group relative flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-3 pr-3.5 outline-none transition-colors",
-              showToggleColumn ? "pl-2" : "pl-3.5",
+              "group relative flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg pe-(--row-inset) outline-none transition-colors",
+              showToggleColumn ? "ps-2" : "ps-(--row-inset)",
               isTaskSelected ? "bg-accent/45" : "group-hover/row:bg-accent/60",
             )}
             data-task-id={task.id}
@@ -304,6 +304,11 @@ function TaskRow({
               task={task}
               projectSlug={projectSlug}
               workspaceId={workspace?.id ?? ""}
+              statusColumn={resolveTaskColumn(
+                task.status,
+                project?.columns ?? [],
+                task.columnId,
+              )}
               isCompleted={taskIsCompleted}
               assigneeName={assignee?.user?.name ?? task.assigneeName}
               assigneeImage={assignee?.user?.image}

@@ -1,10 +1,25 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { CircleCheck, House, Inbox, Mail, Puzzle, Users } from "lucide-react";
+import {
+  Box,
+  ChevronRight,
+  CircleCheck,
+  House,
+  Inbox,
+  Mail,
+  Puzzle,
+  Users,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -25,6 +40,42 @@ type NavItem = {
   count?: number;
   emphasizeCount?: boolean;
 };
+
+function NavItemRow({
+  item,
+  isActive,
+  onSelect,
+}: {
+  item: NavItem;
+  isActive: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        tooltip={item.title}
+        isActive={isActive}
+        size="default"
+        onClick={onSelect}
+      >
+        <item.icon aria-hidden />
+        <span>{item.title}</span>
+        {item.count ? (
+          <span
+            className={cn(
+              "ms-auto shrink-0 pe-0.5 text-xs tabular-nums",
+              item.emphasizeCount
+                ? "font-medium text-foreground"
+                : "font-medium text-muted-foreground",
+            )}
+          >
+            {item.count > 99 ? "99+" : item.count}
+          </span>
+        ) : null}
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
 
 export function NavMain() {
   const { t } = useTranslation();
@@ -47,8 +98,7 @@ export function NavMain() {
     (notification) => !notification.isRead,
   ).length;
 
-  const navItems: NavItem[] = [
-    { title: t("navigation:sidebar.home"), icon: House, url: homeUrl },
+  const personalItems: NavItem[] = [
     {
       title: t("navigation:sidebar.inbox"),
       icon: Inbox,
@@ -61,6 +111,15 @@ export function NavMain() {
       icon: CircleCheck,
       url: `${homeUrl}/my-tasks`,
       count: assignedTasks?.total,
+    },
+    { title: t("navigation:sidebar.home"), icon: House, url: homeUrl },
+  ];
+
+  const workspaceItems: NavItem[] = [
+    {
+      title: t("navigation:sidebar.projects"),
+      icon: Box,
+      url: `${homeUrl}/projects`,
     },
     {
       title: t("navigation:sidebar.members"),
@@ -78,7 +137,7 @@ export function NavMain() {
 
   // Invitations to other workspaces only matter while one is waiting.
   if (invitations.length > 0) {
-    navItems.push({
+    workspaceItems.push({
       title: t("navigation:sidebar.invitations"),
       icon: Mail,
       url: "/dashboard/invitations",
@@ -88,37 +147,49 @@ export function NavMain() {
   }
 
   return (
-    <SidebarGroup className="gap-1 p-2">
-      <SidebarGroupContent>
-        <SidebarMenu className="gap-0.5">
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.url}>
-              <SidebarMenuButton
-                tooltip={item.title}
+    <>
+      <SidebarGroup className="gap-1 px-1 py-0">
+        <SidebarGroupContent>
+          <SidebarMenu className="gap-px">
+            {personalItems.map((item) => (
+              <NavItemRow
+                key={item.url}
+                item={item}
                 isActive={pathname === item.url}
-                size="default"
-                className="h-8 text-sm"
-                onClick={() => navigate({ to: item.url })}
-              >
-                <item.icon aria-hidden />
-                <span>{item.title}</span>
-                {item.count ? (
-                  <span
-                    className={cn(
-                      "ml-auto flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] tabular-nums",
-                      item.emphasizeCount
-                        ? "bg-foreground font-semibold text-background"
-                        : "font-medium text-muted-foreground",
-                    )}
-                  >
-                    {item.count > 99 ? "99+" : item.count}
-                  </span>
-                ) : null}
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+                onSelect={() => navigate({ to: item.url })}
+              />
+            ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <Collapsible defaultOpen className="group/collapsible">
+        <SidebarGroup className="gap-0.5 px-1 pt-2 pb-0">
+          <CollapsibleTrigger
+            className="data-panel-open:[&_svg]:rotate-90"
+            render={
+              <SidebarGroupLabel className="h-7 cursor-pointer justify-start gap-1 px-2 text-xs font-medium text-sidebar-foreground/75 hover:text-sidebar-accent-foreground" />
+            }
+          >
+            <span>{t("navigation:sidebar.workspace")}</span>
+            <ChevronRight className="size-3 text-sidebar-foreground/60 transition-transform duration-200" />
+          </CollapsibleTrigger>
+          <CollapsiblePanel className="-m-0.5 p-0.5">
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-px">
+                {workspaceItems.map((item) => (
+                  <NavItemRow
+                    key={item.url}
+                    item={item}
+                    isActive={pathname === item.url}
+                    onSelect={() => navigate({ to: item.url })}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </CollapsiblePanel>
+        </SidebarGroup>
+      </Collapsible>
+    </>
   );
 }

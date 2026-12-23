@@ -13,9 +13,6 @@ type SettingsShellProps = {
   children: ReactNode;
 };
 
-// Settings swap the app sidebar for their own, but keep the app's frame
-// (sidebar width, inset panel, header height) so moving between the two
-// doesn't shift anything on screen.
 export function SettingsShell({ children }: SettingsShellProps) {
   const { sidebarDefaultOpen } = useUserPreferencesStore();
   const nav = useSettingsNav();
@@ -25,19 +22,22 @@ export function SettingsShell({ children }: SettingsShellProps) {
   useLeaveSettingsOnEscape(leave);
 
   return (
-    <div className="flex w-full bg-background">
+    <div className="flex h-svh w-full overflow-hidden bg-sidebar">
       <SidebarProvider
         defaultOpen={sidebarDefaultOpen}
+        className="h-svh min-h-0 overflow-hidden"
         style={
           {
-            "--sidebar-width": "calc(var(--spacing) * 60)",
+            "--sidebar-width": "var(--shell-sidebar-width)",
           } as CSSProperties
         }
       >
         <SettingsSidebar nav={nav} onLeave={leave} />
-        <SidebarInset className="m-2 flex flex-1 flex-col overflow-hidden rounded-xl border border-border/80 bg-background shadow-sm/5">
+        <SidebarInset className="overflow-hidden">
           <SettingsHeader breadcrumb={getSettingsBreadcrumb(nav, pathname)} />
-          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
+            {children}
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </div>

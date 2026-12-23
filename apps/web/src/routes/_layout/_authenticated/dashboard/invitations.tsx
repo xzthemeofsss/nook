@@ -11,11 +11,10 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
+import { PageHeader } from "@/components/common/page-chrome/page-header";
 import PageTitle from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Table,
   TableBody,
@@ -150,18 +149,11 @@ function InvitationsPage() {
     <>
       <PageTitle title={t("invitations:pageTitle")} />
       <Layout>
-        <Layout.Header>
-          <div className="flex items-center gap-1 w-full">
-            <SidebarTrigger className="-ml-1 h-6 w-6" />
-            <Separator
-              orientation="vertical"
-              className="mx-1.5 data-[orientation=vertical]:h-2.5"
-            />
-            <h1 className="text-xs text-card-foreground">
-              {t("invitations:pendingInvitations")}
-            </h1>
-          </div>
-        </Layout.Header>
+        <PageHeader>
+          <h1 className="truncate text-[13px] font-medium text-foreground">
+            {t("invitations:pendingInvitations")}
+          </h1>
+        </PageHeader>
         <Layout.Content>
           <div className="p-6 space-y-6">
             {isLoading ? (

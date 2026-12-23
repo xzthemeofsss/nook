@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import CommandPalette from "./index";
+import { useCreateTaskStore } from "./create-task-store";
 
 const m = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -47,7 +48,12 @@ vi.mock("@/lib/auth-client", () => ({
 }));
 vi.mock("@/components/search-command-menu", () => ({ default: () => null }));
 vi.mock("@/components/shared/modals/create-task-modal", () => ({
-  default: () => null,
+  default: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
+    open ? (
+      <button type="button" onClick={onClose}>
+        Close composer
+      </button>
+    ) : null,
 }));
 vi.mock("@/components/shared/modals/create-workspace-modal", () => ({
   default: () => null,
@@ -64,9 +70,22 @@ function openPalette() {
 describe("CommandPalette", () => {
   afterEach(() => {
     cleanup();
+    useCreateTaskStore.setState({ open: false });
     m.navigate.mockReset();
     m.workspace = { id: "workspace-1" };
     m.projects = [];
+  });
+
+  it("shares one composer between the sidebar action and create shortcut", () => {
+    render(<CommandPalette />);
+    act(() => useCreateTaskStore.getState().setOpen(true));
+    act(() => m.shortcuts.createTask());
+    fireEvent.click(screen.getByRole("button", { name: "Close composer" }));
+    expect(useCreateTaskStore.getState().open).toBe(false);
+    act(() => m.shortcuts.createTask());
+    expect(
+      screen.getByRole("button", { name: "Close composer" }),
+    ).toBeVisible();
   });
 
   it("opens the members page of the active workspace", async () => {

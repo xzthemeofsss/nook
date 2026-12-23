@@ -3222,7 +3222,8 @@
 			"home": "Главная",
 			"inbox": "Входящие",
 			"invitePeople": "Пригласить людей",
-			"myTasks": "Мои задачи"
+			"myTasks": "Мои задачи",
+			"workspace": "Workspace"
 		},
 		"projectList": {
 			"viewProject": "Открыть проект",
@@ -3419,6 +3420,10 @@
 			"thenEllipsis": "затем…",
 			"customize": "Customize",
 			"unbound": "Not set"
+		},
+		"tabs": {
+			"closeTab": "Close tab",
+			"newTab": "New tab"
 		}
 	},
 	"notifications": {
@@ -4499,7 +4504,8 @@
 			"projectStatus": {
 				"notStarted": "Не начат",
 				"complete": "Завершён",
-				"inProgress": "В работе"
+				"inProgress": "В работе",
+				"archived": "Archived"
 			},
 			"noDueDate": "Без срока",
 			"reorderHandle": "Изменить порядок проекта",
@@ -4511,6 +4517,51 @@
 				"noAccessTitle": "У вас нет доступа к этому проекту",
 				"notFoundDescription": "Этот проект не существует или был удалён.",
 				"notFoundTitle": "Проект не найден"
+			},
+			"columns": {
+				"createdAt": "Created",
+				"key": "Key",
+				"name": "Name",
+				"status": "Status",
+				"targetDate": "Target date",
+				"tasks": "Tasks"
+			},
+			"display": {
+				"ordering": "Ordering",
+				"properties": "Display properties",
+				"sortAscending": "Sort ascending",
+				"sortDescending": "Sort descending"
+			},
+			"emptyFilteredDescription": "Try adjusting your view or clearing active filters.",
+			"emptyFilteredTitle": "No matching projects",
+			"filters": {
+				"due": {
+					"all": "Any",
+					"noDueDate": "No target date",
+					"overdue": "Overdue",
+					"withDueDate": "Has target date"
+				},
+				"isOperator": "is",
+				"visibility": {
+					"all": "Any",
+					"private": "Private",
+					"public": "Public"
+				},
+				"visibilityLabel": "Visibility"
+			},
+			"resetFilters": "Reset filters",
+			"sort": {
+				"createdAt": "Created",
+				"dueDate": "Target date",
+				"manual": "Manual",
+				"name": "Name",
+				"progress": "Progress",
+				"status": "Status",
+				"tasks": "Tasks"
+			},
+			"views": {
+				"all": "All projects",
+				"label": "Project views"
 			}
 		},
 		"search": {

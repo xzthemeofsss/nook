@@ -1,39 +1,49 @@
-import {
-  closestCenter,
-  DndContext,
-  type DragEndEvent,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import {
-  restrictToParentElement,
-  restrictToVerticalAxis,
-} from "@dnd-kit/modifiers";
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import type { DragEndEvent } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Import, LayoutGrid, Plus } from "lucide-react";
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { Import, LayoutGrid, LinkIcon, Plus, Trash2Icon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TrialExpiredCallout } from "@/components/billing/trial-expired-callout";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
-import { ProjectIcon } from "@/components/project-icon/project-icon";
+import {
+  canManualReorderProjects,
+  countProjectsByTab,
+  DEFAULT_PROJECT_COLUMNS,
+  DEFAULT_PROJECT_FILTERS,
+  DEFAULT_PROJECT_SORT,
+  filterProjects,
+  type ProjectColumnKey,
+  type ProjectListFilters,
+  type ProjectListItem,
+  type ProjectSort,
+  type ProjectSortField,
+  type ProjectViewTab,
+  type ProjectVisibleColumns,
+  sortProjects,
+  toggleProjectSortColumn,
+} from "@/components/projects/project-list-model";
+import { ProjectsFilterBar } from "@/components/projects/projects-filter-bar";
+import {
+  ProjectsTable,
+  ProjectsTableSkeleton,
+} from "@/components/projects/projects-table";
+import {
+  ProjectsToolbarActions,
+  ProjectsViewTabs,
+} from "@/components/projects/projects-toolbar";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
-import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -43,25 +53,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import useDeleteProject from "@/hooks/mutations/project/use-delete-project";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useCanImport } from "@/hooks/use-can-import";
-import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
-import { formatDateMedium } from "@/lib/format";
-import { EASE_OUT_CSS } from "@/lib/motion";
+import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import { toast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/workspace/$workspaceId/projects",
@@ -69,69 +67,28 @@ export const Route = createFileRoute(
   component: RouteComponent,
 });
 
-function SortableProjectRow({
-  id,
-  canReorder,
-  onClick,
-  children,
-}: {
-  id: string;
-  canReorder: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  const {
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-    isSorting,
-  } = useSortable({
-    id,
-    disabled: !canReorder,
-    // The reorder already moves the row; animating the index change too
-    // replays the same move from a stale offset.
-    animateLayoutChanges: () => false,
-    // dnd-kit defaults to `ease`; this is the app's curve.
-    transition: { duration: 200, easing: EASE_OUT_CSS },
-  });
-
-  const style: CSSProperties = {
-    transform: CSS.Transform.toString(transform),
-    // Only while a drag is live, or the dropped row eases back from the drop
-    // point over a list that has already reordered.
-    transition: isSorting ? transition : undefined,
-  };
-
-  return (
-    // `listeners` without `attributes`: the latter puts role="button" and a tab
-    // stop on the row.
-    <TableRow
-      ref={setNodeRef}
-      style={style}
-      data-kaneo-sortable=""
-      className={cn(
-        "group/row cursor-pointer",
-        isDragging && "relative z-10 bg-muted shadow-md",
-      )}
-      onClick={onClick}
-      {...(canReorder ? listeners : {})}
-    >
-      {children}
-    </TableRow>
-  );
-}
-
 function RouteComponent() {
   const { t } = useTranslation();
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] =
+    useState<ProjectListItem | null>(null);
+  const [activeTab, setActiveTab] = useState<ProjectViewTab>("all");
+  const [filters, setFilters] = useState<ProjectListFilters>(
+    DEFAULT_PROJECT_FILTERS,
+  );
+  const [sort, setSort] = useState<ProjectSort>(DEFAULT_PROJECT_SORT);
+  const [columns, setColumns] = useState<ProjectVisibleColumns>(
+    DEFAULT_PROJECT_COLUMNS,
+  );
   const { workspaceId } = Route.useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: projects, isLoading } = useGetProjects({
     workspaceId,
+    includeArchived: true,
   });
   const reorderProjects = useReorderProjects();
+  const { mutateAsync: deleteProject } = useDeleteProject();
 
   // React state, not the query cache: dnd-kit clears its transforms with a
   // setState in the same handler, while a cache write notifies a task later,
@@ -139,11 +96,15 @@ function RouteComponent() {
   const [droppedOrder, setDroppedOrder] = useState<string[] | null>(null);
 
   const orderedProjects = useMemo(() => {
-    if (!projects || !droppedOrder) return projects;
+    const list = (projects ?? []).filter(
+      (project): project is ProjectListItem =>
+        Boolean(project?.id && project.statistics),
+    );
+    if (!droppedOrder) return list;
 
     const rank = new Map(droppedOrder.map((id, index) => [id, index]));
 
-    return [...projects].sort(
+    return [...list].sort(
       (a, b) =>
         (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
         (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER),
@@ -158,49 +119,73 @@ function RouteComponent() {
     }
   }, [projects, droppedOrder]);
 
-  const { canCreateProjects, canUpdateProjects } = useWorkspacePermission();
+  const { canCreateProjects, canUpdateProjects, canDeleteProjects } =
+    useWorkspacePermission();
   const canCreate = canCreateProjects();
+  const canDelete = canDeleteProjects();
   const { canImport } = useCanImport();
   // Matches the API, which gates /project/reorder on `project: ["update"]`
   // alone — not the create+update+delete bundle.
-  const canReorder = canUpdateProjects();
+  const canReorder =
+    canUpdateProjects() && canManualReorderProjects(activeTab, filters, sort);
 
-  // Below these thresholds the row is still a link and the page still scrolls;
-  // above them the gesture becomes a drag.
-  const sensors = useSensors(
-    useSensor(MouseSensor, {
-      activationConstraint: { distance: 8 },
-    }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 8 },
-    }),
+  const tabCounts = useMemo(
+    () => countProjectsByTab(orderedProjects),
+    [orderedProjects],
   );
 
-  const handleDragStart = () => {
-    document.body.classList.add("kaneo-dragging");
+  const visibleProjects = useMemo(() => {
+    const filtered = filterProjects(orderedProjects, activeTab, filters);
+    return sortProjects(filtered, sort);
+  }, [orderedProjects, activeTab, filters, sort]);
+
+  const handleSortColumn = (field: Exclude<ProjectSortField, "manual">) => {
+    setSort((current) => toggleProjectSortColumn(current, field));
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleToggleColumn = (column: ProjectColumnKey) => {
+    setColumns((current) => ({ ...current, [column]: !current[column] }));
+  };
+
+  const handleClearFilters = () => {
+    setFilters((current) => ({
+      ...DEFAULT_PROJECT_FILTERS,
+      search: current.search,
+    }));
+  };
+
+  const handleResetView = () => {
+    setActiveTab("all");
+    setFilters(DEFAULT_PROJECT_FILTERS);
+    setSort(DEFAULT_PROJECT_SORT);
+  };
+
+  const handleReorderEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    if (!over || active.id === over.id) return;
 
-    document.body.classList.remove("kaneo-dragging");
+    const activeProjects = orderedProjects.filter(
+      (project) => !project.archivedAt,
+    );
+    const archivedProjects = orderedProjects.filter(
+      (project) => !!project.archivedAt,
+    );
 
-    if (!over || active.id === over.id || !orderedProjects) return;
-
-    const oldIndex = orderedProjects.findIndex(
+    const oldIndex = activeProjects.findIndex(
       (project) => project.id === active.id,
     );
-    const newIndex = orderedProjects.findIndex(
+    const newIndex = activeProjects.findIndex(
       (project) => project.id === over.id,
     );
 
     if (oldIndex === -1 || newIndex === -1) return;
 
-    const reordered = arrayMove(orderedProjects, oldIndex, newIndex);
+    const reorderedActive = arrayMove(activeProjects, oldIndex, newIndex);
+    const nextAll = [...reorderedActive, ...archivedProjects];
 
-    setDroppedOrder(reordered.map((project) => project.id));
+    setDroppedOrder(nextAll.map((project) => project.id));
 
-    reorderProjects(workspaceId, reordered, {
+    reorderProjects(workspaceId, reorderedActive, {
       onError: () => {
         setDroppedOrder(null);
         toast.error(t("workspace:projects.reorderError"));
@@ -215,98 +200,83 @@ function RouteComponent() {
 
   useShortcut("createProject", handleCreateProject, { scope: "view" });
 
-  const handleProjectClick = (projectId: string) => {
+  const handleOpenProject = (projectId: string) => {
     navigate({
       to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
       params: { workspaceId, projectId },
     });
   };
 
-  if (isLoading) {
-    return (
-      <>
-        <PageTitle title={t("workspace:projects.pageTitle")} />
-        <WorkspaceLayout
-          title={t("workspace:projects.pageTitle")}
-          headerActions={
-            canCreate ? (
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={handleCreateProject}
-                className="gap-1"
-              >
-                <Plus className="w-3 h-3" />
-                {t("workspace:projects.createProject")}
-              </Button>
-            ) : null
-          }
-        >
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.title")}
-                </TableHead>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.progress")}
-                </TableHead>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.targetDate")}
-                </TableHead>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.status")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="delayed-reveal">
-              {[1, 2, 3].map((i) => (
-                <TableRow key={i}>
-                  <TableCell className="py-3">
-                    <div className="flex items-center gap-3">
-                      <Skeleton className="h-5 w-5" />
-                      <Skeleton className="h-4 w-24" />
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-3">
-                    <Skeleton className="h-2 w-20" />
-                  </TableCell>
-                  <TableCell className="py-3">
-                    <Skeleton className="h-4 w-20" />
-                  </TableCell>
-                  <TableCell className="py-3">
-                    <Skeleton className="h-5 w-16" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </WorkspaceLayout>
-      </>
-    );
-  }
+  const handleOpenSettings = (projectId: string) => {
+    navigate({
+      to: "/dashboard/settings/projects/$projectId/general",
+      params: { projectId },
+    });
+  };
 
-  if (!projects || projects.length === 0) {
-    return (
-      <>
-        <PageTitle title={t("workspace:projects.pageTitle")} />
-        <WorkspaceLayout
-          title={t("workspace:projects.pageTitle")}
-          headerActions={
-            canCreate ? (
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={handleCreateProject}
-                className="gap-1"
-              >
-                <Plus className="w-3 h-3" />
-                {t("workspace:projects.createProject")}
-              </Button>
-            ) : null
-          }
-        >
-          <TrialExpiredCallout workspaceId={workspaceId} className="m-4" />
+  const handleCopyLink = (projectId: string) => {
+    navigator.clipboard.writeText(
+      `${window.location.origin}/dashboard/workspace/${workspaceId}/project/${projectId}`,
+    );
+    toast.success(t("navigation:projectList.linkCopied"), { icon: LinkIcon });
+  };
+
+  const headerActions = canCreate ? (
+    <Button
+      variant="ghost"
+      size="xs"
+      onClick={handleCreateProject}
+      className="h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+    >
+      <Plus className="size-3.5" />
+      {t("workspace:projects.createProject")}
+    </Button>
+  ) : null;
+
+  const hasAnyProjects = orderedProjects.length > 0;
+
+  return (
+    <>
+      <PageTitle title={t("workspace:projects.pageTitle")} />
+      <WorkspaceLayout
+        title={t("workspace:projects.pageTitle")}
+        headerActions={headerActions}
+        toolbar={
+          isLoading || hasAnyProjects ? (
+            <ProjectsViewTabs
+              value={activeTab}
+              onChange={setActiveTab}
+              counts={tabCounts}
+            />
+          ) : null
+        }
+        toolbarRight={
+          hasAnyProjects ? (
+            <ProjectsToolbarActions
+              filters={filters}
+              onFiltersChange={setFilters}
+              sort={sort}
+              onSortChange={setSort}
+              columns={columns}
+              onToggleColumn={handleToggleColumn}
+            />
+          ) : null
+        }
+        filterBar={
+          hasAnyProjects ? (
+            <ProjectsFilterBar
+              filters={filters}
+              onFiltersChange={setFilters}
+              onClear={handleClearFilters}
+            />
+          ) : null
+        }
+      >
+        <TrialExpiredCallout workspaceId={workspaceId} className="m-4" />
+
+        {isLoading ? (
+          <ProjectsTableSkeleton />
+        ) : !hasAnyProjects ? (
           <Empty className="min-h-[60vh]">
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -320,13 +290,13 @@ function RouteComponent() {
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent className="flex-row flex-wrap justify-center">
-              {canCreate && (
+              {canCreate ? (
                 <Button onClick={handleCreateProject}>
                   <Plus />
                   {t("workspace:projects.createProject")}
                 </Button>
-              )}
-              {canImport && (
+              ) : null}
+              {canImport ? (
                 <Button
                   variant="outline"
                   render={<Link to="/dashboard/settings/workspace/import" />}
@@ -334,139 +304,101 @@ function RouteComponent() {
                   <Import />
                   {t("settings:workspaceImport.entry.projectsEmpty")}
                 </Button>
-              )}
+              ) : null}
             </EmptyContent>
           </Empty>
-        </WorkspaceLayout>
-
-        <CreateProjectModal
-          open={isCreateProjectOpen}
-          onClose={() => setIsCreateProjectOpen(false)}
-        />
-      </>
-    );
-  }
-
-  return (
-    <>
-      <PageTitle title={t("workspace:projects.pageTitle")} />
-      <WorkspaceLayout
-        title={t("workspace:projects.pageTitle")}
-        headerActions={
-          canCreate ? (
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleCreateProject}
-              className="gap-1"
-            >
-              <Plus className="w-3 h-3" />
-              {t("workspace:projects.createProject")}
-            </Button>
-          ) : null
-        }
-      >
-        <TrialExpiredCallout workspaceId={workspaceId} className="m-4" />
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis, restrictToParentElement]}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragCancel={() => document.body.classList.remove("kaneo-dragging")}
-        >
-          <Table>
-            <TableHeader className="p-4">
-              <TableRow>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.title")}
-                </TableHead>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.progress")}
-                </TableHead>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.dueDate")}
-                </TableHead>
-                <TableHead className="text-foreground font-medium">
-                  {t("workspace:projects.status")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <SortableContext
-                items={orderedProjects?.map((project) => project.id) ?? []}
-                strategy={verticalListSortingStrategy}
-              >
-                {orderedProjects?.map((project) => {
-                  if (!project?.id || !project.statistics) return null;
-
-                  const getStatusText = () => {
-                    if (project.statistics.totalTasks === 0)
-                      return t("workspace:projects.projectStatus.notStarted");
-                    if (project.statistics.completionPercentage === 100)
-                      return t("workspace:projects.projectStatus.complete");
-                    return t("workspace:projects.projectStatus.inProgress");
-                  };
-
-                  const getStatusVariant = () => {
-                    if (project.statistics.totalTasks === 0) return "secondary";
-                    if (project.statistics.completionPercentage === 100)
-                      return "default";
-                    return "outline";
-                  };
-
-                  return (
-                    <SortableProjectRow
-                      key={project.id}
-                      id={project.id}
-                      canReorder={canReorder}
-                      onClick={() => handleProjectClick(project.id)}
-                    >
-                      <TableCell className="py-3">
-                        <div className="flex items-center gap-3">
-                          <ProjectIcon
-                            icon={project.icon}
-                            className="size-5 text-muted-foreground"
-                          />
-                          <span className="font-medium">{project.name}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <div className="flex items-center gap-2">
-                          <Progress
-                            value={project.statistics.completionPercentage}
-                            className="w-16 h-2"
-                          />
-                          <span className="text-sm text-muted-foreground">
-                            {project.statistics.completionPercentage}%
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <span className="text-sm text-muted-foreground">
-                          {project.statistics.dueDate
-                            ? formatDateMedium(project.statistics.dueDate)
-                            : t("workspace:projects.noDueDate")}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <Badge variant={getStatusVariant()}>
-                          {getStatusText()}
-                        </Badge>
-                      </TableCell>
-                    </SortableProjectRow>
-                  );
-                })}
-              </SortableContext>
-            </TableBody>
-          </Table>
-        </DndContext>
+        ) : visibleProjects.length === 0 ? (
+          <Empty className="min-h-[50vh]">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <LayoutGrid />
+              </EmptyMedia>
+              <EmptyTitle>
+                {t("workspace:projects.emptyFilteredTitle")}
+              </EmptyTitle>
+              <EmptyDescription>
+                {t("workspace:projects.emptyFilteredDescription")}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="outline" size="sm" onClick={handleResetView}>
+                {t("workspace:projects.resetFilters")}
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <ProjectsTable
+            projects={visibleProjects}
+            canReorder={canReorder}
+            canDelete={canDelete}
+            sort={sort}
+            columns={columns}
+            onSortColumn={handleSortColumn}
+            onOpenProject={handleOpenProject}
+            onCopyLink={handleCopyLink}
+            onOpenSettings={handleOpenSettings}
+            onRequestDelete={setProjectToDelete}
+            onReorderEnd={handleReorderEnd}
+          />
+        )}
       </WorkspaceLayout>
 
       <CreateProjectModal
         open={isCreateProjectOpen}
         onClose={() => setIsCreateProjectOpen(false)}
       />
+
+      <AlertDialog
+        open={Boolean(projectToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setProjectToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("navigation:projectList.deleteConfirmTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("navigation:projectList.deleteConfirmDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+              {t("common:actions.cancel")}
+            </AlertDialogClose>
+            <AlertDialogClose
+              render={
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={async () => {
+                    if (!projectToDelete) return;
+                    try {
+                      await deleteProject({ id: projectToDelete.id });
+                      toast.success(t("navigation:projectList.deletedToast"), {
+                        icon: Trash2Icon,
+                      });
+                      queryClient.invalidateQueries({
+                        queryKey: ["projects"],
+                      });
+                      setProjectToDelete(null);
+                    } catch (error) {
+                      toast.error(
+                        error instanceof Error
+                          ? error.message
+                          : t("common:error.messages.unknown"),
+                      );
+                    }
+                  }}
+                />
+              }
+            >
+              {t("navigation:projectList.deleteProject")}
+            </AlertDialogClose>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

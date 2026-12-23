@@ -112,9 +112,13 @@ describe("TaskLayout back navigation", () => {
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
-  it("toggles the properties rail with Mod+I", () => {
+  it("toggles the properties rail with Mod+I and the header panel button", () => {
     renderLayout(<div>Task body</div>, <div>Properties rail</div>);
 
+    const toggleButton = screen.getByRole("button", {
+      name: "navigation:shortcuts.items.toggleTaskDetails",
+    });
+    expect(toggleButton).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Properties rail")).toBeInTheDocument();
 
     fireEvent.keyDown(document.body, {
@@ -123,12 +127,10 @@ describe("TaskLayout back navigation", () => {
       ctrlKey: true,
     });
     expect(screen.queryByText("Properties rail")).toBeNull();
+    expect(toggleButton).toHaveAttribute("aria-pressed", "false");
 
-    fireEvent.keyDown(document.body, {
-      key: "i",
-      code: "KeyI",
-      ctrlKey: true,
-    });
+    fireEvent.click(toggleButton);
     expect(screen.getByText("Properties rail")).toBeInTheDocument();
+    expect(toggleButton).toHaveAttribute("aria-pressed", "true");
   });
 });

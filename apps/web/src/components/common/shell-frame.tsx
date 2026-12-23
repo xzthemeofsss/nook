@@ -8,10 +8,12 @@ export function ShellFrame() {
 
   return (
     <div aria-hidden="true" className="flex h-svh w-full bg-sidebar">
-      {sidebarOpen ? <div className="hidden w-60 shrink-0 md:block" /> : null}
+      {sidebarOpen ? (
+        <div className="hidden w-(--shell-sidebar-width) shrink-0 md:block" />
+      ) : null}
       <div
         className={cn(
-          "m-2 flex-1 rounded-xl border border-border/80 bg-background shadow-sm/5",
+          "m-1.5 flex-1 rounded-[10px] border border-canvas-border bg-canvas md:m-2 md:rounded-xl md:shadow-canvas",
           sidebarOpen && "md:ms-0",
         )}
       />

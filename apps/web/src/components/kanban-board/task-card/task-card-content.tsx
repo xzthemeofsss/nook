@@ -34,7 +34,8 @@ import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-
 import { cn } from "@/lib/cn";
 import { isKeyboardFocus } from "@/lib/is-keyboard-focus";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
-import { isTaskCompleted } from "@/lib/due-date-status";
+import { getColumnIcon } from "@/lib/column";
+import { isTaskCompleted, resolveTaskColumn } from "@/lib/due-date-status";
 import { toast } from "@/lib/toast";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
@@ -66,13 +67,24 @@ function TaskCardContent({
   onDragTouchStart,
 }: TaskCardContentProps) {
   const { t } = useTranslation();
-  const columns = useCachedProject((project) =>
-    isFinalColumn === undefined ? project.columns : undefined,
-  );
+  const status = useCachedProject((project) => {
+    const column = resolveTaskColumn(
+      task.status,
+      project.columns,
+      task.columnId,
+    );
+    return {
+      icon: column?.icon,
+      color: column?.color,
+      isFinal:
+        isFinalColumn ??
+        isTaskCompleted(task.status, project.columns, task.columnId),
+    };
+  });
   const projectId = useCachedProject((project) => project.id);
   const projectSlug = useCachedProject((project) => project.slug);
   const taskIsCompleted =
-    isFinalColumn ?? isTaskCompleted(task.status, columns, task.columnId);
+    status?.isFinal ?? isFinalColumn ?? isTaskCompleted(task.status);
   const hasPriority = Boolean(task.priority) && task.priority !== "no-priority";
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
@@ -97,7 +109,6 @@ function TaskCardContent({
   const isTaskFocused = useBulkSelectionStore(
     (state) => state.focusedTaskId === task.id,
   );
-  const showIdRow = true;
 
   const cardFields = useTaskCardFields(task.projectId, task.id);
 
@@ -160,7 +171,7 @@ function TaskCardContent({
             onPointerLeave={() => setIsPressed(false)}
             onPointerCancel={() => setIsPressed(false)}
             className={cn(
-              "group group/card relative flex flex-col rounded-[10px] border p-3 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
+              "group group/card relative flex flex-col rounded-[10px] border p-2.5 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
               isPressed && "scale-[0.98]",
               disableDragDrop ? "cursor-default" : "cursor-move",
               taskIsCompleted
@@ -174,62 +185,70 @@ function TaskCardContent({
               isTaskFocused && "border-board-card-focus",
             )}
           >
-            {showIdRow && (
-              <div className="flex h-4.5 items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  {isTaskSelected && (
-                    <CheckboxMark checked className="size-3.5 shrink-0" />
-                  )}
-                  {showTaskNumbers && (
-                    <span
-                      className={cn(
-                        "truncate font-mono text-[11px] leading-3.5",
-                        taskIsCompleted
-                          ? "text-board-id-done"
-                          : "text-board-id",
-                      )}
-                    >
-                      {projectSlug}-{task.number}
-                    </span>
-                  )}
-                </div>
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <TaskT3CodeButton
+            <div className="flex h-4.5 items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                {isTaskSelected && (
+                  <CheckboxMark checked className="size-3.5 shrink-0" />
+                )}
+                {showTaskNumbers && (
+                  <span
+                    className={cn(
+                      "truncate text-xs leading-4 tabular-nums",
+                      taskIsCompleted ? "text-board-id-done" : "text-board-id",
+                    )}
+                  >
+                    {projectSlug}-{task.number}
+                  </span>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <TaskT3CodeButton
+                  task={task}
+                  workspaceId={workspaceId}
+                  projectSlug={projectSlug}
+                />
+                {showAssignees && (
+                  <AssigneeButton
                     task={task}
                     workspaceId={workspaceId}
-                    projectSlug={projectSlug}
+                    name={assignee?.user?.name ?? task.assigneeName}
+                    image={assignee?.user?.image}
+                    isAgent={isAgentRole(assignee?.role)}
+                    avatarFallbackClassName={cn(
+                      isTaskSelected && "bg-avatar-selected",
+                      taskIsCompleted &&
+                        "bg-avatar-done text-avatar-foreground-done",
+                    )}
                   />
-                  {showAssignees && (
-                    <AssigneeButton
-                      task={task}
-                      workspaceId={workspaceId}
-                      name={assignee?.user?.name ?? task.assigneeName}
-                      image={assignee?.user?.image}
-                      isAgent={isAgentRole(assignee?.role)}
-                      avatarFallbackClassName={cn(
-                        isTaskSelected && "bg-avatar-selected",
-                        taskIsCompleted &&
-                          "bg-avatar-done text-avatar-foreground-done",
-                      )}
-                    />
-                  )}
-                </div>
+                )}
               </div>
-            )}
-
-            <div
-              className={cn(
-                "line-clamp-3 break-words text-[13px] leading-[18px]",
-                showIdRow && "mt-1",
-                taskIsCompleted
-                  ? "text-board-title-done"
-                  : "font-medium text-board-title",
-              )}
-            >
-              {task.title}
             </div>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-1 empty:hidden">
+            <div className="mt-1 flex items-start gap-1.5">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 [&_svg]:size-3.5"
+              >
+                {getColumnIcon(
+                  task.status,
+                  taskIsCompleted,
+                  status?.icon,
+                  status?.color,
+                )}
+              </span>
+              <div
+                className={cn(
+                  "min-w-0 line-clamp-3 break-words text-[13px] leading-[18px]",
+                  taskIsCompleted
+                    ? "text-board-title-done"
+                    : "font-medium text-board-title",
+                )}
+              >
+                {task.title}
+              </div>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1 empty:hidden">
               {!taskIsCompleted && (
                 <>
                   {showPriority && hasPriority && <PriorityChip task={task} />}

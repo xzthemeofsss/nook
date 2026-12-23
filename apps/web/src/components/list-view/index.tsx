@@ -347,13 +347,13 @@ function ListView({
       onDragCancel={handleDragCancel}
       modifiers={[snapCenterToCursor]}
     >
-      <div className="w-full h-full overflow-auto bg-muted/20">
+      <div className="w-full h-full overflow-auto bg-canvas">
         {relationsFailed && (
           // Without relations every task renders as a top-level row, which
           // reads exactly like a project with no subtasks; this says it isn't.
           <div
             role="alert"
-            className="flex items-center justify-between gap-3 border-b border-border/50 px-4 py-2 text-sm text-muted-foreground"
+            className="flex items-center justify-between gap-3 border-b border-border/50 px-(--data-gutter) py-2 text-sm text-muted-foreground"
           >
             <span>{t("tasks:listView.subtasksLoadError")}</span>
             <Button
@@ -365,7 +365,10 @@ function ListView({
             </Button>
           </div>
         )}
-        <div aria-busy={relationsLoading} className="divide-y divide-border/50">
+        <div
+          aria-busy={relationsLoading}
+          className="space-y-1 px-(--page-gutter) pb-2"
+        >
           {project.columns.map((column) => (
             <ListColumnSection
               key={columnKey(column)}

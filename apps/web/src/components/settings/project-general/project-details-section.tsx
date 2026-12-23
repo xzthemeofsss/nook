@@ -76,7 +76,7 @@ export function ProjectDetailsSection({
                 >
                   <Input
                     size="sm"
-                    className="sm:w-64"
+                    className="rounded-md sm:w-(--settings-input-width)"
                     placeholder={t(
                       "settings:projectGeneral.projectNamePlaceholder",
                     )}
@@ -98,7 +98,7 @@ export function ProjectDetailsSection({
                 >
                   <Input
                     size="sm"
-                    className="font-mono sm:w-64"
+                    className="font-mono rounded-md sm:w-(--settings-input-width)"
                     placeholder={t("settings:projectGeneral.keyPlaceholder")}
                     disabled={!canEdit}
                     {...field}
@@ -115,7 +115,7 @@ export function ProjectDetailsSection({
                 >
                   <Input
                     size="sm"
-                    className="sm:w-64"
+                    className="rounded-md sm:w-(--settings-input-width)"
                     placeholder={t(
                       "settings:projectGeneral.descriptionPlaceholder",
                     )}

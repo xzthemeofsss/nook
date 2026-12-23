@@ -1,14 +1,14 @@
-import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, PanelRight } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCrumbSelect from "@/components/common/header/task-crumb-select";
 import Layout from "@/components/common/layout";
+import { PageHeader } from "@/components/common/page-chrome/page-header";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { shouldLeaveOnEscape } from "@/components/settings/nav/should-leave-on-escape";
+import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { Button } from "@/components/ui/button";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +18,7 @@ import {
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
+import { cn } from "@/lib/cn";
 import { getProjectUnavailableReason } from "@/lib/project-unavailable-reason";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import ProjectUnavailable from "./project-unavailable";
@@ -94,83 +95,107 @@ export default function TaskLayout({
   };
 
   return (
-    <div data-task-view className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="flex min-h-0 flex-1 flex-col">
-        <Layout.Header className="h-11 border-border/80 px-2">
-          <div className="flex w-full items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <SidebarTrigger className="-ml-1 h-7 w-7 cursor-pointer text-foreground/85 hover:text-foreground" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="flex items-center gap-2 text-[10px]">
-                      {t("navigation:settingsLayout.toggleSidebar")}
-                      <ShortcutKeys id="toggleSidebar" />
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-
-                <div className="h-4 w-px shrink-0 bg-border/80" />
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={handleBack}
-                      aria-label={t("navigation:settingsLayout.back")}
-                      className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                    >
-                      <ArrowLeft className="size-3.5" aria-hidden="true" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="flex items-center gap-2 text-[10px]">
-                      {t("navigation:settingsLayout.back")}
-                      <ShortcutKeys id="back" />
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-
-              <div className="min-w-0 items-center gap-1.5 flex">
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate({
-                      to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
-                      params: { workspaceId, projectId },
-                    })
-                  }
-                  className="inline-flex max-w-44 items-center gap-1.5 text-left text-xs text-foreground hover:underline"
-                >
-                  <ProjectIcon
-                    icon={project?.icon}
-                    className="size-3.5 shrink-0 text-muted-foreground"
+    <div
+      data-task-view
+      className="relative flex min-h-0 flex-1 flex-col bg-canvas"
+    >
+      <PageHeader
+        actions={
+          unavailableReason ? null : (
+            <div className="flex items-center gap-1">
+              {headerActions}
+              {rail ? (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="mx-0.5 hidden h-3.5 w-px shrink-0 bg-border/80 lg:block"
                   />
-                  <span className="truncate">
-                    {project?.name || t("navigation:sidebar.projects")}
-                  </span>
-                </button>
-                <span className="text-foreground/70 text-xs">/</span>
-                <TaskCrumbSelect
-                  projectId={projectId}
-                  taskId={taskId}
-                  taskLabel={taskLabel}
-                  onSelectTask={handleTaskSwitch}
-                />
-              </div>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={t(
+                            "navigation:shortcuts.items.toggleTaskDetails",
+                          )}
+                          aria-pressed={railVisible}
+                          onClick={() => setRailVisible((visible) => !visible)}
+                          className={cn(
+                            "hidden size-7 rounded-md text-muted-foreground hover:text-foreground lg:inline-flex [&_svg]:size-[15px]",
+                            railVisible && "bg-accent/70 text-foreground",
+                          )}
+                        >
+                          <PanelRight aria-hidden="true" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="flex items-center gap-2 text-[10px]">
+                          {t("navigation:shortcuts.items.toggleTaskDetails")}
+                          <ShortcutKeys id="toggleTaskDetails" />
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </>
+              ) : null}
             </div>
+          )
+        }
+      >
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={handleBack}
+                aria-label={t("navigation:settingsLayout.back")}
+                className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="flex items-center gap-2 text-[10px]">
+                {t("navigation:settingsLayout.back")}
+                <ShortcutKeys id="back" />
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              {unavailableReason ? null : headerActions}
-            </div>
-          </div>
-        </Layout.Header>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              navigate({
+                to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+                params: { workspaceId, projectId },
+              })
+            }
+            className="inline-flex min-w-0 max-w-44 items-center gap-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ProjectIcon
+              icon={project?.icon}
+              className="size-3.5 shrink-0 text-muted-foreground"
+            />
+            <span className="truncate">
+              {project?.name || t("navigation:sidebar.projects")}
+            </span>
+          </button>
+          <span className="text-muted-foreground/50 text-xs">/</span>
+          <TaskCrumbSelect
+            projectId={projectId}
+            taskId={taskId}
+            taskLabel={taskLabel}
+            onSelectTask={handleTaskSwitch}
+          />
+        </div>
+      </PageHeader>
 
-        <Layout.Content>
+      <div className="flex min-h-0 flex-1">
+        <Layout.Content className="min-w-0 overflow-hidden">
           {unavailableReason ? (
             <ProjectUnavailable
               reason={unavailableReason}
@@ -182,12 +207,12 @@ export default function TaskLayout({
             </div>
           )}
         </Layout.Content>
+        {rail && !unavailableReason && railVisible ? (
+          <div className="hidden shrink-0 lg:flex lg:overflow-y-auto lg:overscroll-contain">
+            {rail}
+          </div>
+        ) : null}
       </div>
-      {unavailableReason || !railVisible ? null : (
-        <div className="hidden border-border/80 border-l lg:flex lg:h-full lg:overflow-y-auto">
-          {rail}
-        </div>
-      )}
     </div>
   );
 }

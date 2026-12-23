@@ -12,11 +12,15 @@ export function SettingsSectionHeader({
   action,
 }: SettingsSectionHeaderProps) {
   return (
-    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-      <div className="space-y-0.5">
-        <h2 className="text-sm font-medium">{title}</h2>
+    <div className="flex flex-col items-start gap-2 px-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+      <div className="space-y-1">
+        <h2 className="text-[15px] leading-5 font-medium tracking-normal">
+          {title}
+        </h2>
         {description ? (
-          <p className="text-xs text-muted-foreground">{description}</p>
+          <p className="text-[13px] leading-[22px] text-muted-foreground">
+            {description}
+          </p>
         ) : null}
       </div>
       {action}

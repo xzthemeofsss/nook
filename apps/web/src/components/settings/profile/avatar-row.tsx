@@ -71,8 +71,8 @@ export function AvatarRow({
   };
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-6">
-      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+    <div className="flex flex-col min-h-15 gap-3 px-4 py-3 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar className="size-10">
           <AvatarImage src={image ?? ""} alt="" />
           <AvatarFallback className="border border-border/30 text-xs font-medium">
@@ -80,7 +80,7 @@ export function AvatarRow({
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="truncate text-sm font-medium">
+          <p className="truncate text-[13px] font-medium">
             {t("settings:informationPage.profilePicture")}
           </p>
           <p className="text-xs text-muted-foreground">

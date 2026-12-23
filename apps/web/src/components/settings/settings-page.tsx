@@ -19,20 +19,24 @@ export function SettingsPage({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-3xl space-y-10 px-4 py-8 sm:px-8 sm:py-10",
+        "mx-auto w-full max-w-[720px] px-[22px] pt-4 pb-8 sm:px-10 sm:py-16 [--settings-input-width:min(277px,34vw)]",
         className,
       )}
     >
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-        <div className="min-w-0 space-y-1.5">
-          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+      <header className="mb-6 flex flex-col gap-3 px-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+        <div className="min-w-0 space-y-1">
+          <h1 className="-indent-[0.09rem] text-2xl leading-8 font-medium tracking-[-0.01rem]">
+            {title}
+          </h1>
           {description ? (
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <p className="text-[13px] leading-[22px] text-muted-foreground">
+              {description}
+            </p>
           ) : null}
         </div>
         {actions ? <div className="shrink-0">{actions}</div> : null}
       </header>
-      {children}
+      <div className="space-y-6 sm:space-y-12">{children}</div>
     </div>
   );
 }

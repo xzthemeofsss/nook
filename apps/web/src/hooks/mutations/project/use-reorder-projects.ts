@@ -13,6 +13,7 @@ type ReorderProjectsVariables = {
   workspaceId: string;
   projects: ProjectList;
   previousProjects?: ProjectList;
+  previousWithArchived?: ProjectList;
 };
 
 function useReorderProjects() {
@@ -24,9 +25,18 @@ function useReorderProjects() {
         workspaceId,
         projects.map((project, index) => ({ id: project.id, position: index })),
       ),
-    onError: (_error, { workspaceId, previousProjects }) => {
+    onError: (
+      _error,
+      { workspaceId, previousProjects, previousWithArchived },
+    ) => {
       if (previousProjects) {
         queryClient.setQueryData(["projects", workspaceId], previousProjects);
+      }
+      if (previousWithArchived) {
+        queryClient.setQueryData(
+          ["projects", workspaceId, "including-archived"],
+          previousWithArchived,
+        );
       }
     },
     onSettled: (_data, _error, { workspaceId }) => {
@@ -43,24 +53,44 @@ function useReorderProjects() {
       options?: MutateOptions<unknown, Error, ReorderProjectsVariables>,
     ) => {
       const queryKey = ["projects", workspaceId];
+      const archivedQueryKey = ["projects", workspaceId, "including-archived"];
       const previousProjects = queryClient.getQueryData<ProjectList>(queryKey);
+      const previousWithArchived =
+        queryClient.getQueryData<ProjectList>(archivedQueryKey);
+      const reindexed = orderedProjects.map((project, index) => ({
+        ...project,
+        position: index,
+      }));
 
       queryClient.setQueryData<ProjectList>(
         queryKey,
         // Positions rewritten, not just the array order, or a second drag
         // before the refetch sorts new indices against stale ones.
-        orderedProjects.map((project, index) => ({
-          ...project,
-          position: index,
-        })),
+        reindexed,
       );
+
+      if (previousWithArchived) {
+        const reorderedIds = new Set(reindexed.map((project) => project.id));
+        const remaining = previousWithArchived.filter(
+          (project) => !reorderedIds.has(project.id),
+        );
+        queryClient.setQueryData<ProjectList>(archivedQueryKey, [
+          ...reindexed,
+          ...remaining,
+        ]);
+      }
 
       // After the write, never before: awaiting an in-flight abort first would
       // paint the old order in the gap.
       queryClient.cancelQueries({ queryKey });
 
       mutation.mutate(
-        { workspaceId, projects: orderedProjects, previousProjects },
+        {
+          workspaceId,
+          projects: orderedProjects,
+          previousProjects,
+          previousWithArchived,
+        },
         options,
       );
     },

@@ -158,7 +158,7 @@ export default function TaskDetailsContent({
       <TaskActivity
         taskId={taskId}
         projectId={projectId}
-        className="mt-8 border-border border-t pt-6"
+        className="mt-8 border-border/75 border-t pt-6"
       />
     </div>
   );

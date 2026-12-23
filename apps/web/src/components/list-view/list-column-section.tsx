@@ -9,6 +9,7 @@ import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { EASE_OUT } from "@/lib/motion";
 import { isVirtualColumn } from "@/lib/project-board-columns";
 import type { SubtaskRow } from "@/lib/subtask-tree";
@@ -73,11 +74,11 @@ const ListColumnSection = memo(function ListColumnSection({
   return (
     <div
       className={cn(
-        "border-b border-border/50 transition-colors duration-150 overflow-auto",
+        "transition-colors duration-150 overflow-auto",
         showDropIndicator && "border-l-4 border-l-ring bg-accent/35",
       )}
     >
-      <div className="flex items-center justify-between py-2 px-4 bg-muted/60 border-b border-border/50">
+      <div className="flex h-9 items-center justify-between rounded-lg bg-muted px-(--row-inset)">
         <button
           type="button"
           onClick={() => {
@@ -85,7 +86,7 @@ const ListColumnSection = memo(function ListColumnSection({
             onToggle(sectionId);
           }}
           aria-expanded={isExpanded}
-          className="touch-hitbox relative flex items-center gap-2 text-sm font-medium text-foreground hover:text-foreground transition-colors"
+          className="touch-hitbox relative flex min-w-0 items-center gap-2 text-[13px] font-medium text-foreground hover:text-foreground transition-colors"
         >
           <ChevronRight
             className={cn(
@@ -93,16 +94,18 @@ const ListColumnSection = memo(function ListColumnSection({
               isExpanded && "rotate-90",
             )}
           />
-          <div className="flex items-center gap-2 h-4">
+          <div className="flex min-w-0 items-center gap-2 h-4">
             {getColumnIcon(
               column.id,
               column.isFinal,
               column.icon,
               column.color,
             )}
-            <div className="flex items-center gap-1">
-              <span className="mt-1 mr-1">{column.name}</span>
-              <span className="text-xs text-muted-foreground mt-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate">
+                {getStatusDisplayLabel(column.slug ?? column.id, column.name)}
+              </span>
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {column.tasks.length}
               </span>
             </div>
@@ -141,7 +144,6 @@ const ListColumnSection = memo(function ListColumnSection({
         <div
           ref={setNodeRef}
           className={cn(
-            "bg-card",
             animateExpand &&
               "transition-[translate,opacity] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0",
           )}

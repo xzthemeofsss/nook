@@ -28,7 +28,7 @@ export function WeekStartControl() {
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm">{label}</span>
+      <span className="text-[13px]">{label}</span>
       <Select
         value={String(weekStartsOn)}
         onValueChange={(value) => {

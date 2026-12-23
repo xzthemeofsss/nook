@@ -15,14 +15,16 @@ import { cn } from "@/lib/cn";
 type SettingsNavProjectProps = {
   project: SettingsNavProjectModel;
   pathname: string;
+  defaultOpen?: boolean;
 };
 
 export function SettingsNavProject({
   project,
   pathname,
+  defaultOpen,
 }: SettingsNavProjectProps) {
   const containsActivePage = project.links.some((link) => link.to === pathname);
-  const [open, setOpen] = useState(containsActivePage);
+  const [open, setOpen] = useState(defaultOpen || containsActivePage);
 
   useEffect(() => {
     if (containsActivePage) setOpen(true);
@@ -32,7 +34,7 @@ export function SettingsNavProject({
     <SidebarMenuItem>
       <SidebarMenuButton
         aria-expanded={open}
-        className="h-8 text-sm aria-expanded:font-medium aria-expanded:text-sidebar-accent-foreground"
+        className="h-7 gap-1.5 text-[13px] aria-expanded:font-medium aria-expanded:text-sidebar-accent-foreground"
         onClick={() => setOpen((current) => !current)}
       >
         <ProjectIcon icon={project.icon} />
@@ -46,7 +48,7 @@ export function SettingsNavProject({
         />
       </SidebarMenuButton>
       {open ? (
-        <SidebarMenuSub className="mx-4 my-0.5 gap-0.5 px-2">
+        <SidebarMenuSub className="mx-4 my-px gap-px px-2">
           {project.links.map((link) => (
             <SidebarMenuSubItem key={link.id}>
               <SidebarMenuSubButton

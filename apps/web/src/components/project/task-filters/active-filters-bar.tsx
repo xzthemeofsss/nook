@@ -27,7 +27,7 @@ export function ActiveFiltersBar({
   return (
     <section
       aria-label={t("tasks:filterBar.label")}
-      className="flex shrink-0 items-start gap-2 border-border/80 border-b px-2 py-2 sm:px-3"
+      className="mx-(--page-gutter) mb-2 flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-muted px-(--row-inset) py-1.5"
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
         {active.map((subject) => (

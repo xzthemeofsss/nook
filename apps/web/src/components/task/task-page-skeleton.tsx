@@ -9,7 +9,7 @@ export function TaskDetailsSkeleton({ className }: TaskDetailsSkeletonProps) {
   return (
     <div
       className={cn(
-        "mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col gap-2 px-3 pb-16 pt-3 sm:px-4 xl:pb-20 xl:pt-8",
+        "mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col gap-2 px-(--data-gutter) pt-6 pb-16 lg:pt-14 xl:pb-20",
         className,
       )}
     >
@@ -52,7 +52,7 @@ export function TaskDetailsSkeleton({ className }: TaskDetailsSkeletonProps) {
 
 export function TaskPropertiesRailSkeleton() {
   return (
-    <div className="flex w-80 shrink-0 flex-col gap-0.5 px-3 pt-4">
+    <div className="flex w-72 shrink-0 flex-col gap-0.5 px-4 pt-14 xl:w-80">
       {[0, 1, 2, 3, 4, 5].map((row) => (
         <div key={row} className="flex h-8 items-center gap-3 pl-2">
           <Skeleton className="h-3 w-14" />

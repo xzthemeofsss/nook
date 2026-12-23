@@ -27,7 +27,7 @@ export function SettingsFormRow({
       >
         <FormControl>{children}</FormControl>
       </SettingsRow>
-      <FormMessage className="-mt-1.5 px-4 pb-3 text-xs" />
+      <FormMessage className="-mt-1 px-4 pb-3 text-xs" />
     </FormItem>
   );
 }

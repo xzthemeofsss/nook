@@ -37,7 +37,7 @@ export function HeaderIconButton({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-              "text-muted-foreground hover:text-foreground [&_svg]:size-[15px]",
+              "rounded-md text-muted-foreground hover:text-foreground [&_svg]:size-[15px]",
               className,
             )}
           />

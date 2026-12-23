@@ -52,13 +52,13 @@ export function MyTasksList({
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-1 px-(--page-gutter) pb-2">
       {groups.map((group) => (
         <section key={group.id}>
-          <h2 className="flex h-9 items-center gap-2 border-border/50 border-b bg-muted/40 px-5 text-[13px]">
+          <h2 className="flex h-9 items-center gap-2 rounded-lg bg-muted px-(--row-inset) text-[13px]">
             <span
               className={cn(
-                "font-semibold",
+                "font-medium",
                 group.bucket === "overdue"
                   ? "text-destructive-foreground"
                   : "text-foreground",
@@ -70,7 +70,7 @@ export function MyTasksList({
               {group.tasks.length}
             </span>
           </h2>
-          <div className="flex flex-col px-4">
+          <div className="flex flex-col">
             {group.tasks.map((task) => (
               <AssignedTaskRow
                 key={task.id}
@@ -85,7 +85,7 @@ export function MyTasksList({
         </section>
       ))}
       {total > tasks.length && (
-        <p className="px-5 py-3 text-muted-foreground text-xs">
+        <p className="px-(--row-inset) py-3 text-muted-foreground text-xs">
           {t("workspace:myTasks.truncated", {
             shown: tasks.length,
             total,

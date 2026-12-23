@@ -11,26 +11,29 @@ import {
 type SettingsNavProjectsProps = {
   projects: SettingsNavProjectModel[];
   pathname: string;
+  searching?: boolean;
 };
 
 export function SettingsNavProjects({
   projects,
   pathname,
+  searching,
 }: SettingsNavProjectsProps) {
   const { t } = useTranslation();
 
   if (projects.length === 0) return null;
 
   return (
-    <SidebarGroup className="gap-0.5 px-2 py-1.5">
-      <SidebarGroupLabel className="h-7 text-sidebar-foreground/70">
+    <SidebarGroup className="gap-px px-1 py-2">
+      <SidebarGroupLabel className="h-7 text-sidebar-foreground">
         {t("navigation:sidebar.projects")}
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <SidebarMenu className="gap-0.5">
+        <SidebarMenu className="gap-px">
           {projects.map((project) => (
             <SettingsNavProject
-              key={project.id}
+              key={`${project.id}-${searching}`}
+              defaultOpen={searching}
               project={project}
               pathname={pathname}
             />

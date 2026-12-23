@@ -31,7 +31,7 @@ export function InboxListItem({
         aria-current={isSelected ? "true" : undefined}
         onClick={() => onSelect(notification)}
         className={cn(
-          "flex w-full cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-(--row-inset) py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
           isSelected ? "bg-accent" : "hover:bg-accent/50",
         )}
       >
@@ -43,7 +43,7 @@ export function InboxListItem({
                 "min-w-0 flex-1 truncate text-[13px]",
                 notification.isRead
                   ? "text-foreground/80"
-                  : "font-semibold text-foreground",
+                  : "font-medium text-foreground",
               )}
             >
               {getNotificationTitle(notification, t)}
@@ -72,7 +72,7 @@ export function InboxListItem({
           {content && (
             <span
               className={cn(
-                "truncate text-[13px]",
+                "truncate text-xs",
                 notification.isRead
                   ? "text-muted-foreground/80"
                   : "text-muted-foreground",

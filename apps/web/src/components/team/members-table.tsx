@@ -15,6 +15,8 @@ import {
   TrashIcon,
   UserMinusIcon,
 } from "lucide-react";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RowActionsContextMenu } from "@/components/settings/row-actions-context-menu";
@@ -66,6 +68,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import { MemberGroupRow } from "./member-group-row";
 import AgentApiKeysDialog from "./agent-api-keys-dialog";
 import MemberProjectAccessDialog from "./member-project-access-dialog";
 import RenameAgentDialog from "./rename-agent-dialog";
@@ -116,6 +119,8 @@ function capitalize(value: string): string {
 
 function MembersTable({ workspaceId, invitations, users }: Props) {
   const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLowerCase();
   const [memberToDelete, setMemberToDelete] = useState<WorkspaceUser | null>(
     null,
   );
@@ -176,15 +181,26 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
 
   // Owner first, then everyone else (stable on ties so the original
   // listMembers order is preserved within each group).
-  const sortedUsers = [...users].sort((a, b) => {
-    if (a.role === b.role) return 0;
-    if (a.role === "owner") return -1;
-    if (b.role === "owner") return 1;
-    return 0;
-  });
+  const sortedUsers = users
+    .filter(
+      ({ user }) =>
+        !search ||
+        user.name?.toLowerCase().includes(search) ||
+        (!isAgentEmail(user.email) &&
+          user.email.toLowerCase().includes(search)),
+    )
+    .sort((a, b) => {
+      if (a.role === b.role) return 0;
+      if (a.role === "owner") return -1;
+      if (b.role === "owner") return 1;
+      return 0;
+    });
 
   const pendingInvitations = invitations.filter(
-    (inv) => inv.status !== "accepted" && inv.status !== "canceled",
+    (inv) =>
+      inv.status !== "accepted" &&
+      inv.status !== "canceled" &&
+      inv.email.toLowerCase().includes(search),
   );
 
   const handleChangeRole = async (member: WorkspaceUser, role: string) => {
@@ -247,31 +263,52 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="ps-6 text-foreground font-medium">
+      <div className="relative mx-(--data-gutter) flex min-h-(--toolbar-height) max-w-[19rem] items-center">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute start-3 z-10 size-3.5 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          aria-label={t("settings:adminUsers.searchPlaceholder")}
+          placeholder={t("settings:adminUsers.searchPlaceholder")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="rounded-md bg-card sm:text-[13px] [&_[data-slot=input]]:ps-9"
+        />
+      </div>
+      <Table className="border-separate border-spacing-0 text-[13px] [&_td:first-child]:rounded-s-lg [&_td:last-child]:rounded-e-lg">
+        <TableHeader className="[&_tr]:border-0">
+          <TableRow className="border-0 hover:bg-transparent">
+            <TableHead className="h-8 ps-(--data-gutter) text-xs font-medium text-muted-foreground">
               {t("team:membersTable.columns.name", {
                 defaultValue: "Member",
               })}
             </TableHead>
-            <TableHead className="text-foreground font-medium">
+            <TableHead className="h-8 text-xs font-medium text-muted-foreground">
               {t("team:membersTable.columns.role", { defaultValue: "Role" })}
             </TableHead>
             {canManageProjectAccess ? (
-              <TableHead className="text-foreground font-medium">
+              <TableHead className="h-8 text-xs font-medium text-muted-foreground">
                 {t("team:membersTable.columns.projects")}
               </TableHead>
             ) : null}
-            <TableHead className="text-foreground font-medium">
+            <TableHead className="h-8 text-xs font-medium text-muted-foreground">
               {t("team:membersTable.columns.joined", {
                 defaultValue: "Joined",
               })}
             </TableHead>
-            <TableHead className="w-px pe-6" />
+            <TableHead className="h-8 w-px pe-(--data-gutter)" />
           </TableRow>
         </TableHeader>
         <TableBody>
+          {sortedUsers.length > 0 && (
+            <MemberGroupRow
+              label={t("team:members.pageTitle")}
+              count={sortedUsers.length}
+              columns={columnCount}
+            />
+          )}
           {sortedUsers.map((member) => {
             const isSelf = currentUser?.id === member.userId;
             const showRoleSelect =
@@ -340,10 +377,10 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                 key={member.user.email}
                 actions={memberActions}
               >
-                <TableRow>
-                  <TableCell className="ps-6 py-3">
+                <TableRow className="h-14 border-0">
+                  <TableCell className="ps-(--data-gutter) py-2.5">
                     <div className="flex items-center gap-3">
-                      <Avatar className={cn("size-8", tone)}>
+                      <Avatar className={cn("size-6", tone)}>
                         <AvatarImage
                           src={member.user.image ?? ""}
                           alt={member.user.name ?? ""}
@@ -360,7 +397,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           peeks in, hinting that the table scrolls sideways. */}
                       <div className="min-w-0 max-w-[55vw] sm:max-w-none">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium">
+                          <span className="truncate text-[13px] font-medium">
                             {member.user.name}
                           </span>
                           {isSelf ? (
@@ -434,7 +471,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                     )}
                   </TableCell>
                   {canManageProjectAccess ? (
-                    <TableCell className="py-3 text-sm text-muted-foreground">
+                    <TableCell className="py-3 text-xs text-muted-foreground">
                       {!projectAccessEntries ? (
                         "–"
                       ) : showAccessEdit ? (
@@ -463,12 +500,12 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       )}
                     </TableCell>
                   ) : null}
-                  <TableCell className="py-3 text-sm text-muted-foreground tabular-nums">
+                  <TableCell className="py-3 text-xs text-muted-foreground tabular-nums">
                     {member.createdAt
                       ? formatDateMedium(member.createdAt)
                       : "–"}
                   </TableCell>
-                  <TableCell className="pe-6 py-3 text-right">
+                  <TableCell className="pe-(--data-gutter) py-2.5 text-right">
                     {memberActions.length > 0 ? (
                       <RowActionsMenu
                         label={t("team:membersTable.ariaRemoveMember")}
@@ -481,6 +518,13 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
             );
           })}
 
+          {pendingInvitations.length > 0 && (
+            <MemberGroupRow
+              label={t("navigation:sidebar.invitations")}
+              count={pendingInvitations.length}
+              columns={columnCount}
+            />
+          )}
           {pendingInvitations.map((invitation) => {
             const invitationActions: RowAction[] = canInvite
               ? [
@@ -505,15 +549,15 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                 key={`invite-${invitation.id}`}
                 actions={invitationActions}
               >
-                <TableRow>
-                  <TableCell className="ps-6 py-3">
+                <TableRow className="h-14 border-0">
+                  <TableCell className="ps-(--data-gutter) py-2.5">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <div className="flex size-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
                         <MailIcon className="size-4" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium">
+                          <span className="text-[13px] font-medium">
                             {invitation.email}
                           </span>
                           <Badge
@@ -545,14 +589,14 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                     </Badge>
                   </TableCell>
                   {canManageProjectAccess ? (
-                    <TableCell className="py-3 text-sm text-muted-foreground">
+                    <TableCell className="py-3 text-xs text-muted-foreground">
                       {describeAccess(getInvitationProjectAccess(invitation))}
                     </TableCell>
                   ) : null}
-                  <TableCell className="py-3 text-sm text-muted-foreground">
+                  <TableCell className="py-3 text-xs text-muted-foreground">
                     –
                   </TableCell>
-                  <TableCell className="pe-6 py-3 text-right">
+                  <TableCell className="pe-(--data-gutter) py-2.5 text-right">
                     {invitationActions.length > 0 ? (
                       <RowActionsMenu
                         label={t("team:membersTable.ariaInvitationActions")}
@@ -565,15 +609,19 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
             );
           })}
 
-          {users.length === 0 && pendingInvitations.length === 0 ? (
-            <TableRow>
+          {sortedUsers.length === 0 && pendingInvitations.length === 0 ? (
+            <TableRow className="h-14 border-0">
               <TableCell colSpan={columnCount} className="py-16 text-center">
                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <p className="text-sm font-medium text-foreground">
-                    {t("team:membersTable.emptyTitle")}
+                  <p className="text-[13px] font-medium text-foreground">
+                    {search
+                      ? t("workspace:search.noResultsTitle")
+                      : t("team:membersTable.emptyTitle")}
                   </p>
                   <p className="text-xs">
-                    {t("team:membersTable.emptyDescription")}
+                    {search
+                      ? t("workspace:search.noResultsDescription")
+                      : t("team:membersTable.emptyDescription")}
                   </p>
                 </div>
               </TableCell>

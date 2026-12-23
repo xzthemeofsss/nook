@@ -12763,6 +12763,9 @@
 						},
 						"invitePeople": {
 							"type": "string"
+						},
+						"workspace": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -12774,8 +12777,22 @@
 						"home",
 						"inbox",
 						"myTasks",
-						"invitePeople"
+						"invitePeople",
+						"workspace"
 					]
+				},
+				"tabs": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"newTab": {
+							"type": "string"
+						},
+						"closeTab": {
+							"type": "string"
+						}
+					},
+					"required": ["newTab", "closeTab"]
 				},
 				"projectList": {
 					"type": "object",
@@ -13561,6 +13578,7 @@
 			"required": [
 				"commandPalette",
 				"sidebar",
+				"tabs",
 				"projectList",
 				"search",
 				"settingsLayout",
@@ -17904,9 +17922,174 @@
 								},
 								"inProgress": {
 									"type": "string"
+								},
+								"archived": {
+									"type": "string"
 								}
 							},
-							"required": ["notStarted", "complete", "inProgress"]
+							"required": ["notStarted", "complete", "inProgress", "archived"]
+						},
+						"views": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"all": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "all"]
+						},
+						"columns": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"key": {
+									"type": "string"
+								},
+								"targetDate": {
+									"type": "string"
+								},
+								"tasks": {
+									"type": "string"
+								},
+								"status": {
+									"type": "string"
+								},
+								"createdAt": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"name",
+								"key",
+								"targetDate",
+								"tasks",
+								"status",
+								"createdAt"
+							]
+						},
+						"sort": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"manual": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"status": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "string"
+								},
+								"tasks": {
+									"type": "string"
+								},
+								"dueDate": {
+									"type": "string"
+								},
+								"createdAt": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"manual",
+								"name",
+								"status",
+								"progress",
+								"tasks",
+								"dueDate",
+								"createdAt"
+							]
+						},
+						"display": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"ordering": {
+									"type": "string"
+								},
+								"properties": {
+									"type": "string"
+								},
+								"sortAscending": {
+									"type": "string"
+								},
+								"sortDescending": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"ordering",
+								"properties",
+								"sortAscending",
+								"sortDescending"
+							]
+						},
+						"filters": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"isOperator": {
+									"type": "string"
+								},
+								"visibilityLabel": {
+									"type": "string"
+								},
+								"due": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"all": {
+											"type": "string"
+										},
+										"withDueDate": {
+											"type": "string"
+										},
+										"overdue": {
+											"type": "string"
+										},
+										"noDueDate": {
+											"type": "string"
+										}
+									},
+									"required": ["all", "withDueDate", "overdue", "noDueDate"]
+								},
+								"visibility": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"all": {
+											"type": "string"
+										},
+										"public": {
+											"type": "string"
+										},
+										"private": {
+											"type": "string"
+										}
+									},
+									"required": ["all", "public", "private"]
+								}
+							},
+							"required": ["isOperator", "visibilityLabel", "due", "visibility"]
+						},
+						"emptyFilteredTitle": {
+							"type": "string"
+						},
+						"emptyFilteredDescription": {
+							"type": "string"
+						},
+						"resetFilters": {
+							"type": "string"
 						},
 						"noDueDate": {
 							"type": "string"
@@ -17958,6 +18141,14 @@
 						"emptyDescription",
 						"emptyDescriptionReadOnly",
 						"projectStatus",
+						"views",
+						"columns",
+						"sort",
+						"display",
+						"filters",
+						"emptyFilteredTitle",
+						"emptyFilteredDescription",
+						"resetFilters",
 						"noDueDate",
 						"reorderHandle",
 						"reorderError",

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/context-menu";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { isVirtualColumn } from "@/lib/project-board-columns";
 import { useBackgroundStore } from "@/store/background";
 import type { ProjectWithTasks } from "@/types/project";
@@ -42,7 +43,7 @@ type ColumnProps = {
 };
 
 export const columnVariants = cva(
-  "group relative flex h-full min-h-0 w-full flex-col rounded-xl transition-colors duration-150",
+  "group relative flex h-full min-h-0 w-full flex-col rounded-lg transition-colors duration-150",
   {
     defaultVariants: {
       isDropzoneOver: false,
@@ -115,7 +116,10 @@ function Column({
           <div
             ref={setNodeRef}
             role="region"
-            aria-label={column.name}
+            aria-label={getStatusDisplayLabel(
+              column.slug ?? column.id,
+              column.name,
+            )}
             /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the column is a keyboard-accessible context menu trigger */
             tabIndex={canCreate ? 0 : undefined}
             className={columnVariants({
@@ -125,7 +129,7 @@ function Column({
           >
             <div
               className={cn(
-                "shrink-0 pt-1 pr-2 pl-3",
+                "shrink-0 pe-2 ps-(--row-inset)",
                 background &&
                   "rounded-t-[calc(var(--radius-xl)-1px)] bg-background",
               )}
@@ -145,7 +149,7 @@ function Column({
             </div>
             <div
               ref={setScrollElement}
-              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1.5 pt-1.5 pb-1.5 [-webkit-overflow-scrolling:touch]"
+              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pt-1.5 pb-2 [-webkit-overflow-scrolling:touch]"
             >
               <ColumnDropzone
                 scrollElement={scrollElement}

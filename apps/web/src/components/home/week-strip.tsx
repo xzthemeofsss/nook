@@ -34,7 +34,7 @@ export function WeekStrip({ tasks, workspaceId }: WeekStripProps) {
   return (
     <div
       ref={scrollerRef}
-      className="relative overflow-x-auto rounded-xl border border-border bg-card"
+      className="relative overflow-x-auto rounded-lg border border-border/75 bg-card shadow-xs/5"
     >
       <ol className="flex min-w-[46rem] divide-x divide-border/70">
         {week.map((day) => (

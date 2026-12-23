@@ -2,6 +2,7 @@ import { Archive, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { isVirtualColumn } from "@/lib/project-board-columns";
 import type { ProjectWithTasks } from "@/types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
@@ -48,13 +49,13 @@ export function ColumnHeader({
     disableCollectionActions || !canTask,
   );
   return (
-    <div className="flex h-8 items-center justify-between gap-2">
+    <div className="flex h-12 items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">
         <span className="text-chip-icon">
           {getColumnIcon(column.id, column.isFinal, column.icon, column.color)}
         </span>
         <span className="truncate font-medium text-[13px] text-board-title leading-5">
-          {column.name}
+          {getStatusDisplayLabel(column.slug ?? column.id, column.name)}
         </span>
         <span className="text-board-id text-xs tabular-nums">
           {column.tasks.length}

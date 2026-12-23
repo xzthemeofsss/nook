@@ -1,4 +1,5 @@
 import { createFileRoute, retainSearchParams } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ProjectLayout from "@/components/common/project-layout";
@@ -21,10 +22,12 @@ import {
   parseBoardLayout,
 } from "@/components/project/views/project-views";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
 import { useStoredState } from "@/hooks/use-stored-state";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { withVirtualColumns } from "@/lib/project-board-columns";
 import { sortTasks } from "@/lib/sort-tasks";
@@ -57,25 +60,25 @@ const skeletonColumns = [
 
 function BoardSkeleton() {
   return (
-    <div className="delayed-reveal flex h-full w-full overflow-hidden bg-linear-to-b from-muted/20 to-background">
-      <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
+    <div className="delayed-reveal flex h-full w-full overflow-hidden bg-canvas">
+      <div className="flex h-full min-w-max gap-2 px-(--page-gutter) pb-2">
         {skeletonColumns.map((col) => (
           <div
             key={col.key}
-            className="flex h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 flex-col"
+            className="flex h-full w-[min(21.25rem,calc(100vw-3rem))] shrink-0 flex-col rounded-lg bg-board-lane"
           >
-            <div className="flex h-8 shrink-0 items-center gap-2 mt-1 pr-2 pl-3">
+            <div className="flex h-12 shrink-0 items-center gap-2 pe-2 ps-(--row-inset)">
               <Skeleton className="size-3.5 rounded-full" />
               <Skeleton className="h-3 w-24" />
             </div>
-            <div className="flex flex-col gap-2 px-1.5 pt-1.5">
+            <div className="flex flex-col gap-1.5 px-2 pt-1.5">
               {Array.from(
                 { length: col.cards },
                 (_, i) => `${col.key}-${i}`,
               ).map((cardKey) => (
                 <div
                   key={cardKey}
-                  className="flex flex-col gap-2.5 rounded-[10px] border border-board-card-border bg-board-card p-3"
+                  className="flex flex-col gap-2.5 rounded-[10px] border border-board-card-border bg-board-card p-2.5"
                 >
                   <Skeleton className="h-3 w-12" />
                   <Skeleton className="h-3.5 w-4/5" />
@@ -104,6 +107,8 @@ function RouteComponent() {
   const viewMode = layout ?? defaultView;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
+  const { canCreateTasks } = useWorkspacePermission();
+  const canCreate = canCreateTasks();
   const { sort, setSort } = useBoardSort(projectId);
   const [showArchived, setShowArchived] = useStoredState(
     projectId ? `kaneo:show-archived:${projectId}` : null,
@@ -156,6 +161,19 @@ function RouteComponent() {
       workspaceId={workspaceId}
       activeView="board"
       boardLayout={layout}
+      headerActions={
+        canCreate ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => setIsTaskModalOpen(true)}
+            className="h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            <Plus className="size-3.5" />
+            {t("workspace:home.newTask")}
+          </Button>
+        ) : null
+      }
       toolbar={
         <ProjectToolbar
           view={view}

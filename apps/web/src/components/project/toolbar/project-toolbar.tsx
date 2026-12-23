@@ -40,7 +40,7 @@ export function ProjectToolbar({
       <DisplayMenu>
         <DisplaySection>
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor={includeSubtasksId} className="text-sm">
+            <label htmlFor={includeSubtasksId} className="text-[13px]">
               {t("tasks:display.includeSubtasks")}
             </label>
             <Switch

@@ -29,13 +29,13 @@ export function NotificationIcon({ type }: { type: string }) {
   return (
     <span
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full",
+        "flex size-8 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ring-current/15",
         type === "task_overdue"
           ? "bg-destructive/10 text-destructive-foreground"
           : "bg-muted text-muted-foreground",
       )}
     >
-      <Icon aria-hidden="true" className="size-3.5" />
+      <Icon aria-hidden="true" className="size-4" />
     </span>
   );
 }

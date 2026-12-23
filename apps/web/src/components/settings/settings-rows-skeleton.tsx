@@ -14,7 +14,7 @@ export function SettingsRowsSkeleton({
       key={index}
       aria-hidden="true"
       data-testid="settings-row-skeleton"
-      className="flex items-center gap-3.5 px-4 py-3.5"
+      className="flex items-center min-h-15 gap-3 px-4 py-3"
     >
       <Skeleton className="size-8 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1 space-y-1.5">

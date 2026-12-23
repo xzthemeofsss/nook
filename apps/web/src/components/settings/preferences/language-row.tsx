@@ -40,7 +40,7 @@ export function LanguageRow() {
       >
         <SelectTrigger
           size="sm"
-          className="sm:w-48"
+          className="sm:w-(--settings-input-width)"
           aria-label={t("settings:preferencesPage.language")}
         >
           <SelectValue

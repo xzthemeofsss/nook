@@ -3116,7 +3116,8 @@
 			"home": "Startseite",
 			"inbox": "Posteingang",
 			"invitePeople": "Personen einladen",
-			"myTasks": "Meine Aufgaben"
+			"myTasks": "Meine Aufgaben",
+			"workspace": "Workspace"
 		},
 		"projectList": {
 			"viewProject": "Projekt ansehen",
@@ -3311,6 +3312,10 @@
 			"thenEllipsis": "dann…",
 			"customize": "Customize",
 			"unbound": "Not set"
+		},
+		"tabs": {
+			"closeTab": "Close tab",
+			"newTab": "New tab"
 		}
 	},
 	"notifications": {
@@ -4299,7 +4304,8 @@
 			"projectStatus": {
 				"notStarted": "Nicht begonnen",
 				"complete": "Abgeschlossen",
-				"inProgress": "In Bearbeitung"
+				"inProgress": "In Bearbeitung",
+				"archived": "Archived"
 			},
 			"noDueDate": "Kein Fälligkeitsdatum",
 			"reorderHandle": "Projekt neu anordnen",
@@ -4311,6 +4317,51 @@
 				"noAccessTitle": "Du hast keinen Zugriff auf dieses Projekt",
 				"notFoundDescription": "Dieses Projekt existiert nicht oder wurde gelöscht.",
 				"notFoundTitle": "Projekt nicht gefunden"
+			},
+			"columns": {
+				"createdAt": "Created",
+				"key": "Key",
+				"name": "Name",
+				"status": "Status",
+				"targetDate": "Target date",
+				"tasks": "Tasks"
+			},
+			"display": {
+				"ordering": "Ordering",
+				"properties": "Display properties",
+				"sortAscending": "Sort ascending",
+				"sortDescending": "Sort descending"
+			},
+			"emptyFilteredDescription": "Try adjusting your view or clearing active filters.",
+			"emptyFilteredTitle": "No matching projects",
+			"filters": {
+				"due": {
+					"all": "Any",
+					"noDueDate": "No target date",
+					"overdue": "Overdue",
+					"withDueDate": "Has target date"
+				},
+				"isOperator": "is",
+				"visibility": {
+					"all": "Any",
+					"private": "Private",
+					"public": "Public"
+				},
+				"visibilityLabel": "Visibility"
+			},
+			"resetFilters": "Reset filters",
+			"sort": {
+				"createdAt": "Created",
+				"dueDate": "Target date",
+				"manual": "Manual",
+				"name": "Name",
+				"progress": "Progress",
+				"status": "Status",
+				"tasks": "Tasks"
+			},
+			"views": {
+				"all": "All projects",
+				"label": "Project views"
 			}
 		},
 		"search": {

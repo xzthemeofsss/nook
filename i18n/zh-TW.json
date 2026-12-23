@@ -18,7 +18,7 @@
 		"projectIcon": {
 			"tabs": {
 				"icons": "圖示",
-				"emoji": "Emoji",
+				"emoji": "表情",
 				"image": "圖片"
 			},
 			"colorLabel": "圖示顏色",
@@ -3067,7 +3067,12 @@
 			"home": "首頁",
 			"inbox": "收件匣",
 			"myTasks": "我的任務",
-			"invitePeople": "邀請成員"
+			"invitePeople": "邀請成員",
+			"workspace": "工作區"
+		},
+		"tabs": {
+			"newTab": "新增分頁",
+			"closeTab": "關閉分頁"
 		},
 		"projectList": {
 			"viewProject": "檢視專案",
@@ -4152,7 +4157,7 @@
 			"linking": "Linking…",
 			"linkThread": "Link conversation",
 			"model": "Model",
-			"provider": "Provider",
+			"provider": "供應商",
 			"status": "Execution Status",
 			"statusSummary": "Status Summary (optional)",
 			"statusSummaryPlaceholder": "Brief progress or outcome note",
@@ -4226,8 +4231,54 @@
 			"projectStatus": {
 				"notStarted": "未開始",
 				"complete": "已完成",
-				"inProgress": "進行中"
+				"inProgress": "進行中",
+				"archived": "已封存"
 			},
+			"views": {
+				"label": "專案檢視",
+				"all": "所有專案"
+			},
+			"columns": {
+				"name": "名稱",
+				"key": "識別碼",
+				"targetDate": "目標日期",
+				"tasks": "任務",
+				"status": "狀態",
+				"createdAt": "建立時間"
+			},
+			"sort": {
+				"manual": "手動排序",
+				"name": "名稱",
+				"status": "狀態",
+				"progress": "進度",
+				"tasks": "任務數",
+				"dueDate": "目標日期",
+				"createdAt": "建立時間"
+			},
+			"display": {
+				"ordering": "排序方式",
+				"properties": "顯示欄位",
+				"sortAscending": "遞增排序",
+				"sortDescending": "遞減排序"
+			},
+			"filters": {
+				"isOperator": "為",
+				"visibilityLabel": "可見性",
+				"due": {
+					"all": "全部",
+					"withDueDate": "有目標日期",
+					"overdue": "已逾期",
+					"noDueDate": "無目標日期"
+				},
+				"visibility": {
+					"all": "全部",
+					"public": "公開",
+					"private": "私密"
+				}
+			},
+			"emptyFilteredTitle": "沒有符合條件的專案",
+			"emptyFilteredDescription": "請嘗試切換檢視或清除目前的篩選條件。",
+			"resetFilters": "重設篩選",
 			"noDueDate": "無截止日期",
 			"reorderHandle": "重新排序專案",
 			"reorderError": "無法重新排序專案",

@@ -32,7 +32,7 @@ export function CustomFieldToggles({ projectId }: { projectId: string }) {
             size="sm"
             pressed={!hiddenFieldIds.includes(field.id)}
             onPressedChange={() => toggleCardFieldHidden(field.id)}
-            className="gap-1.5 px-2.5 text-muted-foreground text-xs data-pressed:text-foreground"
+            className="gap-1.5 rounded-md px-2 sm:h-6 sm:text-xs text-muted-foreground text-xs data-pressed:text-foreground"
           >
             <CustomFieldTypeIcon type={field.type} className="size-3.5" />
             {field.name}

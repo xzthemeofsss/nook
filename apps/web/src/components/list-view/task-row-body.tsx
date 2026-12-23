@@ -11,6 +11,8 @@ import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
 import { TaskT3CodeButton } from "@/components/task-chips/t3-code-button";
+import { getColumnIcon } from "@/lib/column";
+import type { ProjectWithTasks } from "@/types/project";
 import { cn } from "@/lib/cn";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
@@ -28,6 +30,7 @@ type TaskRowBodyProps = {
   projectSlug: string | undefined;
   workspaceId: string;
   isCompleted: boolean;
+  statusColumn?: ProjectWithTasks["columns"][number];
   assigneeName: string | null | undefined;
   assigneeImage: string | null | undefined;
   assigneeIsAgent?: boolean;
@@ -39,6 +42,7 @@ export function TaskRowBody({
   projectSlug,
   workspaceId,
   isCompleted,
+  statusColumn,
   assigneeName,
   assigneeImage,
   assigneeIsAgent,
@@ -75,13 +79,23 @@ export function TaskRowBody({
         </TaskPriorityPopover>
       )}
       {showTaskNumbers && (
-        <span className="w-13 shrink-0 truncate font-mono text-muted-foreground text-xs">
+        <span className="max-w-24 shrink-0 truncate text-muted-foreground text-xs tabular-nums">
           {projectSlug}-{task.number}
         </span>
       )}
 
+      <span aria-hidden="true" className="shrink-0 [&_svg]:size-3.5">
+        {getColumnIcon(
+          task.status,
+          isCompleted,
+          statusColumn?.icon,
+          statusColumn?.color,
+        )}
+      </span>
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-foreground text-sm">{task.title}</span>
+        <span className="truncate text-foreground text-[13px] font-medium">
+          {task.title}
+        </span>
         <div className="flex shrink-0 items-center gap-0.5">
           <SubtasksChip
             task={task}
@@ -101,7 +115,7 @@ export function TaskRowBody({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-end gap-1">
+      <div className="flex min-w-0 max-w-[35%] items-center justify-end gap-1">
         <CardFieldList fields={cardFields} max={3} />
         {showLabels && (
           <LabelChips task={task} workspaceId={workspaceId} max={2} />
@@ -116,7 +130,7 @@ export function TaskRowBody({
       />
 
       {showDueDates && (
-        <div className="flex w-24 shrink-0 justify-end">
+        <div className="flex shrink-0 justify-end">
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}

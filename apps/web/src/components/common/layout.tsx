@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { useBackgroundStore } from "@/store/background";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import { hasShellEntered, markShellEntered } from "./shell-entered";
+import { ShellTopBar } from "./shell-tabs/shell-top-bar";
 import { useShellReveal } from "./use-shell-reveal";
 
 type LayoutProps = {
@@ -30,8 +31,9 @@ type ContentProps = {
 function LayoutHeader({ children, className }: HeaderProps) {
   return (
     <header
+      data-slot="page-header"
       className={cn(
-        "flex h-10 shrink-0 gap-2 transition-[width,height] ease-in-out group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-8 border-b border-border bg-card p-2",
+        "flex h-(--header-height) shrink-0 items-center gap-2 border-b border-border bg-canvas px-(--page-gutter) text-[13px] text-subtle",
         className,
       )}
     >
@@ -42,7 +44,7 @@ function LayoutHeader({ children, className }: HeaderProps) {
 
 function LayoutContent({ children, className }: ContentProps) {
   return (
-    <div className={cn("flex-1 min-h-0", className)}>
+    <div className={cn("min-h-0 flex-1 overflow-y-auto", className)}>
       <div className="h-full">{children}</div>
     </div>
   );
@@ -62,37 +64,43 @@ function Layout({ children, className }: LayoutProps) {
   return (
     <div
       className={cn(
-        "flex w-full bg-background",
+        "flex h-svh w-full overflow-hidden bg-sidebar",
         isEntering && (isRevealed ? "shell-reveal" : "shell-pending"),
       )}
     >
       <SidebarProvider
         defaultOpen={sidebarDefaultOpen}
+        className="h-svh min-h-0 overflow-hidden"
         style={
           {
-            "--sidebar-width": "calc(var(--spacing) * 60)",
-            "--header-height": "calc(var(--spacing) * 12)",
+            "--sidebar-width": "var(--shell-sidebar-width)",
           } as React.CSSProperties
         }
       >
         <AppSidebar />
-        <SidebarInset
-          className={cn(
-            "m-2 flex flex-1 flex-col overflow-auto rounded-xl border border-border/80 bg-background shadow-sm/5",
-            {
-              "before:content-[''] before:absolute before:inset-0 before:bg-cover before:bg-center before:bg-(image:--bg) before:pointer-events-none":
-                background,
-            },
-            className,
-          )}
-          style={{
-            // @ts-expect-error variables are not typed by React
-            "--bg": `url(${background})`,
-          }}
+        <div
+          data-has-shell-topbar="true"
+          className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
-          {isDemoMode && <DemoAlert />}
-          {children}
-        </SidebarInset>
+          <ShellTopBar />
+          <SidebarInset
+            className={cn(
+              "overflow-hidden md:mt-0",
+              {
+                "before:content-[''] before:absolute before:inset-0 before:bg-cover before:bg-center before:bg-(image:--bg) before:pointer-events-none":
+                  background,
+              },
+              className,
+            )}
+            style={{
+              // @ts-expect-error variables are not typed by React
+              "--bg": `url(${background})`,
+            }}
+          >
+            {isDemoMode && <DemoAlert />}
+            {children}
+          </SidebarInset>
+        </div>
       </SidebarProvider>
     </div>
   );

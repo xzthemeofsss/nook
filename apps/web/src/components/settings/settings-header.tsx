@@ -1,5 +1,6 @@
-import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { useTranslation } from "react-i18next";
+import { useSidebar } from "@/components/ui/sidebar";
+import { PageHeader } from "@/components/common/page-chrome/page-header";
 import type { SettingsBreadcrumb } from "@/components/settings/nav/get-settings-breadcrumb";
 import {
   Breadcrumb,
@@ -8,13 +9,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 type SettingsHeaderProps = {
   breadcrumb: SettingsBreadcrumb | null;
@@ -22,25 +16,14 @@ type SettingsHeaderProps = {
 
 export function SettingsHeader({ breadcrumb }: SettingsHeaderProps) {
   const { t } = useTranslation();
+  const { open, isMobile } = useSidebar();
+
+  if (open && !isMobile) return null;
 
   return (
-    <header className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-card p-2">
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <SidebarTrigger className="-ml-1 h-6 w-6" />
-          </TooltipTrigger>
-          <TooltipContent>
-            <p className="flex items-center gap-2 text-[10px]">
-              {t("navigation:settingsLayout.toggleSidebar")}
-              <ShortcutKeys id="toggleSidebar" />
-            </p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <div className="mx-1.5 h-4 w-px shrink-0 bg-border/80" />
-      <Breadcrumb className="min-w-0 text-xs">
-        <BreadcrumbList className="flex-nowrap text-xs">
+    <PageHeader className="border-transparent">
+      <Breadcrumb className="min-w-0 text-[13px]">
+        <BreadcrumbList className="flex-nowrap gap-1.5 text-[13px]">
           <BreadcrumbItem className="min-w-0">
             <span className="truncate font-normal text-muted-foreground">
               {breadcrumb?.section ?? t("navigation:page.settingsTitle")}
@@ -48,9 +31,9 @@ export function SettingsHeader({ breadcrumb }: SettingsHeaderProps) {
           </BreadcrumbItem>
           {breadcrumb ? (
             <>
-              <BreadcrumbSeparator />
+              <BreadcrumbSeparator className="text-muted-foreground/50" />
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="truncate text-xs font-normal text-card-foreground">
+                <BreadcrumbPage className="truncate text-[13px] font-medium text-foreground">
                   {breadcrumb.page}
                 </BreadcrumbPage>
               </BreadcrumbItem>
@@ -58,6 +41,6 @@ export function SettingsHeader({ breadcrumb }: SettingsHeaderProps) {
           ) : null}
         </BreadcrumbList>
       </Breadcrumb>
-    </header>
+    </PageHeader>
   );
 }

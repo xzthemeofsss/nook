@@ -18,7 +18,7 @@
 		"projectIcon": {
 			"tabs": {
 				"icons": "图标",
-				"emoji": "Emoji",
+				"emoji": "表情",
 				"image": "图片"
 			},
 			"colorLabel": "图标颜色",
@@ -2568,7 +2568,7 @@
 			"importIssues": "导入 Issue",
 			"importNeedsReconnect": "重新连接后即可导入。",
 			"importTitle": "导入未关闭的 Issue",
-			"issuesSection": "Issue",
+			"issuesSection": "议题",
 			"lastImport": "上次导入：创建 {{imported}} 个，更新 {{updated}} 个，跳过 {{skipped}} 个。",
 			"loadError": "无法加载此集成。",
 			"pausedHint": "同步已暂停。重新连接即可恢复。",
@@ -3116,7 +3116,12 @@
 			"home": "首页",
 			"inbox": "收件箱",
 			"invitePeople": "邀请成员",
-			"myTasks": "我的任务"
+			"myTasks": "我的任务",
+			"workspace": "工作区"
+		},
+		"tabs": {
+			"newTab": "新建标签页",
+			"closeTab": "关闭标签页"
 		},
 		"projectList": {
 			"viewProject": "查看项目",
@@ -3721,7 +3726,7 @@
 			"agentCustom": "自定义 / 未映射",
 			"agentName": "Agent 名称",
 			"agentNamePlaceholder": "例如 编码 Agent",
-			"provider": "Provider",
+			"provider": "提供商",
 			"model": "模型",
 			"statusSummary": "状态摘要（可选）",
 			"statusSummaryPlaceholder": "简短的执行进度或结果说明",
@@ -4298,8 +4303,54 @@
 			"projectStatus": {
 				"notStarted": "未开始",
 				"complete": "已完成",
-				"inProgress": "进行中"
+				"inProgress": "进行中",
+				"archived": "已归档"
 			},
+			"views": {
+				"label": "项目视图",
+				"all": "全部项目"
+			},
+			"columns": {
+				"name": "名称",
+				"key": "标识",
+				"targetDate": "目标日期",
+				"tasks": "任务",
+				"status": "状态",
+				"createdAt": "创建时间"
+			},
+			"sort": {
+				"manual": "手动排序",
+				"name": "名称",
+				"status": "状态",
+				"progress": "进度",
+				"tasks": "任务数",
+				"dueDate": "目标日期",
+				"createdAt": "创建时间"
+			},
+			"display": {
+				"ordering": "排序方式",
+				"properties": "显示列",
+				"sortAscending": "升序排列",
+				"sortDescending": "降序排列"
+			},
+			"filters": {
+				"isOperator": "为",
+				"visibilityLabel": "可见性",
+				"due": {
+					"all": "全部",
+					"withDueDate": "有目标日期",
+					"overdue": "已逾期",
+					"noDueDate": "无目标日期"
+				},
+				"visibility": {
+					"all": "全部",
+					"public": "公开",
+					"private": "私密"
+				}
+			},
+			"emptyFilteredTitle": "没有匹配的项目",
+			"emptyFilteredDescription": "请尝试切换视图或清除当前筛选条件。",
+			"resetFilters": "重置筛选",
 			"noDueDate": "无截止日期",
 			"reorderHandle": "重新排序项目",
 			"reorderError": "重新排序项目失败",

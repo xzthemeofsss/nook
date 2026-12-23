@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useCreateTaskStore } from "./create-task-store";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { useSearchMenuStore } from "@/components/search-command-menu/search-menu-store";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
@@ -75,7 +76,8 @@ function CommandPalette() {
   const canCreateWorkspace =
     isAdmin || (config !== undefined && !config.disableWorkspaceCreation);
   const [open, setOpen] = useState(false);
-  const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
+  const { open: isCreateTaskOpen, setOpen: setIsCreateTaskOpen } =
+    useCreateTaskStore();
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
   const projectIdFromRoute =
@@ -261,6 +263,7 @@ function CommandPalette() {
     [
       navigate,
       setTheme,
+      setIsCreateTaskOpen,
       t,
       workspace?.id,
       canCreateWorkspace,

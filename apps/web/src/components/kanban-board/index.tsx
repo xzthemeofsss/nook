@@ -369,19 +369,13 @@ function KanbanBoard({
 
   if (!project?.columns) {
     return (
-      <div className="flex h-full w-full flex-col bg-linear-to-b from-muted/25 to-background">
-        <header className="mb-6 mt-6 space-y-6 shrink-0 px-6">
-          <div className="flex items-center justify-between">
-            <div className="w-48 h-8 bg-muted/50 rounded-md animate-pulse" />
-          </div>
-        </header>
-
+      <div className="flex h-full w-full flex-col bg-canvas">
         <div className="relative min-h-0 flex-1">
-          <div className="flex h-full flex-1 gap-4 overflow-x-auto px-4 pb-4 md:px-5">
+          <div className="flex h-full flex-1 gap-2 overflow-x-auto px-(--page-gutter) pb-2">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={`kanban-column-skeleton-${i}`}
-                className="h-full min-w-[min(20rem,calc(100vw-4.5rem))] w-full flex-1 rounded-xl border border-border/70 bg-card"
+                className="h-full w-[min(21.25rem,calc(100vw-3rem))] shrink-0 rounded-lg bg-board-lane"
               >
                 <div className="px-4 py-3 flex items-center justify-between">
                   <div className="w-24 h-5 bg-muted/50 rounded animate-pulse" />
@@ -431,22 +425,22 @@ function KanbanBoard({
     >
       <div
         className={cn("flex h-full w-full flex-col", {
-          "bg-linear-to-b from-muted/20 to-background": !background,
+          "bg-canvas": !background,
         })}
       >
         <div
           className={cn(
-            "min-h-0 flex-1 scroll-px-4 overflow-x-auto [-webkit-overflow-scrolling:touch]",
+            "min-h-0 flex-1 scroll-px-(--page-gutter) overflow-x-auto [-webkit-overflow-scrolling:touch]",
             // Snap whole columns into view on phones; off while dragging so it
             // doesn't fight dnd-kit's auto-scroll.
             activeId === null && "snap-x snap-mandatory sm:snap-none",
           )}
         >
-          <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
+          <div className="flex h-full min-w-max gap-2 px-(--page-gutter) pb-2">
             {(dragPreview.preview ?? queuedProject).columns.map((column) => (
               <div
                 key={columnKey(column)}
-                className="h-full max-w-96 min-w-[min(20rem,calc(100vw-4.5rem))] shrink-0 flex-1 snap-start"
+                className="h-full w-[min(21.25rem,calc(100vw-3rem))] shrink-0 snap-start"
               >
                 <Column
                   workspaceId={project.workspaceId}

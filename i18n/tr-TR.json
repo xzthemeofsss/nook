@@ -3116,7 +3116,8 @@
 			"home": "Ana Sayfa",
 			"inbox": "Gelen Kutusu",
 			"invitePeople": "Kişileri davet et",
-			"myTasks": "Taleplerim"
+			"myTasks": "Taleplerim",
+			"workspace": "Workspace"
 		},
 		"projectList": {
 			"viewProject": "Projeyi Görüntüle",
@@ -3311,6 +3312,10 @@
 			"thenEllipsis": "sonra…",
 			"customize": "Customize",
 			"unbound": "Not set"
+		},
+		"tabs": {
+			"closeTab": "Close tab",
+			"newTab": "New tab"
 		}
 	},
 	"notifications": {
@@ -4300,7 +4305,8 @@
 			"projectStatus": {
 				"notStarted": "Başlamadı",
 				"complete": "Tamamlandı",
-				"inProgress": "Devam ediyor"
+				"inProgress": "Devam ediyor",
+				"archived": "Archived"
 			},
 			"noDueDate": "Bitiş tarihi yok",
 			"reorderHandle": "Projeyi yeniden sırala",
@@ -4311,6 +4317,51 @@
 				"noAccessTitle": "Bu projeye erişiminiz yok",
 				"notFoundDescription": "Bu proje mevcut değil veya silinmiş.",
 				"notFoundTitle": "Proje bulunamadı"
+			},
+			"columns": {
+				"createdAt": "Created",
+				"key": "Key",
+				"name": "Name",
+				"status": "Status",
+				"targetDate": "Target date",
+				"tasks": "Tasks"
+			},
+			"display": {
+				"ordering": "Ordering",
+				"properties": "Display properties",
+				"sortAscending": "Sort ascending",
+				"sortDescending": "Sort descending"
+			},
+			"emptyFilteredDescription": "Try adjusting your view or clearing active filters.",
+			"emptyFilteredTitle": "No matching projects",
+			"filters": {
+				"due": {
+					"all": "Any",
+					"noDueDate": "No target date",
+					"overdue": "Overdue",
+					"withDueDate": "Has target date"
+				},
+				"isOperator": "is",
+				"visibility": {
+					"all": "Any",
+					"private": "Private",
+					"public": "Public"
+				},
+				"visibilityLabel": "Visibility"
+			},
+			"resetFilters": "Reset filters",
+			"sort": {
+				"createdAt": "Created",
+				"dueDate": "Target date",
+				"manual": "Manual",
+				"name": "Name",
+				"progress": "Progress",
+				"status": "Status",
+				"tasks": "Tasks"
+			},
+			"views": {
+				"all": "All projects",
+				"label": "Project views"
 			}
 		},
 		"search": {

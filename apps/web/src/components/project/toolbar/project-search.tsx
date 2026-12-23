@@ -40,7 +40,7 @@ export function ProjectSearch({ value, onChange }: ProjectSearchProps) {
         value={value}
         onChange={onChange}
         onBlur={() => setOpen(false)}
-        className="flex w-44 sm:w-56"
+        className="flex w-[min(34vw,11rem)] lg:w-56"
       />
     );
   }
@@ -51,7 +51,8 @@ export function ProjectSearch({ value, onChange }: ProjectSearchProps) {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-toolbar"
+            className="text-muted-foreground hover:text-foreground"
             aria-label={label}
             onClick={() => setOpen(true)}
           />

@@ -1,27 +1,29 @@
-import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import MobileProjectNav from "@/components/common/header/mobile-project-nav";
 import ProjectCrumbSelect from "@/components/common/header/project-crumb-select";
 import WorkspaceCrumbSelect from "@/components/common/header/workspace-crumb-select";
 import Layout from "@/components/common/layout";
+import { PageHeader } from "@/components/common/page-chrome/page-header";
+import { PageToolbar } from "@/components/common/page-chrome/page-toolbar";
+import {
+  type ViewPillTabOption,
+  ViewPillTabs,
+} from "@/components/common/page-chrome/view-pill-tabs";
+import { PluginIcon } from "@/components/plugins/plugin-icon";
 import {
   type BoardLayout,
   type ProjectRoute,
+  type ProjectView,
+  PROJECT_VIEWS,
   resolveProjectView,
 } from "@/components/project/views/project-views";
 import { useGoToProjectView } from "@/components/project/views/use-go-to-project-view";
 import { useProjectViewShortcuts } from "@/components/project/views/use-project-view-shortcuts";
 import { viewLocation } from "@/components/project/views/view-location";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { cn } from "@/lib/cn";
@@ -36,6 +38,7 @@ import ProjectUnavailable from "./project-unavailable";
 type ProjectLayoutProps = {
   projectId: string;
   workspaceId: string;
+  headerActions?: ReactNode;
   toolbar?: ReactNode;
   summary?: ReactNode;
   filterBar?: ReactNode;
@@ -47,6 +50,7 @@ type ProjectLayoutProps = {
 export default function ProjectLayout({
   projectId,
   workspaceId,
+  headerActions,
   toolbar,
   summary,
   filterBar,
@@ -91,79 +95,96 @@ export default function ProjectLayout({
     showViews,
   );
 
+  const viewTabs = useMemo<ReadonlyArray<ViewPillTabOption<ProjectView>>>(
+    () => [
+      ...PROJECT_VIEWS.map(({ id, labelKey, icon: Icon }) => ({
+        value: id,
+        label: t(labelKey),
+        icon: <Icon />,
+      })),
+      ...pluginViews.map((view) => ({
+        value: pluginLayoutId(view),
+        label: view.title,
+        icon: <PluginIcon icon={view.icon} className="size-3.5" />,
+      })),
+    ],
+    [pluginViews, t],
+  );
+
   const handleProjectSwitch = (nextProjectId: string) => {
     navigate(viewLocation(resolvedRoute, workspaceId, nextProjectId));
   };
 
   return (
     <>
-      <Layout.Header
-        className={cn("h-11 border-border/80 px-2", {
-          "bg-card/90 backdrop-blur": !!background,
+      <PageHeader
+        className={cn({
+          "bg-background/85 backdrop-blur-sm": !!background,
         })}
+        actions={unavailableReason ? null : headerActions}
       >
-        <div className="flex w-full min-w-0 items-center gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <SidebarTrigger className="-ml-1 h-7 w-7 shrink-0 cursor-pointer text-foreground/85 hover:text-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p className="flex items-center gap-2 text-[10px]">
-                  {t("navigation:settingsLayout.toggleSidebar")}
-                  <ShortcutKeys id="toggleSidebar" />
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <div className="h-4 w-px shrink-0 bg-border/80" />
-
-          <div className="hidden min-w-0 items-center gap-1 md:flex">
-            <WorkspaceCrumbSelect />
-            <span className="text-foreground/30 text-xs">/</span>
-            <ProjectCrumbSelect
-              workspaceId={workspaceId}
-              projectId={projectId}
-              projectName={project?.name}
-              projectIcon={project?.icon}
-              onSelectProject={handleProjectSwitch}
-              onAddProject={() => setIsCreateProjectModalOpen(true)}
-            />
-          </div>
-
-          <div className="min-w-0 md:hidden">
-            <MobileProjectNav
-              workspaceId={workspaceId}
-              projectId={projectId}
-              projectName={project?.name}
-              onSelectProject={handleProjectSwitch}
-              onAddProject={() => setIsCreateProjectModalOpen(true)}
-            />
-          </div>
+        <div className="hidden min-w-0 items-center gap-1 md:flex">
+          <WorkspaceCrumbSelect />
+          <span className="text-muted-foreground/50 text-xs">/</span>
+          <ProjectCrumbSelect
+            workspaceId={workspaceId}
+            projectId={projectId}
+            projectName={project?.name}
+            projectIcon={project?.icon}
+            onSelectProject={handleProjectSwitch}
+            onAddProject={() => setIsCreateProjectModalOpen(true)}
+          />
         </div>
-      </Layout.Header>
+
+        <div className="min-w-0 md:hidden">
+          <MobileProjectNav
+            workspaceId={workspaceId}
+            projectId={projectId}
+            projectName={project?.name}
+            onSelectProject={handleProjectSwitch}
+            onAddProject={() => setIsCreateProjectModalOpen(true)}
+          />
+        </div>
+      </PageHeader>
 
       {unavailableReason ? null : (
         <TooltipProvider>
-          <div
-            className={cn(
-              "flex h-11 shrink-0 items-center gap-2.5 border-border/80 border-b px-2 sm:px-3",
-              { "bg-card/80 backdrop-blur": !!background },
-            )}
+          <PageToolbar
+            className={cn({
+              "bg-background/80 backdrop-blur-sm": !!background,
+            })}
+            right={toolbar}
           >
-            {summary}
-            <div className="ml-auto flex shrink-0 items-center gap-1">
-              {toolbar}
-            </div>
-          </div>
-          <div className={cn({ "bg-card/80 backdrop-blur": !!background })}>
+            <ViewPillTabs
+              ariaLabel={t("tasks:display.layout")}
+              value={currentView}
+              onChange={goToView}
+              options={viewTabs}
+              className="flex-1 sm:flex-initial"
+            />
+            {summary ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="hidden h-3.5 w-px shrink-0 bg-border/80 sm:block"
+                />
+                <div className="min-w-0 truncate max-sm:max-w-[32%]">
+                  {summary}
+                </div>
+              </>
+            ) : null}
+          </PageToolbar>
+          <div
+            className={cn({
+              "bg-background/80 backdrop-blur-sm": !!background,
+            })}
+          >
             {filterBar}
           </div>
         </TooltipProvider>
       )}
 
-      <Layout.Content>
+      <Layout.Content className="overflow-hidden">
         {unavailableReason ? (
           <ProjectUnavailable
             reason={unavailableReason}

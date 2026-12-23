@@ -15,7 +15,7 @@ export function ProjectBackgroundSwitch() {
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <label htmlFor={id} className="text-sm">
+      <label htmlFor={id} className="text-[13px]">
         {t("tasks:display.projectBackground")}
       </label>
       <Switch id={id} checked={checked} onCheckedChange={setChecked} />

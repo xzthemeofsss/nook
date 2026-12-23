@@ -32,7 +32,7 @@ export function WorkspaceDetailsSection({
                 >
                   <Input
                     size="sm"
-                    className="sm:w-64"
+                    className="rounded-md sm:w-(--settings-input-width)"
                     placeholder={t("settings:workspaceGeneral.namePlaceholder")}
                     disabled={!canEdit}
                     {...field}
@@ -49,7 +49,7 @@ export function WorkspaceDetailsSection({
                 >
                   <Input
                     size="sm"
-                    className="sm:w-64"
+                    className="rounded-md sm:w-(--settings-input-width)"
                     placeholder={t(
                       "settings:workspaceGeneral.descriptionPlaceholder",
                     )}

@@ -38,7 +38,7 @@ export function SortOrderControl({
 
   return (
     <div className="flex items-center gap-2">
-      <span className="flex-1 text-sm">{label}</span>
+      <span className="flex-1 text-[13px]">{label}</span>
       <Select
         value={sort.field}
         onValueChange={(value) => {

@@ -15,18 +15,19 @@ type SettingsNavGroupProps = {
 };
 
 export function SettingsNavGroup({ group, pathname }: SettingsNavGroupProps) {
+  if (!group.links.length) return null;
   return (
-    <SidebarGroup className="gap-0.5 px-2 py-1.5">
-      <SidebarGroupLabel className="h-7 truncate text-sidebar-foreground/70">
+    <SidebarGroup className="gap-px px-1 py-2">
+      <SidebarGroupLabel className="h-7 truncate text-sidebar-foreground">
         {group.label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <SidebarMenu className="gap-0.5">
+        <SidebarMenu className="gap-px">
           {group.links.map((link) => (
             <SidebarMenuItem key={link.id}>
               <SidebarMenuButton
                 isActive={pathname === link.to}
-                className="h-8 text-sm"
+                className="h-7 gap-1.5 text-[13px]"
                 render={<Link to={link.to} />}
               >
                 <link.icon aria-hidden="true" />

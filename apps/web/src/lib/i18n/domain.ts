@@ -9,9 +9,12 @@ const DEFAULT_COLUMN_NAMES: Record<string, string> = {
 };
 
 export function getStatusLabel(status: string) {
-  return i18n.t(`tasks:status.${status}`, {
-    defaultValue: toDisplayCase(status),
-  });
+  const fallback = toDisplayCase(status);
+  return (
+    i18n.t(`tasks:status.${status}`, {
+      defaultValue: fallback,
+    }) || fallback
+  );
 }
 
 export function getStatusDisplayLabel(status: string, columnName?: string) {
@@ -21,7 +24,7 @@ export function getStatusDisplayLabel(status: string, columnName?: string) {
 
   if (columnName) {
     if (defaultName && columnName === defaultName) {
-      return getStatusLabel(status);
+      return getStatusLabel(status) || columnName;
     }
 
     return columnName;

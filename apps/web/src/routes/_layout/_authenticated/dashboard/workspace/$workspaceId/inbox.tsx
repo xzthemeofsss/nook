@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Inbox } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import WorkspaceLayout from "@/components/common/workspace-layout";
+import { PageHeader } from "@/components/common/page-chrome/page-header";
 import { InboxDetail } from "@/components/inbox/inbox-detail";
 import { InboxList } from "@/components/inbox/inbox-list";
 import { Button } from "@/components/ui/button";
@@ -40,65 +40,72 @@ function RouteComponent() {
   return (
     <>
       <PageTitle title={t("notifications:inbox.pageTitle")} />
-      <WorkspaceLayout title={t("notifications:inbox.pageTitle")}>
-        <div className="flex h-full min-h-0">
-          {/* One pane at a time below lg: the list, or the opened notification. */}
-          <div
-            className={cn(
-              "w-full shrink-0 border-border/60 lg:block lg:w-[26rem] lg:border-r",
-              selected && "hidden",
-              wentBack &&
-                "max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:-translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
-            )}
-          >
-            {isPending ? (
-              <p role="status" className="p-5 text-muted-foreground text-sm">
-                {t("common:empty.loading")}
+      <div className="relative flex min-h-0 flex-1 bg-canvas">
+        {/* One pane at a time below lg: the list, or the opened notification. */}
+        <div
+          className={cn(
+            "flex w-full shrink-0 flex-col border-border/75 lg:flex lg:w-[min(25rem,45%)] lg:border-e",
+            selected && "hidden",
+            wentBack &&
+              "max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:-translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
+          )}
+        >
+          <PageHeader>
+            <h1 className="truncate text-[13px] font-medium">
+              {t("notifications:inbox.pageTitle")}
+            </h1>
+          </PageHeader>
+          {isPending ? (
+            <p role="status" className="p-5 text-muted-foreground text-sm">
+              {t("common:empty.loading")}
+            </p>
+          ) : isError && !data ? (
+            <div className="flex flex-col items-start gap-3 p-5">
+              <p role="alert" className="text-muted-foreground text-sm">
+                {t("notifications:inbox.loadError")}
               </p>
-            ) : isError && !data ? (
-              <div className="flex flex-col items-start gap-3 p-5">
-                <p role="alert" className="text-muted-foreground text-sm">
-                  {t("notifications:inbox.loadError")}
-                </p>
-                <Button variant="outline" onClick={() => void refetch()}>
-                  {t("common:error.tryAgain")}
-                </Button>
-              </div>
-            ) : (
-              <InboxList
-                workspaceId={workspaceId}
-                notifications={notifications}
-                selectedId={selected?.id}
-                onSelect={handleSelect}
-              />
-            )}
-          </div>
-          <div
-            className={cn(
-              "min-w-0 flex-1 max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
-              !selected && "hidden lg:block",
-            )}
-          >
-            {selected ? (
-              <InboxDetail
-                notification={selected}
-                workspaceId={workspaceId}
-                onBack={() => {
-                  setWentBack(true);
-                  setSelectedId(undefined);
-                }}
-              />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-                <Inbox className="size-5 text-muted-foreground/50" />
-                <p className="text-muted-foreground text-sm">
-                  {t("notifications:inbox.selectPrompt")}
-                </p>
-              </div>
-            )}
-          </div>
+              <Button variant="outline" onClick={() => void refetch()}>
+                {t("common:error.tryAgain")}
+              </Button>
+            </div>
+          ) : (
+            <InboxList
+              workspaceId={workspaceId}
+              notifications={notifications}
+              selectedId={selected?.id}
+              onSelect={handleSelect}
+            />
+          )}
         </div>
-      </WorkspaceLayout>
+        <div
+          className={cn(
+            "min-w-0 flex-1 max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
+            !selected && "hidden lg:block",
+          )}
+        >
+          {selected ? (
+            <InboxDetail
+              notification={selected}
+              workspaceId={workspaceId}
+              onBack={() => {
+                setWentBack(true);
+                setSelectedId(undefined);
+              }}
+            />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+              <Inbox
+                aria-hidden="true"
+                strokeWidth={1}
+                className="size-20 text-muted-foreground/75"
+              />
+              <p className="text-muted-foreground text-sm">
+                {t("notifications:inbox.selectPrompt")}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </>
   );
 }

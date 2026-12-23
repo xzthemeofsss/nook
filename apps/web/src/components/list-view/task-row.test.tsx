@@ -440,11 +440,12 @@ describe("TaskRow", () => {
     },
   );
 
-  it("keeps the original left edge when a group has no subtasks", () => {
+  it("uses the row inset without a toggle column when a group has no subtasks", () => {
     const { container } = render(<TaskRow task={task} projectSlug="kan" />);
     const draggable = container.querySelector('[role="button"]');
 
-    expect(draggable?.className).toContain("pl-3.5");
+    expect(container.firstElementChild?.firstElementChild).toBe(draggable);
+    expect(draggable).toHaveClass("ps-(--row-inset)");
   });
 
   it("announces the nesting level, which the indent cannot", () => {

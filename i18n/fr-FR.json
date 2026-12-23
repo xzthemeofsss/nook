@@ -3165,7 +3165,8 @@
 			"home": "Accueil",
 			"inbox": "Boîte de réception",
 			"invitePeople": "Inviter des personnes",
-			"myTasks": "Mes tâches"
+			"myTasks": "Mes tâches",
+			"workspace": "Workspace"
 		},
 		"projectList": {
 			"viewProject": "Voir le projet",
@@ -3361,6 +3362,10 @@
 			"thenEllipsis": "puis…",
 			"customize": "Customize",
 			"unbound": "Not set"
+		},
+		"tabs": {
+			"closeTab": "Close tab",
+			"newTab": "New tab"
 		}
 	},
 	"notifications": {
@@ -4374,7 +4379,8 @@
 			"projectStatus": {
 				"notStarted": "Non commencé",
 				"complete": "Terminé",
-				"inProgress": "En cours"
+				"inProgress": "En cours",
+				"archived": "Archived"
 			},
 			"noDueDate": "Pas de date d'échéance",
 			"reorderHandle": "Réorganiser le projet",
@@ -4385,6 +4391,51 @@
 				"noAccessTitle": "Vous n'avez pas accès à ce projet",
 				"notFoundDescription": "Ce projet n'existe pas ou a été supprimé.",
 				"notFoundTitle": "Projet introuvable"
+			},
+			"columns": {
+				"createdAt": "Created",
+				"key": "Key",
+				"name": "Name",
+				"status": "Status",
+				"targetDate": "Target date",
+				"tasks": "Tasks"
+			},
+			"display": {
+				"ordering": "Ordering",
+				"properties": "Display properties",
+				"sortAscending": "Sort ascending",
+				"sortDescending": "Sort descending"
+			},
+			"emptyFilteredDescription": "Try adjusting your view or clearing active filters.",
+			"emptyFilteredTitle": "No matching projects",
+			"filters": {
+				"due": {
+					"all": "Any",
+					"noDueDate": "No target date",
+					"overdue": "Overdue",
+					"withDueDate": "Has target date"
+				},
+				"isOperator": "is",
+				"visibility": {
+					"all": "Any",
+					"private": "Private",
+					"public": "Public"
+				},
+				"visibilityLabel": "Visibility"
+			},
+			"resetFilters": "Reset filters",
+			"sort": {
+				"createdAt": "Created",
+				"dueDate": "Target date",
+				"manual": "Manual",
+				"name": "Name",
+				"progress": "Progress",
+				"status": "Status",
+				"tasks": "Tasks"
+			},
+			"views": {
+				"all": "All projects",
+				"label": "Project views"
 			}
 		},
 		"search": {

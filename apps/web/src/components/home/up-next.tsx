@@ -51,7 +51,7 @@ export function UpNext({
           {[1, 2, 3].map((row) => (
             <div
               key={row}
-              className="flex h-11 items-center gap-3 border-border/50 border-b px-1"
+              className="flex h-11 items-center gap-3 px-(--row-inset)"
             >
               <Skeleton className="size-4 rounded-full" />
               <Skeleton className="h-3.5 w-14" />

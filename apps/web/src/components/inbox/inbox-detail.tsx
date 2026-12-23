@@ -28,7 +28,10 @@ export function InboxDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-border/60 border-b px-4 lg:px-8">
+      <header
+        data-slot="page-header"
+        className="flex h-(--header-height) shrink-0 items-center justify-between gap-2 border-border/60 border-b px-(--page-gutter)"
+      >
         <Button
           variant="ghost"
           size="xs"
@@ -46,10 +49,10 @@ export function InboxDetail({
             {formatRelativeTime(notification.createdAt)}
           </time>
         </span>
-      </div>
+      </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="flex w-full max-w-3xl flex-col gap-7 px-4 py-8 lg:px-8">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-(--data-gutter) py-8">
           <div className="flex gap-2.5 rounded-lg bg-muted/50 px-3 py-2.5">
             <NotificationIcon type={notification.type} />
             <div className="flex min-w-0 flex-col gap-0.5">

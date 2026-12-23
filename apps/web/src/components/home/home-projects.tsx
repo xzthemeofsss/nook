@@ -55,7 +55,7 @@ export function HomeProjects({
       ) : !projects?.length ? (
         <div className="flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-5">
           <div className="flex flex-col gap-1">
-            <p className="font-medium text-foreground text-sm">
+            <p className="font-medium text-foreground text-[13px]">
               {t("workspace:projects.emptyTitle")}
             </p>
             <p className="text-muted-foreground text-sm">
@@ -82,14 +82,14 @@ export function HomeProjects({
                 to="/dashboard/workspace/$workspaceId/project/$projectId/board"
                 params={{ workspaceId, projectId: project.id }}
                 {...boardHoverPrefetch(project.id)}
-                className="flex flex-col gap-3.5 rounded-lg border border-border p-3.5 outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex flex-col gap-3 rounded-lg border border-border/75 bg-card p-3 shadow-xs/5 outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center gap-2">
                   <ProjectIcon
                     icon={project.icon}
                     className="size-4 shrink-0 text-muted-foreground"
                   />
-                  <span className="min-w-0 flex-1 truncate font-medium text-foreground text-sm">
+                  <span className="min-w-0 flex-1 truncate font-medium text-foreground text-[13px]">
                     {project.name}
                   </span>
                   <span className="text-muted-foreground text-xs tabular-nums">

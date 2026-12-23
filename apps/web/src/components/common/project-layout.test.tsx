@@ -124,13 +124,19 @@ describe("ProjectLayout access states", () => {
     ).toBeVisible();
   });
 
-  it("renders the unified project header without a Tasks/Backlog split toggle", () => {
+  it("renders the unified project header with view pills and without a Tasks/Backlog split toggle", () => {
     project.current = { data: { name: "Alpha" }, error: null };
     renderLayout();
 
     expect(screen.getByText("Board content")).toBeVisible();
     expect(screen.getByText("Toolbar action")).toBeVisible();
     expect(screen.getByText("5 tasks")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "tasks:view.board" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "tasks:view.list" }),
+    ).toHaveAttribute("aria-pressed", "false");
     expect(
       screen.queryByRole("navigation", { name: "tasks:view.heading" }),
     ).toBeNull();

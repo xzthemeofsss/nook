@@ -44,7 +44,7 @@ export function TaskDisplayOptions({
       {onShowArchivedChange && (
         <DisplaySection>
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor={showArchivedId} className="text-sm">
+            <label htmlFor={showArchivedId} className="text-[13px]">
               {t("tasks:display.showArchived")}
             </label>
             <Switch

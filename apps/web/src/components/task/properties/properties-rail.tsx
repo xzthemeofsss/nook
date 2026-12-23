@@ -55,9 +55,12 @@ export function PropertiesRail({
   return (
     <aside
       aria-label={t("tasks:properties.title")}
-      className={cn("flex flex-col gap-4 px-3 pt-4 pb-6", className)}
+      className={cn("flex flex-col gap-4 px-4 pt-14 pb-6", className)}
     >
       <div className="flex flex-col gap-0.5">
+        <h2 className="mb-1 px-2 text-[13px] font-medium text-muted-foreground">
+          {t("tasks:properties.title")}
+        </h2>
         <PropertyRow label={t("tasks:status.label")}>
           <TaskStatusPopover task={task}>
             <PropertyValue data-task-action="status" shortcutId="changeStatus">

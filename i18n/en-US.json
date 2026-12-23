@@ -3116,7 +3116,12 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"myTasks": "My tasks",
-			"invitePeople": "Invite people"
+			"invitePeople": "Invite people",
+			"workspace": "Workspace"
+		},
+		"tabs": {
+			"newTab": "New tab",
+			"closeTab": "Close tab"
 		},
 		"projectList": {
 			"viewProject": "View Project",
@@ -4300,8 +4305,54 @@
 			"projectStatus": {
 				"notStarted": "Not started",
 				"complete": "Complete",
-				"inProgress": "In progress"
+				"inProgress": "In progress",
+				"archived": "Archived"
 			},
+			"views": {
+				"label": "Project views",
+				"all": "All projects"
+			},
+			"columns": {
+				"name": "Name",
+				"key": "Key",
+				"targetDate": "Target date",
+				"tasks": "Tasks",
+				"status": "Status",
+				"createdAt": "Created"
+			},
+			"sort": {
+				"manual": "Manual",
+				"name": "Name",
+				"status": "Status",
+				"progress": "Progress",
+				"tasks": "Tasks",
+				"dueDate": "Target date",
+				"createdAt": "Created"
+			},
+			"display": {
+				"ordering": "Ordering",
+				"properties": "Display properties",
+				"sortAscending": "Sort ascending",
+				"sortDescending": "Sort descending"
+			},
+			"filters": {
+				"isOperator": "is",
+				"visibilityLabel": "Visibility",
+				"due": {
+					"all": "Any",
+					"withDueDate": "Has target date",
+					"overdue": "Overdue",
+					"noDueDate": "No target date"
+				},
+				"visibility": {
+					"all": "Any",
+					"public": "Public",
+					"private": "Private"
+				}
+			},
+			"emptyFilteredTitle": "No matching projects",
+			"emptyFilteredDescription": "Try adjusting your view or clearing active filters.",
+			"resetFilters": "Reset filters",
 			"noDueDate": "No due date",
 			"reorderHandle": "Reorder project",
 			"reorderError": "Failed to reorder projects",

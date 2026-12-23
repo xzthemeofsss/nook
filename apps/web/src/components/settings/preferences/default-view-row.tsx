@@ -22,7 +22,7 @@ export function DefaultViewRow() {
         }}
         size="sm"
         aria-label={t("settings:preferencesPage.defaultView")}
-        className="w-full rounded-lg border border-input bg-background p-0.5 sm:w-48 dark:bg-input/32"
+        className="w-full rounded-md border border-input bg-background p-0.5 sm:w-(--settings-input-width) dark:bg-input/32"
       >
         <ToggleGroupItem
           value="board"

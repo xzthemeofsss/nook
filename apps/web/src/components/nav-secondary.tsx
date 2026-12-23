@@ -18,12 +18,11 @@ export function NavSecondary() {
 
   return (
     <>
-      <SidebarMenu className="gap-0.5">
+      <SidebarMenu className="gap-px">
         {canInviteUsers() && (
           <SidebarMenuItem>
             <SidebarMenuButton
               size="default"
-              className="h-8 text-sm"
               onClick={() => setIsInviteOpen(true)}
             >
               <UserPlus aria-hidden="true" />
@@ -34,7 +33,6 @@ export function NavSecondary() {
         <SidebarMenuItem>
           <SidebarMenuButton
             size="default"
-            className="h-8 text-sm"
             onClick={() =>
               navigate({ to: "/dashboard/settings/account/information" })
             }

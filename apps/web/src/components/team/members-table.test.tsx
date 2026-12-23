@@ -297,6 +297,28 @@ describe("MembersTable pending invitation row menu", () => {
   });
 });
 
+it("filters people and pending invitations and restores them when cleared", () => {
+  render(
+    <MembersTable
+      users={[makeMember("person", "member", "Luna")]}
+      invitations={[pendingInvitation]}
+      workspaceId="workspace-1"
+    />,
+  );
+  const field = screen.getByRole("searchbox");
+  fireEvent.change(field, { target: { value: " LUNA " } });
+  expect(screen.getByText("Luna")).toBeVisible();
+  expect(screen.queryByText(pendingInvitation.email)).toBeNull();
+  fireEvent.change(field, { target: { value: "invitee@" } });
+  expect(screen.queryByText("Luna")).toBeNull();
+  expect(screen.getByText(pendingInvitation.email)).toBeVisible();
+  fireEvent.change(field, { target: { value: "absent" } });
+  expect(screen.getByText("workspace:search.noResultsTitle")).toBeVisible();
+  fireEvent.change(field, { target: { value: "" } });
+  expect(screen.getByText("Luna")).toBeVisible();
+  expect(screen.getByText(pendingInvitation.email)).toBeVisible();
+});
+
 function makeMember(userId: string, role: string, name: string) {
   return {
     id: `member-${userId}`,

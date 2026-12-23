@@ -29,29 +29,38 @@ export function SettingsRow({
     <div
       {...props}
       className={cn(
-        "flex gap-3.5 px-4 py-3.5 sm:gap-6",
-        stack ? "flex-col gap-3 sm:flex-row sm:items-center" : "items-center",
+        "flex min-h-15 gap-3 px-4 py-3",
+        stack ? "flex-col sm:flex-row sm:items-center" : "items-center",
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         {icon ? (
           <SettingsIconTile className={iconClassName}>{icon}</SettingsIconTile>
         ) : null}
-        <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="min-w-0 flex-1 space-y-[3px]">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <div className={cn("truncate text-sm font-medium", titleClassName)}>
+            <div
+              className={cn(
+                "min-w-0 text-[13px] font-medium leading-[18px] [overflow-wrap:anywhere] [&_label]:text-[13px] [&_label]:leading-[18px]",
+                titleClassName,
+              )}
+            >
               {title}
             </div>
             {badge}
           </div>
           {description ? (
-            <div className="text-xs text-muted-foreground">{description}</div>
+            <div className="text-xs leading-[18px] text-muted-foreground">
+              {description}
+            </div>
           ) : null}
         </div>
       </div>
       {children ? (
-        <div className="flex shrink-0 items-center gap-2">{children}</div>
+        <div className="flex min-w-0 max-w-full shrink-0 items-center gap-2">
+          {children}
+        </div>
       ) : null}
     </div>
   );

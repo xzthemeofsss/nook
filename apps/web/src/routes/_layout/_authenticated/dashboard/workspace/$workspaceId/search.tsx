@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import WorkspaceLayout from "@/components/common/workspace-layout";
+import Layout from "@/components/common/layout";
+import { PageHeader } from "@/components/common/page-chrome/page-header";
 import PageTitle from "@/components/page-title";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { Button } from "@/components/ui/button";
@@ -68,43 +69,43 @@ function SearchComponent() {
   return (
     <>
       <PageTitle title={t("workspace:search.pageTitle")} />
-      <WorkspaceLayout
-        title={t("workspace:search.pageTitle")}
-        headerActions={
+      <PageHeader
+        actions={
           <Link
             to="/dashboard/workspace/$workspaceId"
             params={{ workspaceId }}
             aria-label={t("workspace:search.backToDashboard")}
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Button variant="ghost" size="sm" className="gap-2" tabIndex={-1}>
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">
-                {t("workspace:search.backToDashboard")}
-              </span>
-            </Button>
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">
+              {t("workspace:search.backToDashboard")}
+            </span>
           </Link>
         }
       >
-        <div className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
-          <div>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-              <Input
-                placeholder={t("workspace:search.placeholder")}
-                value={searchInput}
-                onChange={(e) => handleInputChange(e.target.value)}
-                className="h-12 text-base sm:text-lg [&_[data-slot=input]]:pl-10"
-                autoFocus
-              />
-              {showLoading && (
-                <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 animate-spin text-muted-foreground" />
-              )}
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">
-              {t("workspace:search.hint")}
-            </p>
-          </div>
-
+        <div className="relative flex min-w-0 flex-1 items-center gap-2">
+          <Search className="size-3.5 shrink-0 text-muted-foreground" />
+          <Input
+            placeholder={t("workspace:search.placeholder")}
+            value={searchInput}
+            onChange={(e) => handleInputChange(e.target.value)}
+            aria-label={t("workspace:search.pageTitle")}
+            type="search"
+            unstyled
+            className="min-w-0 flex-1 text-base sm:text-[13px] [&_[data-slot=input]]:px-0"
+            autoFocus
+          />
+          {showLoading && (
+            <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+          )}
+        </div>
+      </PageHeader>
+      <Layout.Content>
+        <div className="px-(--page-gutter) py-2 text-[13px]">
+          <p className="px-3 py-1.5 text-xs text-muted-foreground">
+            {t("workspace:search.hint")}
+          </p>
           {hasQuery ? (
             <div>
               {showLoading && results.length === 0 ? (
@@ -117,8 +118,8 @@ function SearchComponent() {
                   </div>
                 </div>
               ) : results.length > 0 ? (
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground mb-3">
+                <div className="space-y-px">
+                  <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
                     {t("workspace:search.resultsFound", {
                       count: data?.totalCount ?? results.length,
                     })}
@@ -139,36 +140,36 @@ function SearchComponent() {
                           });
                         }
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 rounded-lg border border-border bg-background hover:bg-accent/60 transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 h-11 px-3 sm:gap-3 rounded-lg hover:bg-accent/60 transition-colors text-left"
                     >
                       <div className="flex-shrink-0 first:[&_svg]:h-4 first:[&_svg]:w-4">
                         {getPriorityIcon(result.priority ?? "")}
                       </div>
 
                       {result.projectSlug && result.taskNumber && (
-                        <span className="text-xs font-mono text-muted-foreground flex-shrink-0">
+                        <span className="text-xs tabular-nums text-muted-foreground flex-shrink-0">
                           {result.projectSlug}-{result.taskNumber}
                         </span>
                       )}
 
                       <div className="flex-1 min-w-0">
-                        <span className="text-sm text-foreground truncate block">
+                        <span className="text-[13px] font-medium text-foreground truncate block">
                           {result.title}
                         </span>
                       </div>
 
                       {result.projectName && (
-                        <span className="hidden items-center gap-1.5 text-xs text-muted-foreground flex-shrink-0 sm:inline-flex">
+                        <span className="hidden max-w-[30%] items-center gap-1.5 text-xs text-muted-foreground flex-shrink-0 sm:inline-flex">
                           <ProjectIcon
                             icon={result.projectIcon}
                             className="size-3.5 shrink-0 text-muted-foreground"
                           />
-                          <span>{result.projectName}</span>
+                          <span className="truncate">{result.projectName}</span>
                         </span>
                       )}
 
                       {result.status && (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded border border-border bg-muted/55 text-muted-foreground flex-shrink-0">
+                        <span className="max-w-[25%] truncate text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground flex-shrink-0">
                           {result.status}
                         </span>
                       )}
@@ -176,9 +177,9 @@ function SearchComponent() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12">
+                <div className="mx-auto max-w-xl px-4 py-[15vh] text-center">
                   <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-lg font-medium mb-2">
+                  <p className="font-medium mb-1">
                     {t("workspace:search.noResultsTitle")}
                   </p>
                   <p className="text-muted-foreground">
@@ -188,9 +189,12 @@ function SearchComponent() {
               )}
             </div>
           ) : (
-            <div className="text-center py-12">
-              <Search className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-              <h2 className="text-xl font-semibold mb-2">
+            <div className="mx-auto max-w-xl px-4 py-[15vh] text-center">
+              <Search
+                strokeWidth={1}
+                className="w-16 h-16 text-muted-foreground mx-auto mb-4"
+              />
+              <h2 className="font-medium mb-1">
                 {t("workspace:search.startTitle")}
               </h2>
               <p className="text-muted-foreground mb-6">
@@ -208,10 +212,12 @@ function SearchComponent() {
                       variant="outline"
                       size="sm"
                       onClick={() => {
+                        if (debounceRef.current)
+                          clearTimeout(debounceRef.current);
                         setSearchInput(suggestion);
                         setDebouncedQuery(suggestion);
                       }}
-                      className="text-xs"
+                      className="rounded-md text-xs"
                     >
                       {suggestion}
                     </Button>
@@ -221,7 +227,7 @@ function SearchComponent() {
             </div>
           )}
         </div>
-      </WorkspaceLayout>
+      </Layout.Content>
     </>
   );
 }

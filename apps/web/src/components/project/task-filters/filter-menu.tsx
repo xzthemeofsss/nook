@@ -38,10 +38,10 @@ export function FilterMenu({ subjects, activeCount }: FilterMenuProps) {
               render={
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-toolbar"
                   aria-label={label}
                   className={cn(
-                    "data-popup-open:bg-accent",
+                    "text-muted-foreground hover:text-foreground data-popup-open:bg-accent",
                     activeCount > 0 && "bg-accent",
                   )}
                 />

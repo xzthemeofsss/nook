@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import useClearNotifications from "@/hooks/mutations/notification/use-clear-notifications";
 import useMarkAllNotificationsAsRead from "@/hooks/mutations/notification/use-mark-all-notifications-as-read";
 import { useLocalDay } from "@/hooks/use-local-day";
-import { cn } from "@/lib/cn";
+import { ViewPillTabs } from "@/components/common/page-chrome/view-pill-tabs";
 import type { Notification } from "@/types/notification";
 import {
   filterNotifications,
@@ -81,44 +81,21 @@ export function InboxList({
   });
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-border/60 border-b px-3 py-1">
-        <fieldset className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-lg bg-muted/70 p-0.5">
-          <legend className="sr-only">
-            {t("notifications:inbox.filters.label")}
-          </legend>
-          {filters.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-label={
-                option.count ? `${option.label} ${option.count}` : undefined
-              }
-              aria-pressed={filter === option.value}
-              onClick={() => setFilter(option.value)}
-              className={cn(
-                "flex min-h-6.5 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 font-medium text-[13px] wrap-anywhere outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:min-h-11 any-pointer-coarse:min-w-11 any-pointer-coarse:px-1.5",
-                filter === option.value
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {option.label}
-              {option.count ? (
-                <span className="shrink-0 font-normal text-muted-foreground text-xs tabular-nums">
-                  {option.count}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </fieldset>
-        <div className="ms-auto flex items-center gap-0.5">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-(--toolbar-height) shrink-0 items-center justify-between gap-2 px-(--page-gutter) py-1.5">
+        <ViewPillTabs
+          ariaLabel={t("notifications:inbox.filters.label")}
+          options={filters}
+          value={filter}
+          onChange={setFilter}
+        />
+        <div className="ms-auto flex shrink-0 items-center gap-0.5">
           <Button
             variant="ghost"
             size="icon-xs"
             disabled={unreadCount === 0}
             onClick={() => markAllAsRead()}
-            className="text-muted-foreground any-pointer-coarse:size-11"
+            className="rounded-md text-muted-foreground any-pointer-coarse:size-11"
             title={t("common:actions.markAllRead")}
           >
             <CheckCheck />
@@ -129,7 +106,7 @@ export function InboxList({
             size="icon-xs"
             disabled={notifications.length === 0}
             onClick={() => setShowClearDialog(true)}
-            className="text-muted-foreground any-pointer-coarse:size-11"
+            className="rounded-md text-muted-foreground any-pointer-coarse:size-11"
             title={t("notifications:clearAll")}
           >
             <Trash2 />
@@ -156,10 +133,10 @@ export function InboxList({
         ) : (
           groups.map((group) => (
             <section key={group.id}>
-              <h2 className="px-5 pt-3.5 pb-1.5 font-medium text-muted-foreground text-xs">
+              <h2 className="px-(--data-gutter) pt-3.5 pb-1.5 font-medium text-muted-foreground text-xs">
                 {group.title}
               </h2>
-              <ul className="flex flex-col gap-0.5 px-2">
+              <ul className="flex flex-col gap-0.5 px-(--page-gutter)">
                 {group.items.map((notification) => (
                   <InboxListItem
                     key={notification.id}

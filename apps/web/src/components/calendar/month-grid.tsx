@@ -78,11 +78,11 @@ export default function MonthGrid({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-x-contain">
-      <div className="sticky top-0 z-20 grid grid-cols-7 border-b border-border bg-background/95 backdrop-blur">
+      <div className="sticky top-0 z-20 grid grid-cols-7 border-b border-border bg-canvas/95 backdrop-blur">
         {weekdayTemplate.map((day) => (
           <div
             key={`weekday-${day.toISOString()}`}
-            className="border-r border-border/60 px-1 py-2 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
+            className="border-r border-border/60 px-1 py-2 text-center text-xs font-medium text-muted-foreground"
           >
             {formatDate(day, { weekday: "short" })}
           </div>
@@ -173,7 +173,7 @@ export default function MonthGrid({
                     style={{ gridColumn: dayIndex + 1, gridRow: "1 / -1" }}
                     className={cn(
                       "min-w-0 border-r border-border/60",
-                      isWeekend(day) && "bg-muted/25",
+                      isWeekend(day) && "bg-muted/50",
                       highlightedDay === format(day, "yyyy-MM-dd") &&
                         "bg-primary/15 ring-1 ring-inset ring-primary/40",
                     )}

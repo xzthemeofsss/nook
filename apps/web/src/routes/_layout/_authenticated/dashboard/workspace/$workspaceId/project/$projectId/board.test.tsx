@@ -60,6 +60,9 @@ vi.mock("@/store/background", () => ({
 vi.mock("@/hooks/use-board-sort", () => ({
   useBoardSort: () => ({ sort: m.sort, setSort: vi.fn() }),
 }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canCreateTasks: () => true }),
+}));
 vi.mock("@/components/project/toolbar/use-project-task-view", () => ({
   useProjectTaskView: ({ project }: { project: unknown }) => ({
     search: "",

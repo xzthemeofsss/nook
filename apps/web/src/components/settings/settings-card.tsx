@@ -13,7 +13,7 @@ export function SettingsCard({
   return (
     <div
       className={cn(
-        "divide-y divide-border overflow-hidden rounded-xl border bg-card",
+        "divide-y divide-border overflow-hidden rounded-[10px] border bg-card",
         tone === "danger" ? "border-destructive/20" : "border-border",
         className,
       )}

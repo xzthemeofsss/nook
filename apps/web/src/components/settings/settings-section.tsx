@@ -18,7 +18,7 @@ export function SettingsSection({
   className,
 }: SettingsSectionProps) {
   return (
-    <section className={cn("space-y-3", className)}>
+    <section className={cn("space-y-3 sm:space-y-4", className)}>
       {title ? (
         <SettingsSectionHeader
           title={title}

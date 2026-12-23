@@ -1,6 +1,9 @@
+import { Calendar, FolderKanban } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import {
+  type ViewPillTabOption,
+  ViewPillTabs,
+} from "@/components/common/page-chrome/view-pill-tabs";
 
 export type MyTasksGroupBy = "dueDate" | "project";
 
@@ -11,28 +14,25 @@ type MyTasksGroupByProps = {
 
 export function MyTasksGroupByToggle({ value, onChange }: MyTasksGroupByProps) {
   const { t } = useTranslation();
-  const options: Array<{ value: MyTasksGroupBy; label: string }> = [
-    { value: "dueDate", label: t("workspace:myTasks.groupBy.dueDate") },
-    { value: "project", label: t("workspace:myTasks.groupBy.project") },
+  const options: ReadonlyArray<ViewPillTabOption<MyTasksGroupBy>> = [
+    {
+      value: "dueDate",
+      label: t("workspace:myTasks.groupBy.dueDate"),
+      icon: <Calendar />,
+    },
+    {
+      value: "project",
+      label: t("workspace:myTasks.groupBy.project"),
+      icon: <FolderKanban />,
+    },
   ];
 
   return (
-    <fieldset className="inline-flex items-center gap-0.5">
-      <legend className="sr-only">
-        {t("workspace:myTasks.groupBy.label")}
-      </legend>
-      {options.map((option) => (
-        <Button
-          key={option.value}
-          variant={value === option.value ? "secondary" : "ghost"}
-          size="xs"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(value !== option.value && "text-muted-foreground")}
-        >
-          {option.label}
-        </Button>
-      ))}
-    </fieldset>
+    <ViewPillTabs
+      ariaLabel={t("workspace:myTasks.groupBy.label")}
+      value={value}
+      onChange={onChange}
+      options={options}
+    />
   );
 }

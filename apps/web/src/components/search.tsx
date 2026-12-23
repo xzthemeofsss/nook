@@ -23,10 +23,10 @@ export default function Search() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 shrink-0 text-muted-foreground hover:bg-sidebar-accent/70"
+            className="size-7 shrink-0 rounded-[6px] sm:size-7 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             onClick={() => setSearchOpen(true)}
           >
-            <SearchIcon aria-hidden="true" className="size-4" />
+            <SearchIcon aria-hidden="true" className="size-3.5" />
             <span className="sr-only">
               {t("navigation:commandPalette.search")}
             </span>
