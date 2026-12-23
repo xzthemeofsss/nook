@@ -6,7 +6,6 @@ import MobileProjectNav from "@/components/common/header/mobile-project-nav";
 import ProjectCrumbSelect from "@/components/common/header/project-crumb-select";
 import WorkspaceCrumbSelect from "@/components/common/header/workspace-crumb-select";
 import Layout from "@/components/common/layout";
-import { ProjectScopeToggle } from "@/components/project/views/project-scope-toggle";
 import {
   type BoardLayout,
   type ProjectRoute,
@@ -14,7 +13,6 @@ import {
 } from "@/components/project/views/project-views";
 import { useGoToProjectView } from "@/components/project/views/use-go-to-project-view";
 import { useProjectViewShortcuts } from "@/components/project/views/use-project-view-shortcuts";
-import { useTasksView } from "@/components/project/views/use-tasks-view";
 import { viewLocation } from "@/components/project/views/view-location";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -32,10 +30,7 @@ import { usePluginViewShortcuts } from "@/lib/plugins/runtime/use-plugin-view-sh
 import { useProjectPluginViews } from "@/lib/plugins/runtime/use-project-plugin-views";
 import { getProjectUnavailableReason } from "@/lib/project-unavailable-reason";
 import { useBackgroundStore } from "@/store/background";
-import {
-  type TaskLayout,
-  useUserPreferencesStore,
-} from "@/store/user-preferences";
+import { useUserPreferencesStore } from "@/store/user-preferences";
 import ProjectUnavailable from "./project-unavailable";
 
 type ProjectLayoutProps = {
@@ -45,10 +40,8 @@ type ProjectLayoutProps = {
   summary?: ReactNode;
   filterBar?: ReactNode;
   children: ReactNode;
-  showViewSwitcher?: boolean;
   activeView?: ProjectRoute;
   boardLayout?: BoardLayout;
-  tasksReturnTo?: TaskLayout;
 };
 
 export default function ProjectLayout({
@@ -58,10 +51,8 @@ export default function ProjectLayout({
   summary,
   filterBar,
   children,
-  showViewSwitcher = true,
   activeView,
   boardLayout,
-  tasksReturnTo,
 }: ProjectLayoutProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -76,30 +67,24 @@ export default function ProjectLayout({
   const { background } = useBackgroundStore();
   const viewMode = useUserPreferencesStore((state) => state.viewMode);
   const pluginViews = useProjectPluginViews(workspaceId, projectId);
-  const backlogReturnView = useTasksView(pluginViews, tasksReturnTo);
 
   useProjectWebSocket(unavailableReason ? "" : projectId);
 
   const resolvedRoute: ProjectRoute =
     activeView ??
-    (location.pathname.includes("/backlog")
-      ? "backlog"
-      : location.pathname.includes("/calendar")
-        ? "calendar"
-        : "board");
+    (location.pathname.includes("/calendar") ? "calendar" : "board");
   const currentView = resolveProjectView(
     resolvedRoute,
     boardLayout ?? viewMode,
   );
-  const tasksView = currentView === "backlog" ? backlogReturnView : currentView;
-  const showViews = showViewSwitcher && !unavailableReason;
+  const showViews = !unavailableReason;
 
   const goToView = useGoToProjectView({
     workspaceId,
     projectId,
     currentRoute: resolvedRoute,
   });
-  useProjectViewShortcuts(goToView, currentView, tasksView, showViews);
+  useProjectViewShortcuts(goToView, currentView, showViews);
   usePluginViewShortcuts(
     pluginViews,
     (view) => goToView(pluginLayoutId(view)),
@@ -167,15 +152,6 @@ export default function ProjectLayout({
               { "bg-card/80 backdrop-blur": !!background },
             )}
           >
-            {showViewSwitcher && (
-              <ProjectScopeToggle
-                workspaceId={workspaceId}
-                projectId={projectId}
-                currentView={currentView}
-                tasksView={tasksView}
-                onSelect={goToView}
-              />
-            )}
             {summary}
             <div className="ml-auto flex shrink-0 items-center gap-1">
               {toolbar}

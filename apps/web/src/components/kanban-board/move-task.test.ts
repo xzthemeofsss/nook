@@ -229,3 +229,71 @@ it("moves cards between ordinary, planned and archived buckets while preserving 
   );
   expect(updated.columns[0].tasks.some((task) => task.id === "a")).toBe(false);
 });
+
+it("moves a legacy planned task into a workflow column while preserving canonical cache shape", () => {
+  const project = board();
+  project.columns[0].columnId = "col-todo";
+  project.plannedTasks = [
+    {
+      id: "p1",
+      status: "planned",
+      position: 0,
+      columnId: null,
+      title: "Planned task",
+    },
+  ] as typeof project.plannedTasks;
+
+  const moved = moveBoardTask(project, "p1", "col-todo");
+  expect(moved).not.toBeNull();
+  expect(moved!.project.plannedTasks).toEqual([]);
+  expect(moved!.project.columns[0].tasks.map((task) => task.id)).toEqual([
+    "a",
+    "hidden",
+    "b",
+    "p1",
+  ]);
+  expect(moved!.project.columns[0].tasks[3]).toMatchObject({
+    id: "p1",
+    status: "todo",
+    columnId: "col-todo",
+  });
+  expect(moved!.tasks).toContainEqual(
+    expect.objectContaining({ id: "p1", status: "todo" }),
+  );
+  expect(moved!.expectedTasks.map((task) => task.id)).toEqual([
+    "a",
+    "hidden",
+    "b",
+    "p1",
+  ]);
+});
+
+it("moves an active task into the virtual archived bucket and back", () => {
+  const project = board();
+  project.columns[0].columnId = "col-todo";
+  project.columns[0].tasks[0].columnId = "col-todo";
+
+  const archived = moveBoardTask(project, "a", "archived");
+  expect(archived).not.toBeNull();
+  expect(archived!.project.archivedTasks).toEqual([
+    expect.objectContaining({ id: "a", status: "archived", columnId: null }),
+  ]);
+  expect(archived!.project.columns[0].tasks.map((task) => task.id)).toEqual([
+    "hidden",
+    "b",
+  ]);
+
+  const restored = moveBoardTask(archived!.project, "a", "col-todo");
+  expect(restored).not.toBeNull();
+  expect(restored!.project.archivedTasks).toEqual([]);
+  expect(restored!.project.columns[0].tasks.map((task) => task.id)).toEqual([
+    "hidden",
+    "b",
+    "a",
+  ]);
+  expect(restored!.project.columns[0].tasks[2]).toMatchObject({
+    id: "a",
+    status: "todo",
+    columnId: "col-todo",
+  });
+});

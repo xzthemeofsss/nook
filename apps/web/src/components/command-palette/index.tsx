@@ -81,7 +81,6 @@ function CommandPalette() {
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
   const projectIdFromRoute =
     location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? undefined;
-  const isBacklogView = location.pathname.endsWith("/backlog");
   const { plugins, workspaceId: pluginWorkspaceId } = usePlugins();
   const pluginLabel = usePluginLabel();
   const { data: routeProject } = useGetProject({
@@ -349,7 +348,6 @@ function CommandPalette() {
       <CreateTaskModal
         open={isCreateTaskOpen}
         projectId={projectIdFromRoute}
-        status={isBacklogView ? "planned" : undefined}
         onClose={() => setIsCreateTaskOpen(false)}
         instant
       />

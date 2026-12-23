@@ -147,9 +147,6 @@ export function useBulkOperations() {
     bulkChangeStatus: bulkChangeStatus.mutateAsync,
     isChangingStatus: bulkChangeStatus.isPending,
     bulkAssign: bulkAssign.mutateAsync,
-    bulkMoveToBacklog: (taskIds: string[]) =>
-      bulkChangeStatus.mutateAsync({ taskIds, status: "planned" }),
-    bulkMoveToBoard: bulkChangeStatus.mutateAsync,
     bulkPriority: bulkPriority.mutateAsync,
     bulkAddLabel: bulkAddLabel.mutateAsync,
     bulkDueDate: bulkDueDate.mutateAsync,

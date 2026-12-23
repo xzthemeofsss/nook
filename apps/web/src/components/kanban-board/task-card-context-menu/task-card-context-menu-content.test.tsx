@@ -259,21 +259,22 @@ describe("TaskCardContextMenuContent", () => {
     },
   );
 
-  it("hides Mark as planned for planned tasks", () => {
+  it("hides Archive for tasks that are already archived", () => {
     renderTask({
       ...task,
-      status: "planned",
+      status: "archived",
     });
 
+    expect(screen.queryByText("tasks:actions.archive")).not.toBeInTheDocument();
+  });
+
+  it("shows Archive for active tasks and omits Mark as planned", () => {
+    renderTask(task);
+
+    expect(screen.getByText("tasks:actions.archive")).toBeInTheDocument();
     expect(
       screen.queryByText("tasks:actions.markAsPlanned"),
     ).not.toBeInTheDocument();
-  });
-
-  it("shows Mark as planned for tasks that are not planned", () => {
-    renderTask(task);
-
-    expect(screen.getByText("tasks:actions.markAsPlanned")).toBeInTheDocument();
   });
 
   it("only offers labels when the user can update them", () => {

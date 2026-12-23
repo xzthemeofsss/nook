@@ -1,20 +1,10 @@
 import type { SelectionTokens } from "@/store/remove-from-selection";
-import {
-  Archive,
-  ArrowDownToLine,
-  ArrowUpToLine,
-  CircleDot,
-  Tag,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { Archive, CircleDot, Tag, Trash2, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { cn } from "@/lib/cn";
 import { Toolbar } from "../ui/toolbar";
-import { barButtonClass } from "./bar-button-class";
-import { BarTooltip } from "./bar-tooltip";
 import {
   BulkActionCommand,
   type BulkCommandGroup,
@@ -34,7 +24,6 @@ import { useBulkSelectionKeys } from "./use-bulk-selection-keys";
 import { useToolbarPresence } from "./use-toolbar-presence";
 
 type BulkBarProps = {
-  variant: "board" | "backlog";
   selectionTokens: SelectionTokens;
   clearSelection: () => void;
   removeFromSelection: (submitted: SelectionTokens) => void;
@@ -55,7 +44,6 @@ const toCommandItems = (
   }));
 
 export function BulkBar({
-  variant,
   selectionTokens,
   clearSelection,
   removeFromSelection,
@@ -107,7 +95,7 @@ export function BulkBar({
   if (!can.edit && !can.delete && !can.assign && !can.labels) return null;
 
   const groups: BulkCommandGroup[] = [
-    variant === "board" && can.edit
+    can.edit
       ? {
           value: "status",
           label: t("tasks:bulk.changeStatus"),
@@ -181,11 +169,6 @@ export function BulkBar({
       : null,
   ].filter((group): group is BulkCommandGroup => Boolean(group?.items.length));
 
-  const moveLabel =
-    variant === "board"
-      ? t("tasks:bulk.moveToBacklog")
-      : t("tasks:bulk.moveToBoard");
-
   return (
     <div
       inert={hidden}
@@ -197,7 +180,7 @@ export function BulkBar({
       <Toolbar className="min-h-10 flex-wrap items-center justify-evenly gap-x-2 gap-y-1 rounded-xl border-border/80 bg-popover px-1.5 py-1 shadow-lg/8 max-sm:min-h-12 max-sm:gap-x-0.5 max-sm:px-1">
         <BulkCountChip count={displayCount} onClear={clearSelection} />
         <div className="flex flex-wrap items-center justify-center gap-0.5">
-          {variant === "board" && can.edit && (
+          {can.edit && (
             <BulkOptionPopover
               icon={<CircleDot />}
               label={t("tasks:status.label")}
@@ -252,31 +235,6 @@ export function BulkBar({
               returnFocus={focusedTaskElement}
             />
           )}
-          {can.edit &&
-            (variant === "board" ? (
-              <BarTooltip label={moveLabel}>
-                <button
-                  type="button"
-                  onClick={() => void actions.moveToBacklog()}
-                  className={cn(barButtonClass, "ms-1.5")}
-                >
-                  <ArrowDownToLine />
-                  <span className="max-lg:sr-only">{moveLabel}</span>
-                </button>
-              </BarTooltip>
-            ) : (
-              <BulkOptionPopover
-                icon={<ArrowUpToLine />}
-                label={moveLabel}
-                placeholder={t("tasks:bulk.columnPlaceholder")}
-                options={options.columnOptions}
-                onSelect={(value) => void actions.moveToBoard(value)}
-                className="ms-1.5"
-                picker="status"
-                onDismiss={dismissTemporary}
-                returnFocus={focusedTaskElement}
-              />
-            ))}
           {groups.length > 0 && (
             <BulkMoreMenu
               onSearch={() => setCommandOpen(true)}

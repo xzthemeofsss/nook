@@ -83,7 +83,6 @@ function BoardBulkBar() {
     useBulkSelectionStore();
   return (
     <BulkBar
-      variant="board"
       selectionTokens={selectionTokens}
       clearSelection={clearSelection}
       removeFromSelection={removeFromSelection}
@@ -106,12 +105,12 @@ it("keeps all actions and keyboard pickers available when the count wraps", asyn
     "max-w-[calc(100vw-2rem)]",
   );
   expect(within(toolbar).getByText("10000")).toBeInTheDocument();
-  expect(within(toolbar).getAllByRole("button")).toHaveLength(8);
-  const move = within(toolbar).getByRole("button", {
-    name: "tasks:bulk.moveToBacklog",
+  expect(within(toolbar).getAllByRole("button")).toHaveLength(7);
+  const status = within(toolbar).getByRole("button", {
+    name: "tasks:status.label",
   });
-  expect(move.parentElement).toHaveClass("flex-wrap");
-  expect(move).toHaveClass("max-sm:size-9");
+  expect(status.parentElement).toHaveClass("flex-wrap");
+  expect(status).toHaveClass("max-sm:size-9");
 
   act(() => useBulkRequestStore.getState().send("status", null));
   const search = await screen.findByPlaceholderText(

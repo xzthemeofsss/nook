@@ -18,7 +18,6 @@ import {
 } from "vite-plus/test";
 import type Task from "@/types/task";
 import useBulkSelectionStore from "@/store/bulk-selection";
-import BacklogTaskRow from "../backlog-list-view/backlog-task-row";
 import TaskCard from "../kanban-board/task-card";
 import { PublicTaskCard } from "../public-project/task-card";
 import { PublicTaskRow } from "../public-project/task-row";
@@ -340,9 +339,9 @@ describe("TaskRow", () => {
   );
 
   it.each(["planned", "archived"])(
-    "renders progress for %s backlog parents without per-row requests",
+    "renders progress for %s tasks in the unified list without per-row requests",
     (status) => {
-      render(<BacklogTaskRow task={{ ...task, status }} />);
+      render(<TaskRow task={{ ...task, status }} projectSlug="kan" />);
 
       expect(
         screen.getByRole("button", { name: "tasks:subtasks.progress" }),

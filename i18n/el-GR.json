@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "Μετάβαση στις εργασίες μου",
 				"goToProjects": "Μετάβαση στα έργα",
 				"goToSettings": "Μετάβαση στις ρυθμίσεις",
-				"goToTasks": "Μετάβαση στις εργασίες",
-				"goToBacklog": "Μετάβαση στο Backlog",
 				"goToProject": "Μετάβαση στο έργο 1–9",
 				"openTask": "Άνοιγμα εργασίας",
 				"openProject": "Άνοιγμα έργου",
@@ -3957,7 +3955,8 @@
 			"projectBackground": "Φόντο έργου",
 			"layout": "Διάταξη",
 			"includeSubtasks": "Συμπερίληψη υποεργασιών",
-			"useProjectDefault": "Χρήση προεπιλογής έργου"
+			"useProjectDefault": "Χρήση προεπιλογής έργου",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Ενεργά φίλτρα",

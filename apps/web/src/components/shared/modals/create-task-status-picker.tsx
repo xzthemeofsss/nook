@@ -56,12 +56,16 @@ export function CreateTaskStatusPicker({
           placeholder={t("tasks:bulk.statusPlaceholder")}
           options={[
             ...statusMenuOptions(columns, status),
-            {
-              value: "planned",
-              label: t("tasks:status.planned"),
-              icon: getColumnIcon("planned"),
-              selected: status === "planned",
-            },
+            ...(columns.length === 0 || status === "planned"
+              ? [
+                  {
+                    value: "planned",
+                    label: t("tasks:status.planned"),
+                    icon: getColumnIcon("planned"),
+                    selected: status === "planned",
+                  },
+                ]
+              : []),
           ]}
           onSelect={(value) => {
             if (!disabled) onSelect(value);

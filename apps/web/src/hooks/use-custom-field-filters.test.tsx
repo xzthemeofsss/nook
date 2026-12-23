@@ -269,7 +269,7 @@ describe("custom-field filters with project queries", () => {
   });
 });
 
-it.each(["board", "backlog", "schedule"] as const)(
+it.each(["board", "schedule"] as const)(
   "filters %s by individual dropdown choices from both filter menus",
   (scope) => {
     const { client, wrapper } = setup();
@@ -400,7 +400,7 @@ it("restores old combination filters as individual choices without parsing liter
         project: null,
         projectId,
         workspaceId,
-        scope: "backlog",
+        scope: "board",
       }),
     { wrapper },
   );

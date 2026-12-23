@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "Tapşırıqlarıma keç",
 				"goToProjects": "Layihələrə keç",
 				"goToSettings": "Parametrlərə keç",
-				"goToTasks": "Tapşırıqlara keç",
-				"goToBacklog": "Gözləyən tapşırıqlara keç",
 				"goToProject": "1–9 nömrəli layihəyə keç",
 				"openTask": "Tapşırığı aç",
 				"openProject": "Layihəni aç",
@@ -3957,7 +3955,8 @@
 			"projectBackground": "Layihə fonu",
 			"layout": "Düzən",
 			"includeSubtasks": "Alt tapşırıqları daxil et",
-			"useProjectDefault": "Layihənin standart ayarından istifadə et"
+			"useProjectDefault": "Layihənin standart ayarından istifadə et",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Aktiv süzgəclər",

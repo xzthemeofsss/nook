@@ -4,9 +4,7 @@ import { useUserPreferencesStore } from "@/store/user-preferences";
 import {
   type ProjectRoute,
   type ProjectView,
-  parseBoardLayout,
   PROJECT_ROUTE_PATHS,
-  resolveProjectView,
   routeForView,
 } from "./project-views";
 import { viewLocation } from "./view-location";
@@ -25,14 +23,13 @@ export function useGoToProjectView({
     strict: false,
     select: (search) => search.layout,
   });
-  const viewMode = useUserPreferencesStore((state) => state.viewMode);
   const setViewMode = useUserPreferencesStore((state) => state.setViewMode);
   const setTaskLayout = useUserPreferencesStore((state) => state.setTaskLayout);
 
   return useCallback(
     (view: ProjectView) => {
       if (view === "board" || view === "list") setViewMode(view);
-      if (view !== "backlog") setTaskLayout(view);
+      setTaskLayout(view);
       const route = routeForView(view);
       if (route === currentRoute) {
         if (route === "board" && linkedLayout && linkedLayout !== view) {
@@ -48,17 +45,7 @@ export function useGoToProjectView({
         }
         return;
       }
-      const currentView = resolveProjectView(
-        currentRoute,
-        linkedLayout ?? viewMode,
-      );
-      navigate(
-        viewLocation(route, workspaceId, projectId, {
-          currentView,
-          layout:
-            currentRoute === "backlog" ? parseBoardLayout(view) : undefined,
-        }),
-      );
+      navigate(viewLocation(route, workspaceId, projectId));
     },
     [
       currentRoute,
@@ -67,7 +54,6 @@ export function useGoToProjectView({
       projectId,
       setTaskLayout,
       setViewMode,
-      viewMode,
       workspaceId,
     ],
   );

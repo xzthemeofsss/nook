@@ -12,6 +12,9 @@ const m = vi.hoisted(() => ({
     plannedTasks: [],
     archivedTasks: [],
   } as unknown,
+  lastBoardProject: undefined as
+    | { columns: Array<{ slug: string }> }
+    | undefined,
   retry: vi.fn(),
   viewMode: "board" as "board" | "list",
   linkedLayout: undefined as "board" | "list" | undefined,
@@ -58,12 +61,12 @@ vi.mock("@/hooks/use-board-sort", () => ({
   useBoardSort: () => ({ sort: m.sort, setSort: vi.fn() }),
 }));
 vi.mock("@/components/project/toolbar/use-project-task-view", () => ({
-  useProjectTaskView: () => ({
+  useProjectTaskView: ({ project }: { project: unknown }) => ({
     search: "",
     setSearch: vi.fn(),
     descriptionSearch: { isLoading: false, isError: false, retry: vi.fn() },
     filters: {
-      filteredProject: m.project,
+      filteredProject: project,
       filterTasks: m.filterTasks,
       clearFilters: vi.fn(),
     },
@@ -75,12 +78,15 @@ vi.mock("@/components/common/project-layout", () => ({
 }));
 vi.mock("@/components/kanban-board", () => ({
   default: ({
+    project,
     disableDragDrop,
     projectTasks,
   }: {
+    project: { columns: Array<{ slug: string }> };
     disableDragDrop: boolean;
     projectTasks: (tasks: Task[]) => Task[];
   }) => {
+    m.lastBoardProject = project;
     m.projectTasks = projectTasks;
     return (
       <div aria-label="Cached board" data-drag-disabled={disableDragDrop}>
@@ -100,6 +106,15 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
 }));
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
+  m.project = {
+    id: "p",
+    name: "Project",
+    columns: [],
+    plannedTasks: [],
+    archivedTasks: [],
+  };
+  m.lastBoardProject = undefined;
   m.viewMode = "board";
   m.linkedLayout = undefined;
   m.isError = true;
@@ -154,4 +169,27 @@ it("keeps list moves enabled while a complete board refetches", () => {
   m.isSuccess = true;
   rerender(<Component />);
   expect(list.getAttribute("data-drag-disabled")).toBe("false");
+});
+
+it("includes legacy planned tasks as a virtual column in the unified board", () => {
+  m.isError = false;
+  m.isSuccess = true;
+  m.project = {
+    id: "p",
+    name: "Project",
+    columns: [
+      { id: "to-do", slug: "to-do", name: "To Do", isFinal: false, tasks: [] },
+    ],
+    plannedTasks: [
+      { id: "p1", title: "Legacy backlog task", status: "planned" },
+    ],
+    archivedTasks: [{ id: "a1", title: "Archived task", status: "archived" }],
+  };
+  const Component = (Route as unknown as { component: ComponentType })
+    .component;
+  render(<Component />);
+  expect(m.lastBoardProject?.columns.map((column) => column.slug)).toEqual([
+    "planned",
+    "to-do",
+  ]);
 });

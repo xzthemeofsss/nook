@@ -2,7 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
   CircleDot,
-  Clock,
   Copy,
   CornerDownRight,
   LinkIcon,
@@ -328,25 +327,14 @@ export default function TaskCardContextMenuContent({
                   </ContextMenuItem>
                 )}
 
-                {canEdit && (
-                  <>
-                    <ContextMenuItem
-                      className="[&>svg]:mx-0"
-                      onClick={() => handleChange("status", "archived")}
-                    >
-                      <Archive className="size-3.5 text-muted-foreground" />
-                      <span>{t("tasks:actions.archive")}</span>
-                    </ContextMenuItem>
-                    {task.status !== "planned" && (
-                      <ContextMenuItem
-                        className="[&>svg]:mx-0"
-                        onClick={() => handleChange("status", "planned")}
-                      >
-                        <Clock className="size-3.5 text-muted-foreground" />
-                        <span>{t("tasks:actions.markAsPlanned")}</span>
-                      </ContextMenuItem>
-                    )}
-                  </>
+                {canEdit && task.status !== "archived" && (
+                  <ContextMenuItem
+                    className="[&>svg]:mx-0"
+                    onClick={() => handleChange("status", "archived")}
+                  >
+                    <Archive className="size-3.5 text-muted-foreground" />
+                    <span>{t("tasks:actions.archive")}</span>
+                  </ContextMenuItem>
                 )}
               </>
             )}

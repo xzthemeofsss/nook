@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "मेरे कार्यों पर जाएँ",
 				"goToProjects": "प्रोजेक्ट्स पर जाएँ",
 				"goToSettings": "सेटिंग्स पर जाएँ",
-				"goToTasks": "कार्यों पर जाएँ",
-				"goToBacklog": "बैकलॉग पर जाएँ",
 				"goToProject": "प्रोजेक्ट 1–9 पर जाएँ",
 				"openTask": "कार्य खोलें",
 				"openProject": "प्रोजेक्ट खोलें",
@@ -3957,7 +3955,8 @@
 			"projectBackground": "प्रोजेक्ट पृष्ठभूमि",
 			"layout": "लेआउट",
 			"includeSubtasks": "उपकार्य शामिल करें",
-			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें"
+			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "सक्रिय फ़िल्टर",

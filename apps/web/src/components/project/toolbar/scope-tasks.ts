@@ -3,13 +3,14 @@ import type Task from "@/types/task";
 
 export function scopeTasks(
   project: ProjectWithTasks | null | undefined,
-  scope: "board" | "backlog" | "schedule",
+  _scope: "board" | "schedule",
 ): Task[] {
   if (!project) return [];
   const boardTasks = project.columns.flatMap((column) => column.tasks);
-  if (scope === "board") return boardTasks;
-  if (scope === "backlog") {
-    return [...(project.plannedTasks ?? []), ...(project.archivedTasks ?? [])];
-  }
-  return [...boardTasks, ...(project.plannedTasks ?? [])];
+  const hasPlannedColumn = project.columns.some(
+    (column) => column.slug === "planned",
+  );
+  return hasPlannedColumn
+    ? boardTasks
+    : [...boardTasks, ...(project.plannedTasks ?? [])];
 }

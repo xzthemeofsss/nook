@@ -3038,8 +3038,6 @@
 				"goToMyTasks": "マイタスクへ移動",
 				"goToProjects": "プロジェクトへ移動",
 				"goToSettings": "設定へ移動",
-				"goToTasks": "タスクへ移動",
-				"goToBacklog": "バックログへ移動",
 				"goToProject": "プロジェクト 1–9 へ移動",
 				"openTask": "タスクを開く",
 				"openProject": "プロジェクトを開く",
@@ -3888,7 +3886,8 @@
 			"projectBackground": "プロジェクトの背景",
 			"layout": "レイアウト",
 			"includeSubtasks": "サブタスクを含める",
-			"useProjectDefault": "プロジェクトの既定値を使用"
+			"useProjectDefault": "プロジェクトの既定値を使用",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "適用中のフィルター",

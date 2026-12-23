@@ -3136,8 +3136,6 @@
 				"goToMyTasks": "Aller à mes tâches",
 				"goToProjects": "Aller aux projets",
 				"goToSettings": "Aller aux paramètres",
-				"goToTasks": "Aller aux tâches",
-				"goToBacklog": "Aller au backlog",
 				"goToProject": "Aller au projet 1–9",
 				"openTask": "Ouvrir une tâche",
 				"openProject": "Ouvrir un projet",
@@ -4026,7 +4024,8 @@
 			"projectBackground": "Arrière-plan du projet",
 			"layout": "Disposition",
 			"includeSubtasks": "Inclure les sous-tâches",
-			"useProjectDefault": "Utiliser le réglage par défaut du projet"
+			"useProjectDefault": "Utiliser le réglage par défaut du projet",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Filtres actifs",

@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "Zu meinen Aufgaben",
 				"goToProjects": "Zu den Projekten",
 				"goToSettings": "Zu den Einstellungen",
-				"goToTasks": "Zu den Aufgaben",
-				"goToBacklog": "Zum Backlog",
 				"goToProject": "Zu Projekt 1–9",
 				"openTask": "Aufgabe öffnen",
 				"openProject": "Projekt öffnen",
@@ -3957,7 +3955,8 @@
 			"projectBackground": "Projekthintergrund",
 			"layout": "Layout",
 			"includeSubtasks": "Unteraufgaben einbeziehen",
-			"useProjectDefault": "Projektstandard verwenden"
+			"useProjectDefault": "Projektstandard verwenden",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Aktive Filter",

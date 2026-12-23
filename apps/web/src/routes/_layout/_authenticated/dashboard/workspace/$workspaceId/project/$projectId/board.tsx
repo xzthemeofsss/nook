@@ -24,7 +24,9 @@ import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
+import { useStoredState } from "@/hooks/use-stored-state";
 import { cn } from "@/lib/cn";
+import { withVirtualColumns } from "@/lib/project-board-columns";
 import { sortTasks } from "@/lib/sort-tasks";
 import { countColumnTasks } from "@/lib/task-filters/count-tasks";
 import type Task from "@/types/task";
@@ -103,9 +105,28 @@ function RouteComponent() {
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
   const { sort, setSort } = useBoardSort(projectId);
+  const [showArchived, setShowArchived] = useStoredState(
+    projectId ? `kaneo:show-archived:${projectId}` : null,
+    (raw) => raw === true,
+    false,
+  );
   const { background } = useBackgroundStore();
+  const plannedLabel = t("tasks:status.planned");
+  const archivedLabel = t("tasks:status.archived");
+  const displayProject = useMemo(
+    () =>
+      project
+        ? withVirtualColumns(project, {
+            showPlanned: (project.plannedTasks?.length ?? 0) > 0,
+            showArchived,
+            plannedLabel,
+            archivedLabel,
+          })
+        : project,
+    [project, showArchived, plannedLabel, archivedLabel],
+  );
   const view = useProjectTaskView({
-    project,
+    project: displayProject,
     projectId,
     workspaceId,
     scope: "board",
@@ -156,6 +177,8 @@ function RouteComponent() {
                 showBackgroundSwitch={
                   viewMode === "board" && !!project?.backgroundVersion
                 }
+                showArchived={showArchived}
+                onShowArchivedChange={setShowArchived}
               />
               <ManageColumnsDisplaySection
                 onManageColumns={() => setManageColumnsOpen(true)}
@@ -167,7 +190,7 @@ function RouteComponent() {
       summary={
         <TaskCount
           shown={countColumnTasks(filters.filteredProject)}
-          total={countColumnTasks(project)}
+          total={countColumnTasks(displayProject)}
         />
       }
       filterBar={
@@ -220,7 +243,7 @@ function RouteComponent() {
               <KanbanBoard
                 key={projectId}
                 project={sortedProject}
-                completeProject={project}
+                completeProject={displayProject}
                 projectTasks={projectTasks}
                 disableCollectionActions={boardFetching || boardError}
                 disableDragDrop={
@@ -239,7 +262,7 @@ function RouteComponent() {
                 key={projectId}
                 project={sortedProject}
                 subtaskSource={filters.subtaskSource}
-                completeProject={project}
+                completeProject={displayProject}
                 disableCollectionActions={boardFetching || boardError}
                 disableDragDrop={
                   (boardFetching && !boardLoaded) ||

@@ -62,8 +62,7 @@ const project = {
 } as unknown as ProjectWithTasks;
 
 it.each<[TaskViewScope, number]>([
-  ["board", 1],
-  ["backlog", 2],
+  ["board", 2],
   ["schedule", 2],
 ])(
   "counts only displayed task types in %s, independently of selected filters and search",
@@ -84,7 +83,7 @@ it.each<[TaskViewScope, number]>([
     expect(count("priority", "low")).toBe(groups);
     expect(count("assignee", "member")).toBe(groups * 2);
     expect(count("labels", "label")).toBe(groups * 2);
-    if (scope !== "backlog") expect(count("status", "todo")).toBe(groups * 2);
+    expect(count("status", "todo")).toBe(groups * 2);
     act(() => result.current.setSearch("nothing matches"));
     expect(count("priority", "low")).toBe(groups);
     state.includeSubtasks = true;
@@ -93,7 +92,7 @@ it.each<[TaskViewScope, number]>([
     expect(count("priority", "low")).toBe(groups);
     expect(count("assignee", "member")).toBe(groups * 3);
     expect(count("labels", "label")).toBe(groups * 3);
-    if (scope !== "backlog") expect(count("status", "todo")).toBe(groups * 3);
+    expect(count("status", "todo")).toBe(groups * 3);
     state.includeSubtasks = false;
     rerender();
     expect(count("priority", "high")).toBe(groups);

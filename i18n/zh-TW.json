@@ -3038,8 +3038,6 @@
 				"goToMyTasks": "前往我的任務",
 				"goToProjects": "前往專案",
 				"goToSettings": "前往設定",
-				"goToTasks": "前往任務",
-				"goToBacklog": "前往待辦",
 				"goToProject": "前往專案 1–9",
 				"openTask": "開啟任務",
 				"openProject": "開啟專案",
@@ -3888,6 +3886,7 @@
 			"projectBackground": "專案背景",
 			"layout": "版面配置",
 			"includeSubtasks": "包含子任務",
+			"showArchived": "顯示已封存",
 			"useProjectDefault": "使用專案預設設定"
 		},
 		"filterBar": {

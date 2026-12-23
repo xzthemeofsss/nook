@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { EASE_OUT } from "@/lib/motion";
+import { isVirtualColumn } from "@/lib/project-board-columns";
 import type { SubtaskRow } from "@/lib/subtask-tree";
 import type { ProjectWithTasks } from "@/types/project";
 import { columnKey } from "../kanban-board/column-key";
@@ -108,30 +109,32 @@ const ListColumnSection = memo(function ListColumnSection({
           </div>
         </button>
 
-        <div className="flex items-center gap-1 pointer-coarse:gap-6">
-          <button
-            type="button"
-            onClick={() => onAddTask(column.id)}
-            className="touch-hitbox relative p-1 hover:bg-accent rounded text-muted-foreground hover:text-foreground transition-colors"
-            title={t("tasks:listView.addTask")}
-            aria-label={t("tasks:listView.addTask")}
-          >
-            <Plus className="w-3 h-3" />
-          </button>
-
-          {column.isFinal && column.tasks.length > 0 && (
+        {!isVirtualColumn(column) && (
+          <div className="flex items-center gap-1 pointer-coarse:gap-6">
             <button
               type="button"
-              disabled={disableCollectionActions}
-              onClick={() => onArchive(column)}
+              onClick={() => onAddTask(column.id)}
               className="touch-hitbox relative p-1 hover:bg-accent rounded text-muted-foreground hover:text-foreground transition-colors"
-              title={t("tasks:listView.archiveAllTooltip")}
-              aria-label={t("tasks:listView.archiveAllTooltip")}
+              title={t("tasks:listView.addTask")}
+              aria-label={t("tasks:listView.addTask")}
             >
-              <Archive className="w-3 h-3" />
+              <Plus className="w-3 h-3" />
             </button>
-          )}
-        </div>
+
+            {column.isFinal && column.tasks.length > 0 && (
+              <button
+                type="button"
+                disabled={disableCollectionActions}
+                onClick={() => onArchive(column)}
+                className="touch-hitbox relative p-1 hover:bg-accent rounded text-muted-foreground hover:text-foreground transition-colors"
+                title={t("tasks:listView.archiveAllTooltip")}
+                aria-label={t("tasks:listView.archiveAllTooltip")}
+              >
+                <Archive className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {isExpanded && (

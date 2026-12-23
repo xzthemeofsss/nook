@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "Оди на моите задачи",
 				"goToProjects": "Оди на проекти",
 				"goToSettings": "Оди на поставки",
-				"goToTasks": "Оди на задачи",
-				"goToBacklog": "Оди на заостанати",
 				"goToProject": "Оди на проект 1–9",
 				"openTask": "Отвори задача",
 				"openProject": "Отвори проект",
@@ -3957,7 +3955,8 @@
 			"projectBackground": "Позадина на проектот",
 			"layout": "Распоред",
 			"includeSubtasks": "Вклучи подзадачи",
-			"useProjectDefault": "Користи ја стандардната поставка на проектот"
+			"useProjectDefault": "Користи ја стандардната поставка на проектот",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Активни филтри",

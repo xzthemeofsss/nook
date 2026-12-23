@@ -3038,8 +3038,6 @@
 				"goToMyTasks": "내 작업으로 이동",
 				"goToProjects": "프로젝트로 이동",
 				"goToSettings": "설정으로 이동",
-				"goToTasks": "작업으로 이동",
-				"goToBacklog": "백로그로 이동",
 				"goToProject": "프로젝트 1–9로 이동",
 				"openTask": "작업 열기",
 				"openProject": "프로젝트 열기",
@@ -3888,7 +3886,8 @@
 			"projectBackground": "프로젝트 배경",
 			"layout": "레이아웃",
 			"includeSubtasks": "하위 작업 포함",
-			"useProjectDefault": "프로젝트 기본값 사용"
+			"useProjectDefault": "프로젝트 기본값 사용",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "적용된 필터",

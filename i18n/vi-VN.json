@@ -3038,8 +3038,6 @@
 				"goToMyTasks": "Đến công việc của tôi",
 				"goToProjects": "Đến dự án",
 				"goToSettings": "Đến cài đặt",
-				"goToTasks": "Đến công việc",
-				"goToBacklog": "Đến Backlog",
 				"goToProject": "Đến dự án 1–9",
 				"openTask": "Mở công việc",
 				"openProject": "Mở dự án",
@@ -3888,7 +3886,8 @@
 			"projectBackground": "Hình nền dự án",
 			"layout": "Bố cục",
 			"includeSubtasks": "Bao gồm nhiệm vụ phụ",
-			"useProjectDefault": "Dùng thiết lập mặc định của dự án"
+			"useProjectDefault": "Dùng thiết lập mặc định của dự án",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Bộ lọc đang áp dụng",

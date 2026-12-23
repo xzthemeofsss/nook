@@ -1,29 +1,14 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  CalendarDays,
-  Rows3,
-  SquareKanban,
-  SquircleDashed,
-} from "lucide-react";
-import {
-  isPluginLayoutId,
-  type PluginLayoutId,
-} from "@/lib/plugins/plugin-layout-id";
-import type { TaskLayout } from "@/store/user-preferences";
+import { CalendarDays, Rows3, SquareKanban } from "lucide-react";
+import type { PluginLayoutId } from "@/lib/plugins/plugin-layout-id";
 
-export type ProjectView =
-  | "board"
-  | "list"
-  | "backlog"
-  | "calendar"
-  | PluginLayoutId;
+export type ProjectView = "board" | "list" | "calendar" | PluginLayoutId;
 
-export type ProjectRoute = "board" | "backlog" | "calendar" | PluginLayoutId;
+export type ProjectRoute = "board" | "calendar" | PluginLayoutId;
 export type BoardLayout = "board" | "list";
 
 export const PROJECT_ROUTE_PATHS = {
   board: "/dashboard/workspace/$workspaceId/project/$projectId/board",
-  backlog: "/dashboard/workspace/$workspaceId/project/$projectId/backlog",
   calendar: "/dashboard/workspace/$workspaceId/project/$projectId/calendar",
 } as const;
 
@@ -46,11 +31,6 @@ export const PROJECT_VIEWS: ReadonlyArray<{
     icon: Rows3,
   },
   {
-    id: "backlog",
-    labelKey: "tasks:view.backlog",
-    icon: SquircleDashed,
-  },
-  {
     id: "calendar",
     labelKey: "tasks:calendar.title",
     icon: CalendarDays,
@@ -68,33 +48,6 @@ export function resolveProjectView(
   return route === "board" ? viewMode : route;
 }
 
-export function parseTaskLayout(value: unknown): TaskLayout | undefined {
-  if (
-    value === "board" ||
-    value === "list" ||
-    value === "calendar" ||
-    isPluginLayoutId(value)
-  ) {
-    return value;
-  }
-}
-
 export function parseBoardLayout(value: unknown): BoardLayout | undefined {
   return value === "board" || value === "list" ? value : undefined;
-}
-
-export const TASK_LAYOUTS = PROJECT_VIEWS.filter(
-  (view) => view.id !== "backlog",
-);
-
-export function tasksViewFor(
-  taskLayout: TaskLayout,
-  viewMode: "board" | "list",
-  pluginLayouts: readonly PluginLayoutId[],
-): ProjectView {
-  if (taskLayout === "calendar") return taskLayout;
-  if (isPluginLayoutId(taskLayout) && pluginLayouts.includes(taskLayout)) {
-    return taskLayout;
-  }
-  return viewMode;
 }

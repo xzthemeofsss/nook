@@ -48,12 +48,9 @@ function normalizeSort(value: unknown): SortConfig {
   return { field: candidate.field, direction: candidate.direction };
 }
 
-export function useBoardSort(
-  projectId: string | undefined,
-  scope: "board" | "backlog" = "board",
-) {
+export function useBoardSort(projectId: string | undefined) {
   const [sort, setSort] = useStoredState(
-    projectId ? `kaneo:${scope}-sort:${projectId}` : null,
+    projectId ? `kaneo:board-sort:${projectId}` : null,
     normalizeSort,
     DEFAULT_SORT,
   );

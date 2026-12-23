@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "Gå til mine opgaver",
 				"goToProjects": "Gå til projekter",
 				"goToSettings": "Gå til indstillinger",
-				"goToTasks": "Gå til opgaver",
-				"goToBacklog": "Gå til backlog",
 				"goToProject": "Gå til projekt 1–9",
 				"openTask": "Åbn opgave",
 				"openProject": "Åbn projekt",
@@ -3943,7 +3941,8 @@
 			"projectBackground": "Projektbaggrund",
 			"layout": "Layout",
 			"includeSubtasks": "Medtag underopgaver",
-			"useProjectDefault": "Brug projektets standard"
+			"useProjectDefault": "Brug projektets standard",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Aktive filtre",

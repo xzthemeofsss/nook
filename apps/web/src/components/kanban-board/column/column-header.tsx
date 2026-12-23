@@ -2,6 +2,7 @@ import { Archive, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
+import { isVirtualColumn } from "@/lib/project-board-columns";
 import type { ProjectWithTasks } from "@/types/project";
 import { ArchiveTasksModal } from "../../shared/modals/archive-tasks-modal";
 import { useArchiveTasks } from "../../shared/modals/use-archive-tasks";
@@ -35,10 +36,11 @@ export function ColumnHeader({
   const { t } = useTranslation();
   const { canUpdateTasks, canCreateTasks, canUpdateProjects } =
     useWorkspacePermission();
-  const canTask = canUpdateTasks();
-  const canCreate = canCreateTasks();
+  const virtual = isVirtualColumn(column);
+  const canTask = canUpdateTasks() && !virtual;
+  const canCreate = canCreateTasks() && !virtual;
   const canEditColumns =
-    Boolean(canUpdateProjects?.()) && Boolean(column.columnId);
+    !virtual && Boolean(canUpdateProjects?.()) && Boolean(column.columnId);
 
   const { openArchive, archiveModal } = useArchiveTasks(
     { id: projectId, workspaceId },

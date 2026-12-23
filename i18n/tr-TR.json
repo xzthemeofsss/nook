@@ -3087,8 +3087,6 @@
 				"goToMyTasks": "Taleplerime git",
 				"goToProjects": "Projelere git",
 				"goToSettings": "Ayarlara git",
-				"goToTasks": "Taleplere git",
-				"goToBacklog": "Backlog'a git",
 				"goToProject": "1–9 numaralı projeye git",
 				"openTask": "Talebi aç",
 				"openProject": "Projeyi aç",
@@ -3957,7 +3955,8 @@
 			"projectBackground": "Proje arka planı",
 			"layout": "Düzen",
 			"includeSubtasks": "Alt görevleri dahil et",
-			"useProjectDefault": "Proje varsayılanını kullan"
+			"useProjectDefault": "Proje varsayılanını kullan",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Etkin filtreler",

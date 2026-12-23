@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/context-menu";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { isVirtualColumn } from "@/lib/project-board-columns";
 import { useBackgroundStore } from "@/store/background";
 import type { ProjectWithTasks } from "@/types/project";
 import { columnKey } from "../column-key";
@@ -91,7 +92,7 @@ function Column({
 }: ColumnProps) {
   const { t } = useTranslation();
   const { canCreateTasks } = useWorkspacePermission();
-  const canCreate = canCreateTasks();
+  const canCreate = canCreateTasks() && !isVirtualColumn(column);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({
     id: columnKey(column),

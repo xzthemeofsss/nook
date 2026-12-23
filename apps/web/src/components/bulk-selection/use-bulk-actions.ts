@@ -3,8 +3,6 @@ import {
   ArchiveIcon,
   CalendarDaysIcon,
   CircleDotIcon,
-  SquareKanbanIcon,
-  SquircleDashedIcon,
   TagIcon,
   Trash2Icon,
   UserRoundIcon,
@@ -121,20 +119,6 @@ export function useBulkActions(
         t("tasks:bulk.updateSuccess", { count }),
         CalendarDaysIcon,
         t("tasks:bulk.updateDueDateError"),
-      ),
-    moveToBacklog: () =>
-      run(
-        operations.bulkMoveToBacklog,
-        t("tasks:bulk.moveToBacklogSuccess", { count }),
-        SquircleDashedIcon,
-        t("tasks:bulk.moveToBacklogError"),
-      ),
-    moveToBoard: (status: string) =>
-      run(
-        (taskIds) => operations.bulkMoveToBoard({ taskIds, status }),
-        t("tasks:bulk.moveToBoardSuccess", { count }),
-        SquareKanbanIcon,
-        t("tasks:bulk.moveToBoardError"),
       ),
     archive: () =>
       run(

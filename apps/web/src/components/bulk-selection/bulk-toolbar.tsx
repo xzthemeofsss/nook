@@ -8,7 +8,6 @@ function BulkToolbar() {
   useTaskActionShortcuts(useBulkSelectionStore);
   return (
     <BulkBar
-      variant="board"
       selectionTokens={selectionTokens}
       clearSelection={clearSelection}
       removeFromSelection={removeFromSelection}

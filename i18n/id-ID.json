@@ -3038,8 +3038,6 @@
 				"goToMyTasks": "Ke tugas saya",
 				"goToProjects": "Ke proyek",
 				"goToSettings": "Ke pengaturan",
-				"goToTasks": "Ke tugas",
-				"goToBacklog": "Ke backlog",
 				"goToProject": "Ke proyek 1–9",
 				"openTask": "Buka tugas",
 				"openProject": "Buka proyek",
@@ -3888,7 +3886,8 @@
 			"projectBackground": "Latar belakang proyek",
 			"layout": "Tata letak",
 			"includeSubtasks": "Sertakan subtugas",
-			"useProjectDefault": "Gunakan pengaturan bawaan proyek"
+			"useProjectDefault": "Gunakan pengaturan bawaan proyek",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Filter aktif",

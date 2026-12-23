@@ -355,7 +355,7 @@ describe("CreateTaskModal", () => {
     );
   });
 
-  it("adds a planned task to the cached backlog when chosen from the status menu", async () => {
+  it("adds a planned task to the cached board when the project has no workflow columns", async () => {
     const client = createTestQueryClient();
     const key = ["tasks", "project-1"];
     client.setQueryData(key, {
@@ -365,13 +365,11 @@ describe("CreateTaskModal", () => {
       archivedTasks: [],
     });
     const onClose = vi.fn();
-    projectColumns = [
-      { id: "a", slug: "ready", name: "Ready", isFinal: false },
-    ];
+    projectColumns = [];
     render(<CreateTaskModal open projectId="project-1" onClose={onClose} />, {
       wrapper: createWrapper(client),
     });
-    fireEvent.click(screen.getByText("Ready"));
+    fireEvent.click(screen.getByRole("button", { name: /tasks:status.label/ }));
     fireEvent.click(await screen.findByText("tasks:status.planned"));
     enterTitle();
     submit();

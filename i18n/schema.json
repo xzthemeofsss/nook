@@ -12628,12 +12628,6 @@
 								"goToSettings": {
 									"type": "string"
 								},
-								"goToTasks": {
-									"type": "string"
-								},
-								"goToBacklog": {
-									"type": "string"
-								},
 								"goToProject": {
 									"type": "string"
 								},
@@ -12879,8 +12873,6 @@
 								"goToMyTasks",
 								"goToProjects",
 								"goToSettings",
-								"goToTasks",
-								"goToBacklog",
 								"goToProject",
 								"openTask",
 								"openProject",
@@ -16389,6 +16381,9 @@
 						"includeSubtasks": {
 							"type": "string"
 						},
+						"showArchived": {
+							"type": "string"
+						},
 						"useProjectDefault": {
 							"type": "string"
 						}
@@ -16402,6 +16397,7 @@
 						"projectBackground",
 						"layout",
 						"includeSubtasks",
+						"showArchived",
 						"useProjectDefault"
 					]
 				},

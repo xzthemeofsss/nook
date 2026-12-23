@@ -8,7 +8,7 @@ import { layoutColumns } from "./layout-columns";
 import {
   type ProjectRoute,
   type ProjectView,
-  TASK_LAYOUTS,
+  PROJECT_VIEWS,
 } from "./project-views";
 import { useGoToProjectView } from "./use-go-to-project-view";
 
@@ -35,7 +35,7 @@ export function LayoutSwitch({
   const goToView = useGoToProjectView({ workspaceId, projectId, currentRoute });
   const pluginViews = useProjectPluginViews(workspaceId, projectId);
   const layouts: LayoutOption[] = [
-    ...TASK_LAYOUTS.map(({ id, labelKey, icon: Icon }) => ({
+    ...PROJECT_VIEWS.map(({ id, labelKey, icon: Icon }) => ({
       id,
       label: t(labelKey),
       icon: <Icon className="size-4" />,

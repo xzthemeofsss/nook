@@ -4,7 +4,6 @@ import type { ProjectView } from "./project-views";
 export function useProjectViewShortcuts(
   goToView: (view: ProjectView) => void,
   currentView: ProjectView,
-  tasksView: ProjectView,
   enabled: boolean,
 ) {
   useShortcut(
@@ -12,6 +11,4 @@ export function useProjectViewShortcuts(
     () => goToView(currentView === "list" ? "board" : "list"),
     { enabled },
   );
-  useShortcut("goToTasks", () => goToView(tasksView), { enabled });
-  useShortcut("goToBacklog", () => goToView("backlog"), { enabled });
 }

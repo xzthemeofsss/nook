@@ -2,7 +2,7 @@ export const NONE_COLLAPSED: string[] = [];
 
 export function collapsedSectionsKey(
   projectId: string,
-  scope: "list" | "backlog",
+  scope: "list" = "list",
 ) {
   return `kaneo:${scope}-collapsed:${projectId}`;
 }

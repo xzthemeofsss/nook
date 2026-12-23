@@ -722,8 +722,6 @@
 				"goToMyTasks": "Przejdź do moich zadań",
 				"goToProjects": "Przejdź do projektów",
 				"goToSettings": "Przejdź do ustawień",
-				"goToTasks": "Przejdź do zadań",
-				"goToBacklog": "Przejdź do backlogu",
 				"goToProject": "Przejdź do projektu 1–9",
 				"openTask": "Otwórz zadanie",
 				"openProject": "Otwórz projekt",
@@ -4383,7 +4381,8 @@
 			"projectBackground": "Tło projektu",
 			"layout": "Układ",
 			"includeSubtasks": "Uwzględnij podzadania",
-			"useProjectDefault": "Użyj domyślnego ustawienia projektu"
+			"useProjectDefault": "Użyj domyślnego ustawienia projektu",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Aktywne filtry",

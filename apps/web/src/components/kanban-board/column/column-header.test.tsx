@@ -124,3 +124,27 @@ it("prevents archive confirmation while the board is partial and includes hidden
     },
   });
 });
+
+it.each(["planned", "archived"] as const)(
+  "hides add and archive controls on virtual %s columns",
+  (slug) => {
+    const column = {
+      id: slug,
+      name: slug,
+      slug,
+      isFinal: slug === "archived",
+      tasks: [{ id: "t1" }],
+    } as unknown as ProjectWithTasks["columns"][number];
+    render(
+      <ColumnHeader
+        projectId="p"
+        workspaceId="w"
+        column={column}
+        archiveTasks={column.tasks}
+        onCreateTask={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTitle(/addTask/)).toBeNull();
+    expect(screen.queryByTitle(/archiveAllTooltip/)).toBeNull();
+  },
+);

@@ -9,5 +9,5 @@ export function getHoveredOtherColumnId(
 ) {
   const from = findTaskColumn(board, activeId);
   const to = findTaskColumn(board, overId);
-  return from && to && from !== to ? columnKey(to) : null;
+  return from && to && columnKey(from) !== columnKey(to) ? columnKey(to) : null;
 }

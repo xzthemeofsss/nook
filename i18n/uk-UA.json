@@ -3185,8 +3185,6 @@
 				"goToMyTasks": "Перейти до моїх завдань",
 				"goToProjects": "Перейти до проєктів",
 				"goToSettings": "Перейти до налаштувань",
-				"goToTasks": "Перейти до завдань",
-				"goToBacklog": "Перейти до беклогу",
 				"goToProject": "Перейти до проєкту 1–9",
 				"openTask": "Відкрити завдання",
 				"openProject": "Відкрити проєкт",
@@ -4095,7 +4093,8 @@
 			"projectBackground": "Фон проєкту",
 			"layout": "Макет",
 			"includeSubtasks": "Включати підзавдання",
-			"useProjectDefault": "Використовувати типове налаштування проєкту"
+			"useProjectDefault": "Використовувати типове налаштування проєкту",
+			"showArchived": "Show archived"
 		},
 		"filterBar": {
 			"label": "Активні фільтри",

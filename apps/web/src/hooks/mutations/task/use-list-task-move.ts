@@ -84,7 +84,6 @@ export function useListTaskMove({
   return {
     moveTask: (activeId: string, overId: string, expectedGroupId?: string) => {
       const queued = { activeId, overId, expectedGroupId };
-      // The backlog uses virtual sections, not workflow columns.
       if (!completeProject) return queueMove(queued);
       const captured = captureBoardMove(
         withPendingMoves(completeProject),
