@@ -28,6 +28,13 @@ ensure_deps() {
   fi
 }
 
+ensure_workspace_packages() {
+  if [[ ! -f packages/importers/dist/index.js || ! -f packages/email/dist/index.js || ! -f packages/plugin-loader/dist/index.js ]]; then
+    echo "==> Building workspace packages..."
+    corepack pnpm build:dependencies
+  fi
+}
+
 build_web() {
   ensure_deps
   echo "==> Building @kaneo/web..."
@@ -285,6 +292,7 @@ cmd_release() {
 
   ensure_deps
   if [[ "$skip_checks" -eq 0 ]]; then
+    ensure_workspace_packages
     echo "==> Running typecheck..."
     corepack pnpm --filter @kaneo/web typecheck
     if [[ "$channel" == "full" ]]; then
