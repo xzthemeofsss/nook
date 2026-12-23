@@ -7,7 +7,7 @@ import Electrobun, {
 	Utils,
 } from "electrobun/main";
 
-const DEFAULT_URL = "https://kaneo.neight.site";
+const DEFAULT_URL = "https://nook.neight.site";
 const CONFIG_DIR = join(homedir(), ".config", "kaneo-desktop");
 const WINDOW_STATE_PATH = join(CONFIG_DIR, "window-state-electrobun.json");
 
