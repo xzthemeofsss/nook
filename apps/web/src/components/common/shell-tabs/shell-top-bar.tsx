@@ -143,7 +143,7 @@ export function ShellTopBar() {
   return (
     <div
       data-slot="shell-topbar"
-      className="hidden h-11.5 shrink-0 items-center gap-1.5 pt-3 pb-1.5 pe-2 md:flex md:group-data-[sidebar-state=collapsed]/sidebar-wrapper:ps-2"
+      className="hidden h-10 shrink-0 items-center gap-1.5 pt-2 pb-1.5 pe-2 md:flex md:group-data-[sidebar-state=collapsed]/sidebar-wrapper:ps-2"
     >
       <TooltipProvider>
         <Tooltip>
@@ -172,10 +172,10 @@ export function ShellTopBar() {
             <div
               key={tab.id}
               className={cn(
-                "group/tab relative flex h-7 max-w-52 shrink-0 items-center rounded-[7px] text-[12.5px] transition-colors",
+                "group/tab relative flex h-7 max-w-52 shrink-0 items-center rounded-[8px] text-[12.5px] transition-colors",
                 isActive
-                  ? "min-w-36 border border-canvas-border bg-canvas font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  ? "min-w-36 border border-canvas-border bg-canvas font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-subtle",
               )}
             >
               <button
@@ -225,7 +225,7 @@ export function ShellTopBar() {
                 type="button"
                 aria-label={t("navigation:tabs.newTab")}
                 onClick={handleNewTab}
-                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-foreground"
               >
                 <Plus aria-hidden="true" className="size-3.5" />
               </button>

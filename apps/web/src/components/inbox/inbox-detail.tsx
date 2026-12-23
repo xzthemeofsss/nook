@@ -30,7 +30,7 @@ export function InboxDetail({
     <div className="flex h-full min-h-0 flex-col">
       <header
         data-slot="page-header"
-        className="flex h-(--header-height) shrink-0 items-center justify-between gap-2 border-border/60 border-b px-(--page-gutter)"
+        className="flex h-(--header-height) shrink-0 items-center justify-between gap-2 border-b border-border/80 ps-(--data-gutter) pe-4"
       >
         <Button
           variant="ghost"
@@ -52,8 +52,8 @@ export function InboxDetail({
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-(--data-gutter) py-8">
-          <div className="flex gap-2.5 rounded-lg bg-muted/50 px-3 py-2.5">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-6">
+          <div className="flex items-start gap-2.5 rounded-[8px] border border-border/70 bg-muted/40 px-3 py-2.5">
             <NotificationIcon type={notification.type} />
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="font-medium text-[13px] text-foreground">

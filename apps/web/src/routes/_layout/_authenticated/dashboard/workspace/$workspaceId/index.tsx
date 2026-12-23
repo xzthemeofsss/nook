@@ -55,23 +55,24 @@ function RouteComponent() {
       <WorkspaceLayout title={t("workspace:home.pageTitle")}>
         <div className="h-full overflow-y-auto">
           <TrialExpiredCallout workspaceId={workspaceId} className="m-4" />
-          <div className="flex w-full flex-col gap-6 px-(--page-gutter) py-2">
+          <div className="flex w-full flex-col gap-5 px-(--data-gutter) py-5">
             <header className="flex items-end justify-between gap-4">
-              <div className="flex flex-col gap-1.5">
-                <p className="font-medium text-[13px] text-muted-foreground">
+              <div className="flex flex-col gap-1">
+                <p className="font-medium text-xs text-muted-foreground">
                   {formatDate(new Date(day), {
                     weekday: "long",
                     month: "long",
                     day: "numeric",
                   })}
                 </p>
-                <h1 className="font-semibold text-2xl text-foreground tracking-tight">
+                <h1 className="font-semibold text-[20px] leading-7 text-foreground tracking-tight">
                   {greetings[getDayPart()]}
                 </h1>
               </div>
               {canCreateTasks() && (
                 <Button
                   size="sm"
+                  className="h-7 gap-1.5 rounded-[6px] px-2.5 text-xs [&_svg]:size-3.5"
                   onClick={() =>
                     needsProjectFirst
                       ? setIsCreateProjectOpen(true)
@@ -98,8 +99,8 @@ function RouteComponent() {
               </p>
             )}
 
-            <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
-              <div className="flex min-w-0 flex-col gap-9">
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_18.5rem]">
+              <div className="flex min-w-0 flex-col gap-7">
                 <UpNext
                   tasks={assigned?.tasks}
                   total={assigned?.total ?? 0}

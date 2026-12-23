@@ -38,7 +38,7 @@ export function UpNext({
             <Link
               to="/dashboard/workspace/$workspaceId/my-tasks"
               params={{ workspaceId }}
-              className="shrink-0 font-medium text-[13px] text-muted-foreground hover:text-foreground"
+              className="shrink-0 font-medium text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               {t("workspace:home.upNext.viewAll")}
             </Link>
@@ -69,7 +69,7 @@ export function UpNext({
           {t("workspace:myWork.empty")}
         </p>
       ) : (
-        <div className="flex flex-col">
+        <div className="mt-0.5 flex flex-col">
           {tasks.slice(0, VISIBLE_TASKS).map((task) => (
             <AssignedTaskRow
               key={task.id}

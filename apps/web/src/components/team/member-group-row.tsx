@@ -11,9 +11,12 @@ export function MemberGroupRow({ label, count, columns }: MemberGroupRowProps) {
     <TableRow className="border-0 hover:bg-transparent">
       <TableHead
         colSpan={columns}
-        className="h-8 rounded-lg bg-muted ps-(--data-gutter) text-xs"
+        className="h-8 border-b border-border/60 bg-muted/65 ps-(--data-gutter) text-xs font-medium text-muted-foreground"
       >
-        {label} <span className="ms-1 font-normal tabular-nums">{count}</span>
+        {label}{" "}
+        <span className="ms-1 font-normal text-muted-foreground/80 tabular-nums">
+          {count}
+        </span>
       </TableHead>
     </TableRow>
   );

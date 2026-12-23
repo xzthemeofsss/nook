@@ -52,10 +52,10 @@ export function MyTasksList({
   };
 
   return (
-    <div className="flex flex-col gap-1 px-(--page-gutter) pb-2">
+    <div className="flex flex-col gap-2 px-(--page-gutter) pt-2.5 pb-4">
       {groups.map((group) => (
         <section key={group.id}>
-          <h2 className="flex h-9 items-center gap-2 rounded-lg bg-muted px-(--row-inset) text-[13px]">
+          <h2 className="flex h-9 items-center gap-2 rounded-[8px] bg-muted px-(--row-inset) text-[13px]">
             <span
               className={cn(
                 "font-medium",
@@ -70,7 +70,7 @@ export function MyTasksList({
               {group.tasks.length}
             </span>
           </h2>
-          <div className="flex flex-col">
+          <div className="mt-0.5 flex flex-col">
             {group.tasks.map((task) => (
               <AssignedTaskRow
                 key={task.id}

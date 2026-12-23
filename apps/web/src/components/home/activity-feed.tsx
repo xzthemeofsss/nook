@@ -35,15 +35,18 @@ export function ActivityFeed({ workspaceId }: ActivityFeedProps) {
           ))}
         </div>
       ) : isError && !activities ? (
-        <p role="alert" className="py-6 text-muted-foreground text-sm">
+        <p
+          role="alert"
+          className="px-(--row-inset) py-6 text-muted-foreground text-xs"
+        >
           {t("workspace:home.activity.loadError")}
         </p>
       ) : !activities?.length ? (
-        <p className="py-6 text-muted-foreground text-sm">
+        <p className="px-(--row-inset) py-6 text-muted-foreground text-xs">
           {t("workspace:home.activity.empty")}
         </p>
       ) : (
-        <ul className="flex flex-col gap-4 pt-4">
+        <ul className="flex flex-col gap-4 px-1 pt-3.5">
           {activities.slice(0, VISIBLE_ACTIVITIES).map((activity) => (
             <ActivityFeedItem
               key={activity.id}

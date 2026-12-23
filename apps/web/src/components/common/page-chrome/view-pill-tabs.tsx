@@ -46,10 +46,10 @@ export function ViewPillTabs<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex h-6.5 shrink-0 cursor-pointer any-pointer-coarse:h-11 any-pointer-coarse:min-w-11 items-center gap-1.5 rounded-[5px] border px-2.5 text-xs font-medium outline-none transition-[background-color,border-color,color,scale] duration-150 ease-out active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
+              "inline-flex h-7 shrink-0 cursor-pointer any-pointer-coarse:h-11 any-pointer-coarse:min-w-11 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-[background-color,border-color,color,scale] duration-150 ease-out active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
               active
                 ? "border-transparent bg-selected text-foreground"
-                : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
+                : "border-border/75 bg-card/75 text-muted-foreground hover:border-border hover:bg-accent/60 hover:text-foreground",
             )}
           >
             {option.icon ? (

@@ -31,14 +31,14 @@ export function AssignedTaskRow({
       data-shortcut-surface=""
       onFocus={onFocus}
       className={cn(
-        "flex h-11 items-center gap-2.5 rounded-lg px-(--row-inset) outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50",
+        "flex h-11 items-center gap-2.5 rounded-[8px] px-(--row-inset) outline-none transition-colors hover:bg-accent/55 focus-visible:bg-accent/55",
         focused && "ring-1 ring-board-card-focus ring-inset",
       )}
     >
       <span className="flex w-4 shrink-0 justify-center [&_svg]:size-3.5">
         {getPriorityIcon(task.priority)}
       </span>
-      <span className="hidden w-16 shrink-0 truncate font-medium text-muted-foreground text-xs sm:block">
+      <span className="hidden w-16 shrink-0 truncate font-medium text-muted-foreground text-xs tabular-nums sm:block">
         {task.number == null
           ? task.projectSlug
           : `${task.projectSlug}-${task.number}`}
@@ -53,11 +53,11 @@ export function AssignedTaskRow({
         {task.title}
       </span>
       {showLabels && task.labels.length > 0 && (
-        <span className="hidden w-44 shrink-0 items-center justify-end gap-1 overflow-hidden xl:flex">
+        <span className="hidden w-44 shrink-0 items-center justify-end gap-1.5 overflow-hidden xl:flex">
           {task.labels.slice(0, 2).map((label) => (
             <span
               key={label.id}
-              className="flex min-w-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-muted-foreground text-xs"
+              className="inline-flex h-5.5 min-w-0 items-center gap-1.5 rounded-full border border-border/80 bg-card/80 px-2 font-medium text-muted-foreground text-[11.5px]"
             >
               <span
                 aria-hidden="true"
@@ -69,8 +69,8 @@ export function AssignedTaskRow({
           ))}
         </span>
       )}
-      <span className="hidden max-w-28 shrink-0 truncate rounded-full border px-2 py-0.5 text-muted-foreground text-xs sm:block">
-        {task.projectName}
+      <span className="hidden h-5.5 max-w-36 shrink-0 items-center truncate rounded-full border border-border/80 bg-card/80 px-2 font-medium text-muted-foreground text-[11.5px] sm:inline-flex">
+        <span className="truncate">{task.projectName}</span>
       </span>
       <DueDateText
         dueDate={task.dueDate}

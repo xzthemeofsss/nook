@@ -13,7 +13,7 @@ export function ShellFrame() {
       ) : null}
       <div
         className={cn(
-          "m-1.5 flex-1 rounded-[10px] border border-canvas-border bg-canvas md:m-2 md:rounded-xl md:shadow-canvas",
+          "m-1.5 flex-1 rounded-[10px] border border-canvas-border bg-canvas md:m-2 md:mt-10 md:rounded-xl md:shadow-canvas",
           sidebarOpen && "md:ms-0",
         )}
       />

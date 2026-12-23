@@ -34,7 +34,7 @@ export function WeekStrip({ tasks, workspaceId }: WeekStripProps) {
   return (
     <div
       ref={scrollerRef}
-      className="relative overflow-x-auto rounded-lg border border-border/75 bg-card shadow-xs/5"
+      className="relative overflow-x-auto rounded-[10px] border border-border/80 bg-card/80 shadow-xs/5"
     >
       <ol className="flex min-w-[46rem] divide-x divide-border/70">
         {week.map((day) => (
@@ -42,8 +42,8 @@ export function WeekStrip({ tasks, workspaceId }: WeekStripProps) {
             key={day.date.toISOString()}
             ref={day.isToday ? todayRef : undefined}
             className={cn(
-              "flex min-h-28 min-w-0 flex-1 flex-col gap-2.5 px-3 py-3",
-              day.isToday && "bg-muted/50",
+              "flex min-h-27 min-w-0 flex-1 flex-col gap-2 px-3 py-2.5",
+              day.isToday && "bg-selected/45 dark:bg-selected/55",
             )}
           >
             <div className="flex items-center gap-1.5 text-xs">
@@ -53,7 +53,7 @@ export function WeekStrip({ tasks, workspaceId }: WeekStripProps) {
                     {t("workspace:myWork.due.today")}
                   </span>
                   {day.tasks.length > 0 && (
-                    <span className="flex size-4.5 items-center justify-center rounded-full bg-foreground font-semibold text-[11px] text-background tabular-nums">
+                    <span className="flex size-4.5 items-center justify-center rounded-full bg-primary font-semibold text-[11px] text-primary-foreground tabular-nums">
                       {day.tasks.length}
                     </span>
                   )}
@@ -81,12 +81,12 @@ export function WeekStrip({ tasks, workspaceId }: WeekStripProps) {
                     taskId: task.id,
                   }}
                   className={cn(
-                    "flex flex-col gap-0.5 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex flex-col gap-0.5 rounded-[6px] border px-2 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                     day.isPast
-                      ? "bg-destructive/8 hover:bg-destructive/12"
+                      ? "border-destructive/20 bg-destructive/8 hover:bg-destructive/12"
                       : day.isToday
-                        ? "border border-border bg-background hover:bg-accent/50"
-                        : "bg-muted/70 hover:bg-muted",
+                        ? "border-border/80 bg-canvas hover:bg-accent/60"
+                        : "border-border/60 bg-muted/50 hover:border-border/80 hover:bg-muted/80",
                   )}
                 >
                   <span

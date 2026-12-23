@@ -40,9 +40,9 @@ function RouteComponent() {
                   variant="outline"
                   size="xs"
                   onClick={() => setIsCreateAgentOpen(true)}
-                  className="gap-1 rounded-md sm:h-7"
+                  className="h-7 gap-1.5 rounded-[6px] text-xs sm:h-7"
                 >
-                  <Bot className="w-3 h-3" />
+                  <Bot className="size-3.5" />
                   {t("team:members.createAgent")}
                 </Button>
               ) : null}
@@ -51,9 +51,9 @@ function RouteComponent() {
                   variant="default"
                   size="xs"
                   onClick={() => setIsInviteOpen(true)}
-                  className="gap-1 rounded-md sm:h-7"
+                  className="h-7 gap-1.5 rounded-[6px] text-xs sm:h-7"
                 >
-                  <UserPlus className="w-3 h-3" />
+                  <UserPlus className="size-3.5" />
                   {t("team:members.inviteMember")}
                 </Button>
               ) : null}

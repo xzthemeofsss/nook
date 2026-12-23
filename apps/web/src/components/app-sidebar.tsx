@@ -31,10 +31,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       className="border-none"
       {...props}
     >
-      <SidebarHeader className="px-1 pt-0.5 pb-1">
+      <SidebarHeader className="px-1 pt-0 pb-1.5">
         <WorkspaceSwitcher />
       </SidebarHeader>
-      <SidebarContent className="overflow-hidden gap-1.5 py-0.5">
+      <SidebarContent className="overflow-hidden gap-1 py-0.5">
         <NavMain />
         <NavProjects />
       </SidebarContent>

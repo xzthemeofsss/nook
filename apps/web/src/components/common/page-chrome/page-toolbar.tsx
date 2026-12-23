@@ -12,7 +12,7 @@ export function PageToolbar({ children, right, className }: PageToolbarProps) {
     <div
       data-slot="page-toolbar"
       className={cn(
-        "flex min-h-(--toolbar-height) shrink-0 items-center justify-between gap-2 px-(--page-gutter) py-1.5",
+        "flex min-h-(--toolbar-height) shrink-0 items-center justify-between gap-2 border-b border-border/75 ps-(--row-inset) pe-4 py-1.5",
         className,
       )}
     >

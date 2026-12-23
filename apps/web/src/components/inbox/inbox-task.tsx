@@ -107,16 +107,17 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
   const recent = (activities ?? []).slice(0, VISIBLE_ACTIVITIES);
 
   return (
-    <div className="flex flex-col gap-7">
-      <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="min-w-0 flex-1 font-semibold text-2xl text-foreground tracking-tight">
+          <h2 className="min-w-0 flex-1 font-semibold text-[20px] leading-7 text-foreground tracking-tight">
             {task.title}
           </h2>
           {linkWorkspaceId && (
             <Button
               variant="outline"
               size="xs"
+              className="h-7 rounded-[6px] text-xs"
               render={
                 <Link
                   to="/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId"
@@ -133,10 +134,10 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
             </Button>
           )}
         </div>
-        <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-foreground/85">
-          <div className="flex items-center gap-1.5">
+        <dl className="flex flex-wrap items-center gap-2 text-xs text-foreground/90">
+          <div className="inline-flex items-center gap-1.5 rounded-[6px] border border-border/70 bg-card/80 px-2 py-1">
             <dt className="sr-only">{t("tasks:status.label")}</dt>
-            <dd className="flex items-center gap-1.5">
+            <dd className="flex items-center gap-1.5 [&_svg]:size-3.5">
               {getColumnIcon(
                 task.status,
                 statusColumn?.isFinal,
@@ -146,7 +147,7 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
               {getStatusDisplayLabel(task.status, statusColumn?.name)}
             </dd>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-[6px] border border-border/70 bg-card/80 px-2 py-1">
             <dt className="sr-only">{t("tasks:priority.label")}</dt>
             <dd className="flex items-center gap-1.5 [&_svg]:size-3.5">
               {getPriorityIcon(task.priority ?? "")}
@@ -154,15 +155,15 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
             </dd>
           </div>
           {task.dueDate && (
-            <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-[6px] border border-border/70 bg-card/80 px-2 py-1">
               <dt className="sr-only">{t("tasks:dueDate.label")}</dt>
               <dd>
-                <DueDateText dueDate={task.dueDate} className="text-[13px]" />
+                <DueDateText dueDate={task.dueDate} className="text-xs" />
               </dd>
             </div>
           )}
           {task.assigneeName && (
-            <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-[6px] border border-border/70 bg-card/80 px-2 py-1">
               <dt className="sr-only">{t("tasks:assignee.label")}</dt>
               <dd>{task.assigneeName}</dd>
             </div>

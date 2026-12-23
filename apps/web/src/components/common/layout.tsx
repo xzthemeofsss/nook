@@ -33,7 +33,7 @@ function LayoutHeader({ children, className }: HeaderProps) {
     <header
       data-slot="page-header"
       className={cn(
-        "flex h-(--header-height) shrink-0 items-center gap-2 border-b border-border bg-canvas px-(--page-gutter) text-[13px] text-subtle",
+        "flex h-(--header-height) shrink-0 items-center gap-2 border-b border-border/80 bg-canvas ps-(--data-gutter) pe-4 text-[13px] text-subtle",
         className,
       )}
     >
@@ -85,7 +85,7 @@ function Layout({ children, className }: LayoutProps) {
           <ShellTopBar />
           <SidebarInset
             className={cn(
-              "overflow-hidden md:mt-0",
+              "w-auto overflow-hidden md:mt-0",
               {
                 "before:content-[''] before:absolute before:inset-0 before:bg-cover before:bg-center before:bg-(image:--bg) before:pointer-events-none":
                   background,

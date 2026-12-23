@@ -263,42 +263,44 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
 
   return (
     <>
-      <div className="relative mx-(--data-gutter) flex min-h-(--toolbar-height) max-w-[19rem] items-center">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute start-3 z-10 size-3.5 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          aria-label={t("settings:adminUsers.searchPlaceholder")}
-          placeholder={t("settings:adminUsers.searchPlaceholder")}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="rounded-md bg-card sm:text-[13px] [&_[data-slot=input]]:ps-9"
-        />
+      <div className="flex min-h-(--toolbar-height) shrink-0 items-center border-b border-border/75 px-(--data-gutter)">
+        <div className="relative -ms-1.5 flex w-full max-w-[19rem] items-center">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute start-1.5 z-10 size-3.5 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            aria-label={t("settings:adminUsers.searchPlaceholder")}
+            placeholder={t("settings:adminUsers.searchPlaceholder")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-7 rounded-[6px] border-transparent bg-transparent shadow-none before:hidden focus-within:border-border/80 focus-within:bg-card/80 dark:border-transparent dark:bg-transparent sm:text-[13px] [&_[data-slot=input]]:h-7 [&_[data-slot=input]]:ps-7 [&_[data-slot=input]]:py-0"
+          />
+        </div>
       </div>
-      <Table className="border-separate border-spacing-0 text-[13px] [&_td:first-child]:rounded-s-lg [&_td:last-child]:rounded-e-lg">
-        <TableHeader className="[&_tr]:border-0">
-          <TableRow className="border-0 hover:bg-transparent">
-            <TableHead className="h-8 ps-(--data-gutter) text-xs font-medium text-muted-foreground">
+      <Table className="border-separate border-spacing-0 text-[13px]">
+        <TableHeader className="[&_tr]:border-b [&_tr]:border-border/70">
+          <TableRow className="border-b border-border/70 hover:bg-transparent">
+            <TableHead className="h-8 border-b border-border/70 ps-(--data-gutter) text-xs font-medium text-muted-foreground">
               {t("team:membersTable.columns.name", {
                 defaultValue: "Member",
               })}
             </TableHead>
-            <TableHead className="h-8 text-xs font-medium text-muted-foreground">
+            <TableHead className="h-8 border-b border-border/70 text-xs font-medium text-muted-foreground">
               {t("team:membersTable.columns.role", { defaultValue: "Role" })}
             </TableHead>
             {canManageProjectAccess ? (
-              <TableHead className="h-8 text-xs font-medium text-muted-foreground">
+              <TableHead className="h-8 border-b border-border/70 text-xs font-medium text-muted-foreground">
                 {t("team:membersTable.columns.projects")}
               </TableHead>
             ) : null}
-            <TableHead className="h-8 text-xs font-medium text-muted-foreground">
+            <TableHead className="h-8 border-b border-border/70 text-xs font-medium text-muted-foreground">
               {t("team:membersTable.columns.joined", {
                 defaultValue: "Joined",
               })}
             </TableHead>
-            <TableHead className="h-8 w-px pe-(--data-gutter)" />
+            <TableHead className="h-8 w-px border-b border-border/70 pe-(--data-gutter)" />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -377,10 +379,10 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                 key={member.user.email}
                 actions={memberActions}
               >
-                <TableRow className="h-14 border-0">
-                  <TableCell className="ps-(--data-gutter) py-2.5">
+                <TableRow className="h-13 border-0 hover:bg-accent/45">
+                  <TableCell className="border-b border-border/45 ps-(--data-gutter) py-2">
                     <div className="flex items-center gap-3">
-                      <Avatar className={cn("size-6", tone)}>
+                      <Avatar className={cn("size-7", tone)}>
                         <AvatarImage
                           src={member.user.image ?? ""}
                           alt={member.user.name ?? ""}
@@ -396,8 +398,8 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       {/* Capped on phones so the email truncates and the role column
                           peeks in, hinting that the table scrolls sideways. */}
                       <div className="min-w-0 max-w-[55vw] sm:max-w-none">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-[13px] font-medium">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[13px] font-medium text-foreground">
                             {member.user.name}
                           </span>
                           {isSelf ? (
@@ -416,9 +418,12 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="py-3">
+                  <TableCell className="border-b border-border/45 py-2">
                     {member.role === "owner" ? (
-                      <Badge variant="outline" className="gap-1">
+                      <Badge
+                        variant="secondary"
+                        className="h-6 gap-1 rounded-[6px] border-transparent bg-muted/90 px-2 text-xs font-medium text-muted-foreground"
+                      >
                         <ShieldIcon className="size-3" />
                         {t("team:roles.owner", { defaultValue: "Owner" })}
                       </Badge>
@@ -431,7 +436,10 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           }
                         }}
                       >
-                        <SelectTrigger size="sm" className="h-8 w-32">
+                        <SelectTrigger
+                          size="sm"
+                          className="h-7 w-28 rounded-[6px] text-xs"
+                        >
                           <SelectValue>
                             {t(`team:roles.${member.role}`, {
                               defaultValue: capitalize(member.role),
@@ -463,7 +471,10 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                         </SelectContent>
                       </Select>
                     ) : (
-                      <Badge variant="secondary" className="capitalize">
+                      <Badge
+                        variant="secondary"
+                        className="h-6 rounded-[6px] bg-muted/90 px-2 text-xs font-medium text-muted-foreground capitalize"
+                      >
                         {t(`team:roles.${member.role}`, {
                           defaultValue: capitalize(member.role),
                         })}
@@ -471,14 +482,14 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                     )}
                   </TableCell>
                   {canManageProjectAccess ? (
-                    <TableCell className="py-3 text-xs text-muted-foreground">
+                    <TableCell className="border-b border-border/45 py-2 text-xs text-muted-foreground">
                       {!projectAccessEntries ? (
                         "–"
                       ) : showAccessEdit ? (
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 gap-1.5 px-2 text-muted-foreground"
+                          className="h-7 gap-1.5 rounded-[6px] px-2 text-xs text-muted-foreground"
                           aria-label={t("team:projectAccess.editAria", {
                             name: memberName,
                             access: accessLabel,
@@ -500,12 +511,12 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       )}
                     </TableCell>
                   ) : null}
-                  <TableCell className="py-3 text-xs text-muted-foreground tabular-nums">
+                  <TableCell className="border-b border-border/45 py-2 text-xs text-muted-foreground tabular-nums">
                     {member.createdAt
                       ? formatDateMedium(member.createdAt)
                       : "–"}
                   </TableCell>
-                  <TableCell className="pe-(--data-gutter) py-2.5 text-right">
+                  <TableCell className="border-b border-border/45 pe-(--data-gutter) py-2 text-right">
                     {memberActions.length > 0 ? (
                       <RowActionsMenu
                         label={t("team:membersTable.ariaRemoveMember")}
@@ -549,15 +560,15 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                 key={`invite-${invitation.id}`}
                 actions={invitationActions}
               >
-                <TableRow className="h-14 border-0">
-                  <TableCell className="ps-(--data-gutter) py-2.5">
+                <TableRow className="h-13 border-0 hover:bg-accent/45">
+                  <TableCell className="border-b border-border/45 ps-(--data-gutter) py-2">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                        <MailIcon className="size-4" />
+                      <div className="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <MailIcon className="size-3.5" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[13px] font-medium">
+                          <span className="text-[13px] font-medium text-foreground">
                             {invitation.email}
                           </span>
                           <Badge
@@ -581,22 +592,25 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="py-3">
-                    <Badge variant="outline" className="capitalize">
+                  <TableCell className="border-b border-border/45 py-2">
+                    <Badge
+                      variant="secondary"
+                      className="h-6 rounded-[6px] bg-muted/90 px-2 text-xs font-medium text-muted-foreground capitalize"
+                    >
                       {t(`team:roles.${invitation.role}`, {
                         defaultValue: capitalize(invitation.role),
                       })}
                     </Badge>
                   </TableCell>
                   {canManageProjectAccess ? (
-                    <TableCell className="py-3 text-xs text-muted-foreground">
+                    <TableCell className="border-b border-border/45 py-2 text-xs text-muted-foreground">
                       {describeAccess(getInvitationProjectAccess(invitation))}
                     </TableCell>
                   ) : null}
-                  <TableCell className="py-3 text-xs text-muted-foreground">
+                  <TableCell className="border-b border-border/45 py-2 text-xs text-muted-foreground">
                     –
                   </TableCell>
-                  <TableCell className="pe-(--data-gutter) py-2.5 text-right">
+                  <TableCell className="border-b border-border/45 pe-(--data-gutter) py-2 text-right">
                     {invitationActions.length > 0 ? (
                       <RowActionsMenu
                         label={t("team:membersTable.ariaInvitationActions")}

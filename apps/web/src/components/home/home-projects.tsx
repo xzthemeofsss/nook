@@ -35,7 +35,7 @@ export function HomeProjects({
           <Link
             to="/dashboard/workspace/$workspaceId/projects"
             params={{ workspaceId }}
-            className="shrink-0 font-medium text-[13px] text-muted-foreground hover:text-foreground"
+            className="shrink-0 font-medium text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             {t("workspace:home.projects.all")}
           </Link>
@@ -82,7 +82,7 @@ export function HomeProjects({
                 to="/dashboard/workspace/$workspaceId/project/$projectId/board"
                 params={{ workspaceId, projectId: project.id }}
                 {...boardHoverPrefetch(project.id)}
-                className="flex flex-col gap-3 rounded-lg border border-border/75 bg-card p-3 shadow-xs/5 outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex flex-col gap-3 rounded-[10px] border border-border/80 bg-card p-3.5 shadow-xs/5 outline-none transition-colors hover:border-border hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center gap-2">
                   <ProjectIcon
@@ -98,7 +98,7 @@ export function HomeProjects({
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-foreground/80"
+                    className="h-full rounded-full bg-primary/80"
                     style={{ width: `${completionPercentage}%` }}
                   />
                 </div>

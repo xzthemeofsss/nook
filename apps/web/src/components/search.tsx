@@ -23,7 +23,7 @@ export default function Search() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-7 shrink-0 rounded-[6px] sm:size-7 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className="size-7 shrink-0 rounded-[7px] text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground sm:size-7"
             onClick={() => setSearchOpen(true)}
           >
             <SearchIcon aria-hidden="true" className="size-3.5" />

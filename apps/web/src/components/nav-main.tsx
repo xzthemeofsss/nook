@@ -56,6 +56,7 @@ function NavItemRow({
         tooltip={item.title}
         isActive={isActive}
         size="default"
+        className="rounded-[8px] px-2 text-subtle hover:text-foreground [&_svg]:size-3.5 [&_svg]:text-sidebar-foreground hover:[&_svg]:text-foreground data-[active=true]:text-foreground data-[active=true]:[&_svg]:text-foreground"
         onClick={onSelect}
       >
         <item.icon aria-hidden />
@@ -63,10 +64,10 @@ function NavItemRow({
         {item.count ? (
           <span
             className={cn(
-              "ms-auto shrink-0 pe-0.5 text-xs tabular-nums",
+              "ms-auto shrink-0 pe-0.5 text-[11.5px] tabular-nums",
               item.emphasizeCount
-                ? "font-medium text-foreground"
-                : "font-medium text-muted-foreground",
+                ? "font-medium text-subtle"
+                : "font-normal text-sidebar-foreground/80",
             )}
           >
             {item.count > 99 ? "99+" : item.count}
@@ -164,15 +165,15 @@ export function NavMain() {
       </SidebarGroup>
 
       <Collapsible defaultOpen className="group/collapsible">
-        <SidebarGroup className="gap-0.5 px-1 pt-2 pb-0">
+        <SidebarGroup className="gap-0.5 px-1 pt-3.5 pb-0">
           <CollapsibleTrigger
             className="data-panel-open:[&_svg]:rotate-90"
             render={
-              <SidebarGroupLabel className="h-7 cursor-pointer justify-start gap-1 px-2 text-xs font-medium text-sidebar-foreground/75 hover:text-sidebar-accent-foreground" />
+              <SidebarGroupLabel className="h-7 cursor-pointer justify-start gap-1 rounded-[6px] px-2 text-xs font-medium text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-subtle" />
             }
           >
             <span>{t("navigation:sidebar.workspace")}</span>
-            <ChevronRight className="size-3 text-sidebar-foreground/60 transition-transform duration-200" />
+            <ChevronRight className="size-3 text-sidebar-foreground/60 transition-transform duration-150" />
           </CollapsibleTrigger>
           <CollapsiblePanel className="-m-0.5 p-0.5">
             <SidebarGroupContent>

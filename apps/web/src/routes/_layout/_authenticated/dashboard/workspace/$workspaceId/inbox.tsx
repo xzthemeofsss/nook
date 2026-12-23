@@ -44,7 +44,7 @@ function RouteComponent() {
         {/* One pane at a time below lg: the list, or the opened notification. */}
         <div
           className={cn(
-            "flex w-full shrink-0 flex-col border-border/75 lg:flex lg:w-[min(25rem,45%)] lg:border-e",
+            "flex w-full shrink-0 flex-col border-border/80 lg:flex lg:w-[min(25rem,45%)] lg:border-e",
             selected && "hidden",
             wentBack &&
               "max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-out max-lg:starting:-translate-x-6 max-lg:starting:opacity-0 motion-reduce:max-lg:starting:translate-x-0",
@@ -93,13 +93,13 @@ function RouteComponent() {
               }}
             />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
               <Inbox
                 aria-hidden="true"
-                strokeWidth={1}
-                className="size-20 text-muted-foreground/75"
+                strokeWidth={1.1}
+                className="size-14 text-muted-foreground/45"
               />
-              <p className="text-muted-foreground text-sm">
+              <p className="text-muted-foreground text-[13px]">
                 {t("notifications:inbox.selectPrompt")}
               </p>
             </div>

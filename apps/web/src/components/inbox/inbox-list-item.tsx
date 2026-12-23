@@ -31,13 +31,20 @@ export function InboxListItem({
         aria-current={isSelected ? "true" : undefined}
         onClick={() => onSelect(notification)}
         className={cn(
-          "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-(--row-inset) py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-          isSelected ? "bg-accent" : "hover:bg-accent/50",
+          "flex min-h-14 w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-(--row-inset) py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+          isSelected ? "bg-selected" : "hover:bg-accent/55",
         )}
       >
         <NotificationIcon type={notification.type} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5">
+            {!notification.isRead && (
+              <span className="size-1.5 shrink-0 rounded-full bg-primary">
+                <span className="sr-only">
+                  {t("notifications:inbox.unread")}
+                </span>
+              </span>
+            )}
             <span
               className={cn(
                 "min-w-0 flex-1 truncate text-[13px]",
@@ -51,23 +58,10 @@ export function InboxListItem({
             <time
               dateTime={notification.createdAt}
               title={formatDateTime(notification.createdAt)}
-              className="shrink-0 text-muted-foreground text-xs"
+              className="shrink-0 text-muted-foreground text-[11.5px] tabular-nums"
             >
               {formatRelativeTime(notification.createdAt)}
             </time>
-            {/* Always takes its slot so times line up across read and unread rows. */}
-            <span
-              className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                !notification.isRead && "bg-info",
-              )}
-            >
-              {!notification.isRead && (
-                <span className="sr-only">
-                  {t("notifications:inbox.unread")}
-                </span>
-              )}
-            </span>
           </span>
           {content && (
             <span

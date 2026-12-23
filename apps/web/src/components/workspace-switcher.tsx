@@ -177,12 +177,12 @@ export function WorkspaceSwitcher() {
               <DropdownMenuTrigger
                 render={
                   <SidebarMenuButton
-                    className="group h-8 w-full rounded-[6px] px-1.5 text-sidebar-foreground data-[active=true]:bg-sidebar-accent/50"
+                    className="group h-7 w-full rounded-[8px] px-1.5 text-sidebar-foreground data-[active=true]:bg-sidebar-accent/50"
                     size="default"
                   />
                 }
               >
-                <Avatar className="size-5 shrink-0 rounded-[5px]">
+                <Avatar className="size-4.5 shrink-0 rounded-[5px]">
                   <AvatarImage src={workspace.logo ?? undefined} alt="" />
                   <AvatarFallback className="rounded-[5px] bg-foreground/10 text-[10px] font-semibold">
                     {getInitials(workspace.name)}
@@ -381,7 +381,7 @@ export function WorkspaceSwitcher() {
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    className="size-7 rounded-[6px] border-canvas-border bg-canvas text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.04)] hover:bg-accent before:rounded-[6px] sm:size-7"
+                    className="size-7 rounded-[7px] border-border/80 bg-card text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.04)] hover:bg-accent before:rounded-[7px] dark:border-canvas-border dark:bg-card sm:size-7"
                     aria-label={createLabel}
                     onClick={() => setCreateOpen(true)}
                   >

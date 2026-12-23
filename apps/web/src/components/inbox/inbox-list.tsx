@@ -82,7 +82,7 @@ export function InboxList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-(--toolbar-height) shrink-0 items-center justify-between gap-2 px-(--page-gutter) py-1.5">
+      <div className="flex min-h-(--toolbar-height) shrink-0 items-center justify-between gap-2 border-b border-border/75 ps-(--row-inset) pe-3 py-1.5">
         <ViewPillTabs
           ariaLabel={t("notifications:inbox.filters.label")}
           options={filters}
@@ -133,7 +133,7 @@ export function InboxList({
         ) : (
           groups.map((group) => (
             <section key={group.id}>
-              <h2 className="px-(--data-gutter) pt-3.5 pb-1.5 font-medium text-muted-foreground text-xs">
+              <h2 className="px-(--data-gutter) pt-3 pb-1 font-medium text-muted-foreground text-[11.5px]">
                 {group.title}
               </h2>
               <ul className="flex flex-col gap-0.5 px-(--page-gutter)">
