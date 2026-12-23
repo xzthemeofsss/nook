@@ -4030,7 +4030,10 @@
 			"promptCopied": "已复制 T3 Code 执行指令",
 			"launchFailed": "无法唤起 T3 Code，已将执行指令复制到剪贴板。",
 			"launchFailedNoCopy": "无法唤起 T3 Code。",
-			"threadBadge": "T3 Code"
+			"threadBadge": "T3 Code",
+			"cardRunPrefix": "用",
+			"cardRunSuffix": "执行",
+			"cardSession": "会话"
 		},
 		"actions": {
 			"duplicate": "创建副本",

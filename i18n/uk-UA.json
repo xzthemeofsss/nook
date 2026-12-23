@@ -4354,7 +4354,10 @@
 			"openWeb": "Open in T3 Code Web",
 			"promptCopied": "Copied T3 Code prompt",
 			"run": "Execute in T3 Code",
-			"threadBadge": "T3 Code"
+			"threadBadge": "T3 Code",
+			"cardRunPrefix": "Run in",
+			"cardRunSuffix": "",
+			"cardSession": "Session"
 		},
 		"t3CodeLinks": {
 			"agentCustom": "Custom / Unmapped",

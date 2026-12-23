@@ -16557,6 +16557,15 @@
 						},
 						"threadBadge": {
 							"type": "string"
+						},
+						"cardRunPrefix": {
+							"type": "string"
+						},
+						"cardRunSuffix": {
+							"type": "string"
+						},
+						"cardSession": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -16572,7 +16581,10 @@
 						"promptCopied",
 						"launchFailed",
 						"launchFailedNoCopy",
-						"threadBadge"
+						"threadBadge",
+						"cardRunPrefix",
+						"cardRunSuffix",
+						"cardSession"
 					]
 				},
 				"actions": {

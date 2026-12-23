@@ -4028,7 +4028,10 @@
 			"promptCopied": "Copied T3 Code prompt",
 			"launchFailed": "Could not open T3 Code. Copied prompt to clipboard.",
 			"launchFailedNoCopy": "Could not open T3 Code.",
-			"threadBadge": "T3 Code"
+			"threadBadge": "T3 Code",
+			"cardRunPrefix": "Run in",
+			"cardRunSuffix": "",
+			"cardSession": "Session"
 		},
 		"actions": {
 			"duplicate": "Duplicate",

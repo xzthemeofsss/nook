@@ -204,4 +204,71 @@ describe("TaskT3CodeButton", () => {
       expect.anything(),
     );
   });
+
+  it("renders borderless run text when unbound and switches to session link when bound", () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { rerender } = renderWithClient(
+      <TaskT3CodeButton
+        task={baseTask}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+      queryClient,
+    );
+
+    const unboundButton = screen.getByRole("button", {
+      name: "tasks:t3Code.run",
+    });
+    expect(unboundButton).toHaveAttribute("data-t3-bound", "false");
+    expect(unboundButton).toHaveTextContent("tasks:t3Code.cardRunPrefix");
+
+    queryClient.setQueryData(
+      ["t3-code-task-links", baseTask.id],
+      [
+        {
+          id: "link-1",
+          taskId: baseTask.id,
+          projectId: baseTask.projectId,
+          integrationId: null,
+          t3ProjectId: null,
+          environmentId: "env-mac",
+          t3ThreadId: "th-1",
+          t3ThreadTitle: "Linked session",
+          t3ThreadUrl: "t3code://threads/env-mac/th-1",
+          t3Status: "running",
+          statusSummary: null,
+          latestRunId: null,
+          nookAgentId: null,
+          nookAgentName: null,
+          providerInstanceId: null,
+          model: null,
+          runtimeMode: null,
+          interactionMode: null,
+          lastSyncedAt: null,
+          lastMappedColumnSlug: null,
+          createdAt: "2026-12-23T00:00:00.000Z",
+          updatedAt: "2026-12-23T00:01:00.000Z",
+        },
+      ],
+    );
+
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <TaskT3CodeButton
+          task={baseTask}
+          workspaceId="workspace-1"
+          projectSlug="NOK"
+        />
+      </QueryClientProvider>,
+    );
+
+    const boundButton = screen.getByRole("button", {
+      name: "tasks:t3Code.openThread",
+    });
+    expect(boundButton).toHaveAttribute("data-t3-bound", "true");
+    expect(boundButton).toHaveTextContent("tasks:t3Code.cardSession");
+  });
 });

@@ -3934,7 +3934,10 @@
 			"promptCopied": "已複製 T3 Code 執行指令",
 			"launchFailed": "無法喚起 T3 Code，已將執行指令複製到剪貼簿。",
 			"launchFailedNoCopy": "無法喚起 T3 Code。",
-			"threadBadge": "T3 Code"
+			"threadBadge": "T3 Code",
+			"cardRunPrefix": "用",
+			"cardRunSuffix": "執行",
+			"cardSession": "工作階段"
 		},
 		"actions": {
 			"duplicate": "建立副本",

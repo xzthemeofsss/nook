@@ -108,18 +108,18 @@ export function TaskRowBody({
         )}
       </div>
 
+      <TaskT3CodeButton
+        task={task}
+        workspaceId={workspaceId}
+        projectSlug={projectSlug}
+        className="my-0"
+      />
+
       {showDueDates && (
         <div className="flex w-24 shrink-0 justify-end">
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}
-
-      <TaskT3CodeButton
-        task={task}
-        workspaceId={workspaceId}
-        projectSlug={projectSlug}
-        className="size-5.5"
-      />
 
       {showAssignees && (
         <AssigneeButton

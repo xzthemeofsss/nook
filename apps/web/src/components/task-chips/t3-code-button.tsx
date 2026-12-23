@@ -1,8 +1,8 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { CopyIcon } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUpRightIcon, CopyIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { T3CodeIcon } from "@/components/icons/t3-code-icon";
+import { T3CodeIcon, T3CodeWordmark } from "@/components/icons/t3-code-icon";
 import type { GithubIntegration } from "@/fetchers/github-integration/get-github-integration";
 import type { GitlabIntegration } from "@/fetchers/gitlab-integration/get-gitlab-integration";
 import type getProjects from "@/fetchers/project/get-projects";
@@ -48,25 +48,33 @@ export function TaskT3CodeButton({
   const { data: workspace } = useActiveWorkspace();
   const [isLaunching, setIsLaunching] = useState(false);
 
-  const cachedBoundLinks = queryClient.getQueryData<T3CodeTaskLink[]>([
-    "t3-code-task-links",
-    task.id,
-  ]);
-  const cachedConnection = queryClient.getQueryData<T3CodeConnection | null>([
-    "t3-code-integration",
-    task.projectId,
-  ]);
+  // Subscribe to cache updates without issuing per-card network requests on mount.
+  const { data: cachedBoundLinks } = useQuery<T3CodeTaskLink[]>({
+    queryKey: ["t3-code-task-links", task.id],
+    queryFn: () => getTaskT3CodeLinks(task.id),
+    enabled: false,
+  });
+  const { data: cachedConnection } = useQuery<T3CodeConnection | null>({
+    queryKey: ["t3-code-integration", task.projectId],
+    queryFn: () => getT3CodeConnection(task.projectId),
+    enabled: false,
+  });
 
-  const hasKnownLinkedThread =
+  const hasLinkedThread =
+    (cachedBoundLinks?.length ?? 0) > 0 ||
     findLinkedT3CodeThread({
       externalLinks: task.externalLinks,
       boundSessions: cachedBoundLinks,
       defaultEnvironmentId: cachedConnection?.environmentId ?? null,
     }) !== null;
 
-  const label = hasKnownLinkedThread
+  const label = hasLinkedThread
     ? t("tasks:t3Code.openThread")
     : t("tasks:t3Code.run");
+
+  const runPrefix = t("tasks:t3Code.cardRunPrefix");
+  const runSuffix = t("tasks:t3Code.cardRunSuffix");
+  const sessionLabel = t("tasks:t3Code.cardSession");
 
   const prefetchT3CodeData = useCallback(() => {
     void queryClient
@@ -275,19 +283,40 @@ export function TaskT3CodeButton({
       aria-label={label}
       title={label}
       disabled={isLaunching}
+      data-t3-bound={hasLinkedThread ? "true" : "false"}
       className={cn(
-        "relative flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground/75 outline-none transition-colors before:absolute before:-inset-1 hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-board-card-ring disabled:opacity-50",
+        "relative -my-1 inline-flex h-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[5px] px-1.5 font-medium text-[11px] leading-none whitespace-nowrap outline-none transition-[opacity,background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-board-card-ring disabled:opacity-50 [@media(hover:none)]:h-7",
+        hasLinkedThread
+          ? "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/80"
+          : "pointer-events-none text-[#425abd] opacity-0 hover:bg-[#edf0fc] hover:text-[#314ba7] active:bg-[#e0e6fb] group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 dark:text-indigo-400 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300 dark:active:bg-indigo-500/25 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
         className,
       )}
       {...stopCardEvents}
       onPointerEnter={prefetchT3CodeData}
       onFocus={prefetchT3CodeData}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.stopPropagation();
+        }
+      }}
       onClick={(event) => {
         event.stopPropagation();
         void handleLaunch();
       }}
     >
-      <T3CodeIcon className="size-3.5" />
+      {hasLinkedThread ? (
+        <>
+          <T3CodeWordmark className="h-auto w-[14px] shrink-0" />
+          {sessionLabel && <span>{sessionLabel}</span>}
+          <ArrowUpRightIcon className="-ml-0.5 size-3 shrink-0" />
+        </>
+      ) : (
+        <>
+          {runPrefix && <span>{runPrefix}</span>}
+          <T3CodeWordmark className="h-auto w-[14px] shrink-0" />
+          {runSuffix && <span>{runSuffix}</span>}
+        </>
+      )}
     </button>
   );
 }
