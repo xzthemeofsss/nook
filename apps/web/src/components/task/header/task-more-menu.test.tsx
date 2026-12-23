@@ -88,6 +88,17 @@ const copyActions = {
   copyMarkdown: vi.fn(),
 };
 
+const t3CodeActions = {
+  hasLinkedThread: false,
+  linkedThread: null,
+  primaryTarget: null,
+  newThreadTarget: null,
+  launchPrimary: vi.fn(),
+  launchNewThread: vi.fn(),
+  openInWeb: vi.fn(),
+  copyPrompt: vi.fn(async () => true),
+};
+
 const deleteHandle = {
   open: vi.fn(),
 } as never;
@@ -119,6 +130,7 @@ describe("TaskMoreMenu", () => {
         taskId="task-1"
         workspaceId="ws-1"
         actions={copyActions}
+        t3Code={t3CodeActions}
         deleteHandle={deleteHandle}
       />,
     );
@@ -152,6 +164,7 @@ describe("TaskMoreMenu", () => {
         taskId="task-1"
         workspaceId="ws-1"
         actions={copyActions}
+        t3Code={t3CodeActions}
         deleteHandle={deleteHandle}
       />,
     );
