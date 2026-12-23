@@ -87,9 +87,15 @@ compute_deps_hash() {
 }
 
 ensure_deps() {
-  if [[ ! -d node_modules ]]; then
+  local lock_hash stored_hash=""
+  lock_hash="$(sha256_stdin < pnpm-lock.yaml)"
+  if [[ -f node_modules/.nook-lock-hash ]]; then
+    stored_hash="$(cat node_modules/.nook-lock-hash 2>/dev/null || true)"
+  fi
+  if [[ ! -d node_modules || "$lock_hash" != "$stored_hash" ]]; then
     echo "==> Installing local dependencies..."
-    corepack pnpm install --frozen-lockfile --prefer-offline
+    HUSKY=0 corepack pnpm install --frozen-lockfile --prefer-offline
+    printf '%s\n' "$lock_hash" > node_modules/.nook-lock-hash
   fi
 }
 
@@ -448,12 +454,14 @@ cmd_release() {
   local channel="auto"
   local skip_checks=0
   local force_reinstall=0
+  local ci_mode=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --web) channel="web" ;;
       --full) channel="full" ;;
       --skip-checks) skip_checks=1 ;;
       --reinstall-deps) force_reinstall=1 ;;
+      --ci) ci_mode=1 ;;
       --allow-lockfile) ;; # Legacy flag kept as no-op: runtime deps sync automatically
       *) die "Unknown flag for release: $1" ;;
     esac
@@ -462,15 +470,17 @@ cmd_release() {
 
   local branch
   acquire_lock
-  branch="$(git branch --show-current)"
-  [[ "$branch" == "main" ]] || die "Releases must run from main (current: ${branch:-detached}). Use 'just deploy-preview' for branch testing."
+  if [[ "$ci_mode" -eq 0 ]]; then
+    branch="$(git branch --show-current)"
+    [[ "$branch" == "main" ]] || die "Releases must run from main (current: ${branch:-detached}). Use 'just deploy-preview' for branch testing."
 
-  if ! git diff --quiet -- "${SERVER_PATHS[@]}" || ! git diff --cached --quiet -- "${SERVER_PATHS[@]}"; then
-    die "Uncommitted server/web changes found. Commit them to main first, or use 'just deploy-preview'."
+    if ! git diff --quiet -- "${SERVER_PATHS[@]}" || ! git diff --cached --quiet -- "${SERVER_PATHS[@]}"; then
+      die "Uncommitted server/web changes found. Commit them to main first, or use 'just deploy-preview'."
+    fi
+    local untracked
+    untracked="$(git ls-files --others --exclude-standard -- "${SERVER_PATHS[@]}")"
+    [[ -z "$untracked" ]] || die "Untracked server/web files found:\n$untracked"
   fi
-  local untracked
-  untracked="$(git ls-files --others --exclude-standard -- "${SERVER_PATHS[@]}")"
-  [[ -z "$untracked" ]] || die "Untracked server/web files found:\n$untracked"
 
   local last_tag changed_files="" need_db_backup=0
   last_tag="$(git tag -l 'deploy/*' --sort=-creatordate | head -n 1)"

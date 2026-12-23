@@ -2,19 +2,19 @@
 name: nook-release
 description: >-
   Deploy, verify, or roll back the self-hosted Nook instance (nook.neight.site on PVE CT 136)
-  directly from local builds via justfile without GitHub Actions. Use when the user asks to
-  release, deploy, ship to prod, check prod status, or roll back Nook.
+  via GitHub Actions self-hosted runner (CT 137) on push to main, or locally via justfile. Use
+  when the user asks to release, deploy, ship to prod, check prod status, or roll back Nook.
 ---
 
-# Nook Local Release
+# Nook Release
 
-Nook does **not** use GitHub Actions, GHCR, or Docker. Production runs natively on **PVE CT 136** (`192.168.31.137`, `/opt/nook`, 2 vCPU / 2 GiB RAM):
+Production runs natively on **PVE CT 136** (`192.168.31.137`, `/opt/nook`, 2 vCPU / 2 GiB RAM):
 
 - **API**: Node 24 managed by `nook-api.service` (`systemd`, listening on `127.0.0.1:1337`, running `/opt/nook/runtime/apps/api/dist/index.js` as user `nook`).
 - **Web**: Static assets served directly by native **Caddy** from `/opt/nook/web/current` (`https://nook.neight.site`). Caddy proxies `/api/*` and `/.well-known/oauth-*` to `127.0.0.1:1337`, and `/nook-uploads/*` to MinIO (`192.168.31.142:9000`).
 - **Database**: Shared **PostgreSQL 16** on **PVE CT 111** (`192.168.31.241:5432`, dedicated role and database `nook`).
 
-Builds always run on the local Mac and deploy to CT 136 via [justfile](../../../justfile) and [deploy/nook-deploy.sh](../../../deploy/nook-deploy.sh).
+Deploys run automatically via GitHub Actions ([deploy-nook.yml](../../../.github/workflows/deploy-nook.yml)) on **PVE CT 137** (`nook-runner`, `192.168.31.138`, 4 vCPU / 4 GiB RAM, labels `self-hosted,linux,x64,nook`) whenever commits land on `origin/main`, or manually from the local Mac via [justfile](../../../justfile) and [deploy/nook-deploy.sh](../../../deploy/nook-deploy.sh).
 
 ## Rules
 

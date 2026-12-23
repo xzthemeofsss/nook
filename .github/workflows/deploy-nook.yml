@@ -1,0 +1,83 @@
+name: Deploy Nook
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/api/**"
+      - "apps/web/**"
+      - "packages/**"
+      - "plugins/**"
+      - "i18n/**"
+      - "deploy/**"
+      - "patches/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-nook.yml"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel (auto detects web vs full from last deploy/* tag)"
+        type: choice
+        default: auto
+        options:
+          - auto
+          - web
+          - full
+      skip_checks:
+        description: "Skip TypeScript checks before building"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-nook
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy to CT 136
+    runs-on: [self-hosted, linux, x64, nook]
+    timeout-minutes: 15
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      CI: "true"
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          clean: false
+
+      - name: Clean workspace while keeping node_modules cache
+        run: |
+          git reset --hard "$GITHUB_SHA"
+          git clean -fd \
+            -e node_modules \
+            -e 'apps/*/node_modules' \
+            -e 'packages/*/node_modules' \
+            -e 'plugins/*/node_modules'
+
+      - name: Release to PVE CT 136
+        run: |
+          args=(--ci)
+          case "${{ inputs.channel || 'auto' }}" in
+            web) args+=(--web) ;;
+            full) args+=(--full) ;;
+          esac
+          if [[ "${{ inputs.skip_checks || false }}" == "true" ]]; then
+            args+=(--skip-checks)
+          fi
+          bash deploy/nook-deploy.sh release "${args[@]}"
+
+      - name: Push deploy tag
+        run: |
+          tag="$(git tag -l 'deploy/*' --points-at HEAD --sort=-creatordate | head -n 1)"
+          if [[ -n "$tag" ]]; then
+            git push origin "refs/tags/$tag"
+          fi
