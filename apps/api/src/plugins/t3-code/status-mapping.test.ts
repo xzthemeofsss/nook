@@ -62,6 +62,47 @@ describe("t3-code status mapping", () => {
     ).toEqual(defaultColumns[4]);
   });
 
+  it("restores a task to in-progress when a settled thread is unsettled or reopened", () => {
+    expect(
+      resolveTargetColumnForT3Status({
+        t3Status: "completed",
+        settled: false,
+        previousStatus: "settled",
+        columns: defaultColumns,
+      }),
+    ).toEqual(defaultColumns[2]);
+
+    expect(
+      resolveTargetColumnForT3Status({
+        t3Status: "idle",
+        settled: false,
+        previousStatus: "settled",
+        columns: defaultColumns,
+      }),
+    ).toEqual(defaultColumns[2]);
+
+    // Historical links where the task is in Done and an explicit unsettle arrives
+    expect(
+      resolveTargetColumnForT3Status({
+        t3Status: "completed",
+        settled: false,
+        previousStatus: "completed",
+        currentColumnIsDone: true,
+        columns: defaultColumns,
+      }),
+    ).toEqual(defaultColumns[2]);
+
+    // Cancelling a settled thread still moves to canceled, not in-progress
+    expect(
+      resolveTargetColumnForT3Status({
+        t3Status: "cancelled",
+        settled: false,
+        previousStatus: "settled",
+        columns: defaultColumns,
+      }),
+    ).toEqual(defaultColumns[5]);
+  });
+
   it("identifies done columns separately from canceled final columns", () => {
     expect(isDoneColumn({ id: "c5", slug: "done", isFinal: true })).toBe(true);
     expect(isDoneColumn({ id: "c6", slug: "canceled", isFinal: true })).toBe(

@@ -15,7 +15,10 @@ import {
   parseStoredT3CodeConfig,
   resolveAgentMapping,
 } from "../../plugins/t3-code/config";
-import { resolveTargetColumnForT3Status } from "../../plugins/t3-code/status-mapping";
+import {
+  isDoneColumn,
+  resolveTargetColumnForT3Status,
+} from "../../plugins/t3-code/status-mapping";
 import type { T3CodeConfig, T3ThreadStatus } from "../../plugins/t3-code/types";
 import {
   publishTaskMutation,
@@ -40,6 +43,8 @@ async function applyStatusSyncInTransaction({
   taskId,
   projectId,
   t3Status,
+  settled,
+  previousStatus,
   config,
   integrationId,
   actorUserId,
@@ -49,6 +54,8 @@ async function applyStatusSyncInTransaction({
   taskId: string;
   projectId: string;
   t3Status: T3ThreadStatus;
+  settled?: boolean;
+  previousStatus?: T3ThreadStatus | null;
   config: T3CodeConfig | null;
   integrationId: string | null;
   actorUserId?: string;
@@ -74,9 +81,15 @@ async function applyStatusSyncInTransaction({
     .where(eq(columnTable.projectId, projectId))
     .orderBy(asc(columnTable.position));
 
+  const currentColumn = columns.find(
+    (col) => col.id === task.columnId || col.slug === task.status,
+  );
+
   const targetColumn = resolveTargetColumnForT3Status({
     t3Status,
-    settled: t3Status === "settled",
+    settled: settled ?? (t3Status === "settled" ? true : undefined),
+    previousStatus,
+    currentColumnIsDone: currentColumn ? isDoneColumn(currentColumn) : false,
     configuredMappings: config?.statusMappings,
     columns,
     useDefaultFallback: true,
@@ -269,16 +282,30 @@ export async function createOrUpdateTaskT3CodeLink({
     parsedConfig?.defaultAgent?.interactionMode ??
     null;
 
+  const [existingLink] = await db
+    .select({ t3Status: t3CodeTaskLinkTable.t3Status })
+    .from(t3CodeTaskLinkTable)
+    .where(
+      and(
+        eq(t3CodeTaskLinkTable.taskId, taskId),
+        eq(t3CodeTaskLinkTable.t3ThreadId, body.t3ThreadId),
+      ),
+    )
+    .limit(1);
+
   const effectiveStatus: T3ThreadStatus = body.settled
     ? "settled"
     : body.t3Status;
+  const reopenedFromSettled =
+    (existingLink?.t3Status === "settled" && effectiveStatus !== "settled") ||
+    body.settled === false;
 
   const shouldSyncStatus =
     body.syncTaskStatus ??
     Boolean(
       integration?.isActive &&
       parsedConfig?.autoSyncStatus &&
-      effectiveStatus !== "idle",
+      (effectiveStatus !== "idle" || reopenedFromSettled),
     );
 
   const now = new Date();
@@ -290,6 +317,8 @@ export async function createOrUpdateTaskT3CodeLink({
           taskId,
           projectId: taskContext.projectId,
           t3Status: effectiveStatus,
+          settled: body.settled,
+          previousStatus: existingLink?.t3Status ?? null,
           config: parsedConfig,
           integrationId: integration?.id ?? null,
           actorUserId: userId,
@@ -412,8 +441,13 @@ export async function updateTaskT3CodeLink({
 
   const nextStatus: T3ThreadStatus = body.settled
     ? "settled"
-    : (body.t3Status ?? existing.link.t3Status);
-  const statusProvided = body.t3Status !== undefined || body.settled === true;
+    : body.settled === false &&
+        body.t3Status === undefined &&
+        existing.link.t3Status === "settled"
+      ? "idle"
+      : (body.t3Status ?? existing.link.t3Status);
+  const statusProvided =
+    body.t3Status !== undefined || body.settled !== undefined;
   const shouldSyncStatus =
     body.syncTaskStatus ??
     Boolean(
@@ -456,6 +490,8 @@ export async function updateTaskT3CodeLink({
           taskId,
           projectId: existing.link.projectId,
           t3Status: nextStatus,
+          settled: body.settled,
+          previousStatus: existing.link.t3Status,
           config: parsedConfig,
           integrationId: integration?.id ?? null,
           actorUserId: userId,

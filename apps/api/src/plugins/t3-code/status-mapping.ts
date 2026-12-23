@@ -42,7 +42,7 @@ function findColumnBySlug(
  * Computes default T3 thread status -> Nook column slug mappings for a
  * project's columns. Only the "settled" state maps to a Done column;
  * turn-level states (waiting, interrupted, completed) leave the task column
- * unchanged.
+ * unchanged unless reopening from settled.
  */
 export function defaultT3StatusMappingsForColumns(
   columns: readonly ProjectColumnRef[],
@@ -76,24 +76,38 @@ export function defaultT3StatusMappingsForColumns(
 
 /**
  * Resolves which Nook column a T3 thread status should move a task into.
- * Enforces the domain invariant: a task can only transition to a Done column
- * when the T3 Code thread is settled (`t3Status === "settled"` or `settled === true`).
+ * Enforces two domain invariants:
+ * 1. A task can only transition to a Done column when the T3 Code thread is
+ *    settled (`t3Status === "settled"` or `settled === true`).
+ * 2. When a previously settled thread is unsettled/reopened (to any non-cancelled
+ *    status), the task is restored to the project's active In Progress column.
  */
 export function resolveTargetColumnForT3Status({
   t3Status,
-  settled = false,
+  settled,
+  previousStatus,
+  currentColumnIsDone = false,
   configuredMappings,
   columns,
   useDefaultFallback = true,
 }: {
   t3Status: T3ThreadStatus;
   settled?: boolean;
+  previousStatus?: T3ThreadStatus | null;
+  currentColumnIsDone?: boolean;
   configuredMappings?: T3StatusMappings;
   columns: readonly ProjectColumnRef[];
   useDefaultFallback?: boolean;
 }): ProjectColumnRef | null {
-  const effectiveStatus: T3ThreadStatus = settled ? "settled" : t3Status;
+  const effectiveStatus: T3ThreadStatus =
+    settled === true ? "settled" : t3Status;
   const isSettled = effectiveStatus === "settled";
+  const isCancelled = CANCELLED_STATUSES.includes(effectiveStatus);
+  const reopenedFromSettled =
+    !isSettled &&
+    !isCancelled &&
+    (previousStatus === "settled" ||
+      (settled === false && currentColumnIsDone));
 
   const guardDoneTransition = (
     column: ProjectColumnRef | undefined,
@@ -105,11 +119,26 @@ export function resolveTargetColumnForT3Status({
     return column;
   };
 
+  const resolveActiveColumn = (): ProjectColumnRef | null => {
+    const activeSlug =
+      configuredMappings?.running ??
+      defaultT3StatusMappingsForColumns(columns).running;
+    if (!activeSlug) return null;
+    return guardDoneTransition(columns.find((col) => col.slug === activeSlug));
+  };
+
   const explicitSlug = configuredMappings?.[effectiveStatus];
   if (explicitSlug) {
-    return guardDoneTransition(
+    const explicitColumn = guardDoneTransition(
       columns.find((col) => col.slug === explicitSlug),
     );
+    if (explicitColumn) return explicitColumn;
+    if (reopenedFromSettled) return resolveActiveColumn();
+    return null;
+  }
+
+  if (reopenedFromSettled) {
+    return resolveActiveColumn();
   }
 
   if (!useDefaultFallback) {
