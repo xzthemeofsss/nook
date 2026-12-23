@@ -122,8 +122,9 @@ export function OptionMenu({
                       {option.icon}
                     </span>
                   )}
-                  <span className="min-w-0 flex-1 truncate">
-                    {option.label}
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span className="truncate">{option.label}</span>
+                    {option.badge}
                   </span>
                   {option.hint && (
                     <span className="shrink-0 text-muted-foreground text-xs">

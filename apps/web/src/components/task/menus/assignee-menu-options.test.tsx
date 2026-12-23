@@ -30,7 +30,7 @@ describe("assigneeMenuOptions", () => {
     expect(selectedValues(undefined)).toEqual([]);
   });
 
-  it("tags agent members with the agent hint", () => {
+  it("tags agent members with the agent badge", () => {
     const options = assigneeMenuOptions(
       [
         {
@@ -50,10 +50,11 @@ describe("assigneeMenuOptions", () => {
       ],
       null,
       "Unassigned",
-      "Agent",
     );
 
+    expect(options[1]?.badge).toBeUndefined();
     expect(options[1]?.hint).toBeUndefined();
-    expect(options[2]?.hint).toBe("Agent");
+    expect(options[2]?.badge).toBeDefined();
+    expect(options[2]?.hint).toBeUndefined();
   });
 });

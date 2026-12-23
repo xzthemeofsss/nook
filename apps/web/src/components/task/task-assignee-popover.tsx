@@ -59,7 +59,6 @@ export default function TaskAssigneePopover({
             members,
             task.userId ?? null,
             t("tasks:popover.assignee.unassigned"),
-            t("team:roles.agent"),
           )}
           onSelect={changeAssignee}
         />
