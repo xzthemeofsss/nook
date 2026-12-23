@@ -25,10 +25,12 @@ export function useTaskT3CodeLinks(taskId: string, projectId?: string) {
       queryClient.invalidateQueries({ queryKey }),
       queryClient.invalidateQueries({ queryKey: ["task", taskId] }),
     ];
-    if (statusSynced && projectId) {
+    if (projectId) {
       tasks.push(
         queryClient.invalidateQueries({ queryKey: ["tasks", projectId] }),
       );
+    }
+    if (statusSynced && projectId) {
       tasks.push(
         queryClient.invalidateQueries({ queryKey: ["activities", taskId] }),
       );

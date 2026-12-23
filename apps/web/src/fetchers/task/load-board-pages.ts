@@ -80,6 +80,12 @@ export async function loadBoardPages<T extends ProjectWithTasks>(
             existing.externalLinks,
             task.externalLinks,
           );
+          if (task.t3CodeLinks !== undefined) {
+            existing.t3CodeLinks = mergeById(
+              existing.t3CodeLinks,
+              task.t3CodeLinks,
+            );
+          }
         }
       }
     }

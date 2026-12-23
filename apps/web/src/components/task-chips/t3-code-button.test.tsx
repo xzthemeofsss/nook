@@ -271,4 +271,50 @@ describe("TaskT3CodeButton", () => {
     expect(boundButton).toHaveAttribute("data-t3-bound", "true");
     expect(boundButton).toHaveTextContent("tasks:t3Code.cardSession");
   });
+
+  it("renders bound state immediately from board task.t3CodeLinks without mount requests", () => {
+    renderWithClient(
+      <TaskT3CodeButton
+        task={{
+          ...baseTask,
+          t3CodeLinks: [
+            {
+              id: "link-board-1",
+              t3ThreadId: "th-board-1",
+              environmentId: "env-mac",
+              t3ThreadUrl: "t3code://threads/env-mac/th-board-1",
+              t3ThreadTitle: "Board session",
+              t3Status: "completed",
+              updatedAt: "2026-12-23T00:01:00.000Z",
+            },
+          ],
+        }}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+    );
+
+    const button = screen.getByRole("button", {
+      name: "tasks:t3Code.openThread",
+    });
+    expect(button).toHaveAttribute("data-t3-bound", "true");
+    expect(button).toHaveTextContent("tasks:t3Code.cardSession");
+    expect(mocks.getTaskT3CodeLinks).not.toHaveBeenCalled();
+  });
+
+  it("scopes unbound hover reveal to card/row groups rather than bare column group", () => {
+    renderWithClient(
+      <TaskT3CodeButton
+        task={baseTask}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "tasks:t3Code.run" });
+    expect(button.className).toContain("group-hover/card:opacity-100");
+    expect(button.className).toContain("group-hover/row:opacity-100");
+    expect(button.className).not.toContain(" group-hover:opacity-100");
+    expect(button.className).not.toContain("group-focus-within:");
+  });
 });

@@ -350,6 +350,13 @@
             "items": {
               "$ref": "#/components/schemas/TaskExternalLink"
             }
+          },
+          "t3CodeLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskT3CodeLinkSummary"
+            },
+            "description": "Linked T3 Code threads; omitted from public boards."
           }
         },
         "required": [
@@ -491,6 +498,48 @@
           "title",
           "metadata",
           "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TaskT3CodeLinkSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "t3ThreadId": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t3ThreadUrl": {
+            "type": "string"
+          },
+          "t3ThreadTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t3Status": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "t3ThreadId",
+          "environmentId",
+          "t3ThreadUrl",
+          "t3ThreadTitle",
+          "t3Status",
           "updatedAt"
         ]
       },
@@ -1626,6 +1675,13 @@
                     "total"
                   ]
                 }
+              },
+              "t3CodeLinks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TaskT3CodeLinkSummary"
+                },
+                "description": "Linked T3 Code threads in the compact board view."
               },
               "assigneeName": {
                 "type": [

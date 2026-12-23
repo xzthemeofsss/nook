@@ -37,6 +37,18 @@ export const taskSchema = z
   })
   .openapi("Task");
 
+const taskT3CodeLinkSummarySchema = z
+  .object({
+    id: z.string(),
+    t3ThreadId: z.string(),
+    environmentId: z.string().nullable(),
+    t3ThreadUrl: z.string(),
+    t3ThreadTitle: z.string().nullable(),
+    t3Status: z.string(),
+    updatedAt: responseTimestamp,
+  })
+  .openapi("TaskT3CodeLinkSummary");
+
 export const taskWithAssigneeSchema = taskSchema
   .extend({
     workspaceId: z.string().optional().openapi({
@@ -72,6 +84,9 @@ export const taskWithAssigneeSchema = taskSchema
         }),
       )
       .optional(),
+    t3CodeLinks: z.array(taskT3CodeLinkSummarySchema).optional().openapi({
+      description: "Linked T3 Code threads in the compact board view.",
+    }),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
   })
@@ -153,6 +168,9 @@ export const boardTaskSchema = z
       }),
     labels: z.array(taskLabelSchema),
     externalLinks: z.array(taskExternalLinkSchema),
+    t3CodeLinks: z.array(taskT3CodeLinkSummarySchema).optional().openapi({
+      description: "Linked T3 Code threads; omitted from public boards.",
+    }),
   })
   .openapi("BoardTask");
 

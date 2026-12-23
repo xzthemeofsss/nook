@@ -20,6 +20,7 @@ import {
   externalLinkTable,
   labelTable,
   projectTable,
+  t3CodeTaskLinkTable,
   taskTable,
   taskRelationTable,
   userTable,
@@ -280,6 +281,27 @@ async function getTasksPage(
           .offset(relatedOffset)
       : [];
 
+  const t3CodeLinksData =
+    !options.publicOnly && taskIds.length > 0
+      ? await db
+          .select({
+            id: t3CodeTaskLinkTable.id,
+            taskId: t3CodeTaskLinkTable.taskId,
+            t3ThreadId: t3CodeTaskLinkTable.t3ThreadId,
+            environmentId: t3CodeTaskLinkTable.environmentId,
+            t3ThreadUrl: t3CodeTaskLinkTable.t3ThreadUrl,
+            t3ThreadTitle: t3CodeTaskLinkTable.t3ThreadTitle,
+            t3Status: t3CodeTaskLinkTable.t3Status,
+            updatedAt: t3CodeTaskLinkTable.updatedAt,
+          })
+          .from(t3CodeTaskLinkTable)
+          .where(inArray(t3CodeTaskLinkTable.taskId, taskIds))
+          .orderBy(
+            desc(t3CodeTaskLinkTable.updatedAt),
+            asc(t3CodeTaskLinkTable.id),
+          )
+      : [];
+
   const taskLabelsMap = new Map<
     string,
     Array<{ id: string; name: string; color: string }>
@@ -323,6 +345,33 @@ async function getTasksPage(
     taskExternalLinksMap
       .get(externalLink.taskId)
       ?.push(options.publicOnly ? publicExternalLink(link) : link);
+  }
+
+  const taskT3CodeLinksMap = new Map<
+    string,
+    Array<{
+      id: string;
+      t3ThreadId: string;
+      environmentId: string | null;
+      t3ThreadUrl: string;
+      t3ThreadTitle: string | null;
+      t3Status: string;
+      updatedAt: Date;
+    }>
+  >();
+  for (const t3Link of t3CodeLinksData) {
+    const existing = taskT3CodeLinksMap.get(t3Link.taskId);
+    const summary = {
+      id: t3Link.id,
+      t3ThreadId: t3Link.t3ThreadId,
+      environmentId: t3Link.environmentId,
+      t3ThreadUrl: t3Link.t3ThreadUrl,
+      t3ThreadTitle: t3Link.t3ThreadTitle,
+      t3Status: t3Link.t3Status,
+      updatedAt: t3Link.updatedAt,
+    };
+    if (existing) existing.push(summary);
+    else taskT3CodeLinksMap.set(t3Link.taskId, [summary]);
   }
 
   const projectColumns = await db
@@ -461,6 +510,9 @@ async function getTasksPage(
       : {}),
     labels: taskLabelsMap.get(task.id) ?? [],
     externalLinks: taskExternalLinksMap.get(task.id) ?? [],
+    ...(!options.publicOnly
+      ? { t3CodeLinks: taskT3CodeLinksMap.get(task.id) ?? [] }
+      : {}),
   });
   type BoardTask = ReturnType<typeof enrichTask>;
   const tasksByColumn = new Map<string, BoardTask[]>();

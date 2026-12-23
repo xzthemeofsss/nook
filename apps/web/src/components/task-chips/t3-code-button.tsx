@@ -60,11 +60,13 @@ export function TaskT3CodeButton({
     enabled: false,
   });
 
+  const effectiveBoundLinks = cachedBoundLinks ?? task.t3CodeLinks;
+
   const hasLinkedThread =
-    (cachedBoundLinks?.length ?? 0) > 0 ||
+    (effectiveBoundLinks?.length ?? 0) > 0 ||
     findLinkedT3CodeThread({
       externalLinks: task.externalLinks,
-      boundSessions: cachedBoundLinks,
+      boundSessions: effectiveBoundLinks,
       defaultEnvironmentId: cachedConnection?.environmentId ?? null,
     }) !== null;
 
@@ -132,7 +134,7 @@ export function TaskT3CodeButton({
               boundLinks = result;
             })
             .catch(() => {
-              boundLinks = [];
+              boundLinks = undefined;
             }),
         );
       }
@@ -220,7 +222,7 @@ export function TaskT3CodeButton({
           gitlab: cachedGitlab,
         }),
         externalLinks: task.externalLinks,
-        boundSessions: boundLinks ?? [],
+        boundSessions: boundLinks ?? task.t3CodeLinks ?? [],
         defaultEnvironmentId: connection?.environmentId ?? null,
       });
 
@@ -272,6 +274,7 @@ export function TaskT3CodeButton({
     task.id,
     task.number,
     task.projectId,
+    task.t3CodeLinks,
     task.title,
     workspace,
     workspaceId,
@@ -285,10 +288,10 @@ export function TaskT3CodeButton({
       disabled={isLaunching}
       data-t3-bound={hasLinkedThread ? "true" : "false"}
       className={cn(
-        "relative -my-1 inline-flex h-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[5px] px-1.5 font-medium text-[11px] leading-none whitespace-nowrap outline-none transition-[opacity,background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-board-card-ring disabled:opacity-50 [@media(hover:none)]:h-7",
+        "relative -my-1 inline-flex h-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[5px] px-1.5 font-medium text-[11px] leading-none whitespace-nowrap outline-none transition-[opacity,background-color,color] duration-150 ease-out focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-board-card-ring disabled:opacity-50 [@media(hover:none)]:h-7",
         hasLinkedThread
           ? "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/80"
-          : "pointer-events-none text-[#425abd] opacity-0 hover:bg-[#edf0fc] hover:text-[#314ba7] active:bg-[#e0e6fb] group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 dark:text-indigo-400 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300 dark:active:bg-indigo-500/25 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
+          : "pointer-events-none text-[#425abd] opacity-0 hover:bg-[#edf0fc] hover:text-[#314ba7] active:bg-[#e0e6fb] group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 dark:text-indigo-400 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300 dark:active:bg-indigo-500/25 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
         className,
       )}
       {...stopCardEvents}

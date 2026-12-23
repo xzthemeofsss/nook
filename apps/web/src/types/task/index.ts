@@ -17,6 +17,16 @@ type TaskExternalLink = {
   metadata: Record<string, unknown> | null;
 };
 
+type TaskT3CodeLinkSummary = {
+  id: string;
+  t3ThreadId: string;
+  environmentId: string | null;
+  t3ThreadUrl: string;
+  t3ThreadTitle: string | null;
+  t3Status: string;
+  updatedAt: string;
+};
+
 type TaskCustomFieldValue = {
   fieldId: string;
   value: string | null;
@@ -47,6 +57,7 @@ type Task = {
   subtaskParents?: { id: string; title: string; projectId: string }[];
   labels?: TaskLabel[];
   externalLinks?: TaskExternalLink[];
+  t3CodeLinks?: TaskT3CodeLinkSummary[];
   customFieldValues?: TaskCustomFieldValue[];
 };
 

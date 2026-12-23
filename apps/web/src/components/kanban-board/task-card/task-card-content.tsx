@@ -160,7 +160,7 @@ function TaskCardContent({
             onPointerLeave={() => setIsPressed(false)}
             onPointerCancel={() => setIsPressed(false)}
             className={cn(
-              "group relative flex flex-col rounded-[10px] border p-3 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
+              "group group/card relative flex flex-col rounded-[10px] border p-3 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
               isPressed && "scale-[0.98]",
               disableDragDrop ? "cursor-default" : "cursor-move",
               taskIsCompleted
