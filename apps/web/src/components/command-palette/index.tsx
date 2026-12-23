@@ -2,8 +2,15 @@ import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { useShortcutsPanelStore } from "@/components/shortcuts/shortcuts-panel-store";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react";
-import { Fragment, useCallback, useMemo, useState } from "react";
+import {
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import SearchCommandMenu from "@/components/search-command-menu";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import CreateWorkspaceModal from "@/components/shared/modals/create-workspace-modal";
@@ -26,6 +33,7 @@ import {
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useGetProject from "@/hooks/queries/project/use-get-project";
+import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import type { ShortcutId } from "@/lib/shortcuts/catalog";
@@ -41,6 +49,7 @@ import CreateProjectModal from "../shared/modals/create-project-modal";
 type PaletteActionItem = {
   value: string;
   label: string;
+  icon?: ReactNode;
   shortcutId?: ShortcutId;
   onRun: () => void;
 };
@@ -57,6 +66,9 @@ function CommandPalette() {
   const navigate = useNavigate();
   const location = useLocation();
   const { data: workspace } = useActiveWorkspace();
+  const { data: projects = [] } = useGetProjects({
+    workspaceId: workspace?.id ?? "",
+  });
   const { data: session } = authClient.useSession();
   const { data: config } = useGetConfig();
   const isAdmin = hasInstanceAdminRole(session?.user?.role);
@@ -123,8 +135,38 @@ function CommandPalette() {
     ];
   }, [plugins, pluginWorkspaceId, pluginLabel, pluginProjectId, navigate, t]);
 
+  const projectGroups = useMemo<PaletteGroup[]>(() => {
+    if (!workspace?.id || !projects?.length) return [];
+    return [
+      {
+        value: "workspace-projects",
+        label: t("navigation:sidebar.projects"),
+        items: projects.map((project) => ({
+          value: `project:${project.id}:${project.name}`,
+          label: project.name,
+          icon: (
+            <ProjectIcon
+              icon={project.icon}
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+          ),
+          onRun: () => {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+              params: {
+                workspaceId: workspace.id,
+                projectId: project.id,
+              },
+            });
+          },
+        })),
+      },
+    ];
+  }, [navigate, projects, t, workspace?.id]);
+
   const groupedItems = useMemo<PaletteGroup[]>(
     () => [
+      ...projectGroups,
       {
         value: "suggestions",
         label: t("navigation:commandPalette.suggestions"),
@@ -220,6 +262,7 @@ function CommandPalette() {
       canCreateWorkspace,
       openShortcutsPanel,
       pluginGroups,
+      projectGroups,
     ],
   );
 
@@ -247,9 +290,12 @@ function CommandPalette() {
                               key={item.value}
                               value={item.value}
                               onClick={() => runCommand(item.onRun)}
-                              className="px-3"
+                              className="gap-2 px-3"
                             >
-                              <span className="flex-1">{item.label}</span>
+                              {item.icon}
+                              <span className="flex-1 truncate">
+                                {item.label}
+                              </span>
                               {item.shortcutId && (
                                 <CommandShortcut>
                                   <ShortcutKeys

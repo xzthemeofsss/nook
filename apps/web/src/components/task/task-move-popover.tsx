@@ -2,12 +2,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import icons from "@/constants/project-icons";
 import getColumns from "@/fetchers/column/get-columns";
 import { useMoveTask } from "@/hooks/mutations/task/use-move-task";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
@@ -96,15 +96,16 @@ export default function TaskMovePopover({
             key="projects"
             label={t("tasks:move.title")}
             placeholder={t("tasks:move.projectPlaceholder")}
-            options={destinations.map((project) => {
-              const ProjectIcon =
-                icons[project.icon as keyof typeof icons] || icons.Layout;
-              return {
-                value: project.id,
-                label: project.name,
-                icon: <ProjectIcon className="text-muted-foreground" />,
-              };
-            })}
+            options={destinations.map((project) => ({
+              value: project.id,
+              label: project.name,
+              icon: (
+                <ProjectIcon
+                  icon={project.icon}
+                  className="size-3.5 text-muted-foreground"
+                />
+              ),
+            }))}
             onSelect={(id) => void pickProject(id)}
           />
         ) : (

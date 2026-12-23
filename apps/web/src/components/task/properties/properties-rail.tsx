@@ -1,6 +1,6 @@
 import { Calendar, CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import icons from "@/constants/project-icons";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
@@ -41,11 +41,12 @@ export function PropertiesRail({
 
   if (!task) return null;
 
-  const ProjectIcon =
-    icons[project?.icon as keyof typeof icons] || icons.Layout;
   const projectValue = (
     <>
-      <ProjectIcon className="text-muted-foreground" />
+      <ProjectIcon
+        icon={project?.icon}
+        className="size-3.5 text-muted-foreground"
+      />
       <span className="truncate">{project?.name}</span>
     </>
   );

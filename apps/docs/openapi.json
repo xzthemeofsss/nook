@@ -2486,6 +2486,9 @@
           "projectSlug": {
             "type": "string"
           },
+          "projectIcon": {
+            "type": "string"
+          },
           "workspaceId": {
             "type": "string"
           },
@@ -11176,7 +11179,10 @@
                     "type": "string"
                   },
                   "icon": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Project icon identifier: a built-in Lucide icon name (e.g. \"Layout\"), an icon with a color suffix (e.g. \"Rocket:blue\"), or a single emoji (e.g. \"🚀\")."
                   },
                   "slug": {
                     "type": "string"
@@ -11351,7 +11357,10 @@
                     "type": "string"
                   },
                   "icon": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Project icon identifier: a built-in Lucide icon name (e.g. \"Layout\"), an icon with a color suffix (e.g. \"Rocket:blue\"), or a single emoji (e.g. \"🚀\")."
                   },
                   "slug": {
                     "type": "string"

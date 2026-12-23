@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import useGlobalSearch from "@/hooks/queries/search/use-global-search";
@@ -157,8 +158,12 @@ function SearchComponent() {
                       </div>
 
                       {result.projectName && (
-                        <span className="hidden text-xs text-muted-foreground flex-shrink-0 sm:inline">
-                          {result.projectName}
+                        <span className="hidden items-center gap-1.5 text-xs text-muted-foreground flex-shrink-0 sm:inline-flex">
+                          <ProjectIcon
+                            icon={result.projectIcon}
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                          />
+                          <span>{result.projectName}</span>
                         </span>
                       )}
 

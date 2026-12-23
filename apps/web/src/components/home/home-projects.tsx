@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import icons from "@/constants/project-icons";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useBoardHoverPrefetch } from "@/hooks/use-board-hover-prefetch";
 import { SectionHeader } from "./section-header";
@@ -74,8 +74,6 @@ export function HomeProjects({
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
           {projects.slice(0, VISIBLE_PROJECTS).map((project) => {
-            const ProjectIcon =
-              icons[project.icon as keyof typeof icons] || icons.Layout;
             const { completionPercentage, totalTasks } = project.statistics;
 
             return (
@@ -88,7 +86,7 @@ export function HomeProjects({
               >
                 <div className="flex items-center gap-2">
                   <ProjectIcon
-                    aria-hidden="true"
+                    icon={project.icon}
                     className="size-4 shrink-0 text-muted-foreground"
                   />
                   <span className="min-w-0 flex-1 truncate font-medium text-foreground text-sm">

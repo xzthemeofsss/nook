@@ -5,6 +5,7 @@ import { type ReactNode, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import TaskCrumbSelect from "@/components/common/header/task-crumb-select";
 import Layout from "@/components/common/layout";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { shouldLeaveOnEscape } from "@/components/settings/nav/should-leave-on-escape";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -134,9 +135,15 @@ export default function TaskLayout({
                       params: { workspaceId, projectId },
                     })
                   }
-                  className="max-w-40 truncate text-left text-xs text-foreground hover:underline"
+                  className="inline-flex max-w-44 items-center gap-1.5 text-left text-xs text-foreground hover:underline"
                 >
-                  {project?.name || t("navigation:sidebar.projects")}
+                  <ProjectIcon
+                    icon={project?.icon}
+                    className="size-3.5 shrink-0 text-muted-foreground"
+                  />
+                  <span className="truncate">
+                    {project?.name || t("navigation:sidebar.projects")}
+                  </span>
                 </button>
                 <span className="text-foreground/70 text-xs">/</span>
                 <TaskCrumbSelect

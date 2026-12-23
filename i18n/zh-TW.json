@@ -15,6 +15,32 @@
 		"a11y": {
 			"toggleSidebar": "切換側邊欄"
 		},
+		"projectIcon": {
+			"tabs": {
+				"icons": "圖示",
+				"emoji": "Emoji"
+			},
+			"colorLabel": "圖示顏色",
+			"searchEmojiPlaceholder": "搜尋或貼上 Emoji...",
+			"useCustomEmoji": "使用 {{emoji}}",
+			"noMatches": "找不到相符的圖示。",
+			"reset": "重設",
+			"colors": {
+				"default": "預設",
+				"slate": "石板灰",
+				"red": "紅色",
+				"orange": "橘色",
+				"amber": "琥珀色",
+				"green": "綠色",
+				"emerald": "翠綠",
+				"cyan": "青色",
+				"blue": "藍色",
+				"indigo": "靛藍",
+				"violet": "紫色",
+				"pink": "粉色",
+				"rose": "玫紅"
+			}
+		},
 		"sidebar": {
 			"title": "側邊欄",
 			"mobileDescription": "顯示行動版側邊欄。"

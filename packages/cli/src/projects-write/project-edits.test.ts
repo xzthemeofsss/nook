@@ -61,6 +61,22 @@ describe("parseProjectEdits", () => {
         }),
       ),
     ).toEqual({ key: "WEB", icon: "FolderKanban" });
+    expect(
+      Result.getOrThrow(
+        parseProjectEdits({
+          ...none,
+          icon: Option.some("rocket:blue"),
+        }),
+      ),
+    ).toEqual({ icon: "Rocket:blue" });
+    expect(
+      Result.getOrThrow(
+        parseProjectEdits({
+          ...none,
+          icon: Option.some("🚀"),
+        }),
+      ),
+    ).toEqual({ icon: "🚀" });
   });
 
   it("refuses an empty name", () => {

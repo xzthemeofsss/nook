@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { SquarePlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ProjectIconPicker } from "@/components/project-icon/project-icon-picker";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,18 +20,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import icons from "@/constants/project-icons";
 import useCreateProject from "@/hooks/mutations/project/use-create-project";
 import { prefetchBoard } from "@/hooks/queries/task/prefetch-board";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useCanImport } from "@/hooks/use-can-import";
-import { cn } from "@/lib/cn";
 import generateProjectSlug from "@/lib/generate-project-id";
+import { DEFAULT_PROJECT_ICON } from "@/lib/project-icon";
 import { toast } from "@/lib/toast";
 
 type CreateProjectModalProps = {
@@ -42,9 +37,8 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [selectedIcon, setSelectedIcon] = useState("Layout");
-  const [iconPopoverOpen, setIconPopoverOpen] = useState(false);
-  const [iconSearch, setIconSearch] = useState("");
+  const [selectedIcon, setSelectedIcon] =
+    useState<string>(DEFAULT_PROJECT_ICON);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const queryClient = useQueryClient();
   const { data: workspace } = useActiveWorkspace();
@@ -55,19 +49,12 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
     workspaceId: workspace?.id ?? "",
     icon: selectedIcon,
   });
-  const SelectedIcon =
-    icons[selectedIcon as keyof typeof icons] || icons.Layout;
-  const filteredIcons = Object.entries(icons).filter(([iconName]) =>
-    iconName.toLowerCase().includes(iconSearch.trim().toLowerCase()),
-  );
   const navigate = useNavigate();
 
   const handleClose = () => {
     setName("");
     setSlug("");
-    setSelectedIcon("Layout");
-    setIconPopoverOpen(false);
-    setIconSearch("");
+    setSelectedIcon(DEFAULT_PROJECT_ICON);
     onClose();
   };
 
@@ -136,64 +123,13 @@ function CreateProjectModal({ open, onClose }: CreateProjectModalProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-6 px-3 pt-2">
-            <Popover
-              open={iconPopoverOpen}
-              onOpenChange={(open) => {
-                setIconPopoverOpen(open);
-                if (!open) setIconSearch("");
-              }}
-              modal={true}
-            >
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  className="h-8 w-8 p-0"
-                  title={t("common:modals.createProject.pickIcon")}
-                >
-                  <SelectedIcon className="h-4 w-4" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-64 p-2" align="start">
-                <div className="space-y-2">
-                  <Input
-                    value={iconSearch}
-                    onChange={(e) => setIconSearch(e.target.value)}
-                    placeholder={t("common:modals.createProject.searchIcons")}
-                    className="h-8 text-base sm:text-xs"
-                  />
-                  <div className="max-h-[280px] overflow-y-auto pr-1">
-                    <div className="grid grid-cols-6 gap-1.5">
-                      {filteredIcons.map(([iconName, Icon]) => {
-                        const isSelected = selectedIcon === iconName;
-                        return (
-                          <Button
-                            key={iconName}
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedIcon(iconName);
-                              setIconPopoverOpen(false);
-                              setIconSearch("");
-                            }}
-                            className={cn(
-                              "h-10 items-center justify-center rounded-md p-0",
-                              isSelected &&
-                                "bg-sidebar-accent text-sidebar-accent-foreground",
-                            )}
-                            title={iconName}
-                          >
-                            <Icon className="h-4 w-4" />
-                          </Button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
+            <ProjectIconPicker
+              variant="icon"
+              align="start"
+              value={selectedIcon}
+              onChange={setSelectedIcon}
+              triggerTitle={t("common:modals.createProject.pickIcon")}
+            />
 
             <Input
               unstyled

@@ -141,6 +141,7 @@ export default function ProjectLayout({
               workspaceId={workspaceId}
               projectId={projectId}
               projectName={project?.name}
+              projectIcon={project?.icon}
               onSelectProject={handleProjectSwitch}
               onAddProject={() => setIsCreateProjectModalOpen(true)}
             />

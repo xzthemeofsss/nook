@@ -1,7 +1,7 @@
 import { ArrowRight, Calendar } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
-import icons from "@/constants/project-icons";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { formatDateShort } from "@/lib/format";
@@ -47,11 +47,12 @@ export function PropertyChips({
 
   if (!task) return null;
 
-  const ProjectIcon =
-    icons[project?.icon as keyof typeof icons] || icons.Layout;
   const projectContent = (
     <>
-      <ProjectIcon className="text-muted-foreground" />
+      <ProjectIcon
+        icon={project?.icon}
+        className="size-3.5 text-muted-foreground"
+      />
       <span className="max-w-40 truncate">{project?.name}</span>
     </>
   );

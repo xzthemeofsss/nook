@@ -19,7 +19,7 @@ export type SettingsNavGroup = {
 export type SettingsNavProject = {
   id: string;
   name: string;
-  icon: LucideIcon;
+  icon: string | null;
   links: SettingsNavSubLink[];
 };
 

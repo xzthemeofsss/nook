@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout, List } from "lucide-react";
-import { createElement, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { CopyUrlButton } from "@/components/public-project/copy-url-button";
 import { ErrorView } from "@/components/public-project/error-view";
 import { PublicKanbanView } from "@/components/public-project/kanban-view";
@@ -13,7 +14,6 @@ import { PublicProjectDescription } from "@/components/public-project/project-de
 import { PublicTaskDetailModal } from "@/components/public-project/task-detail-modal";
 import { ThemeToggle } from "@/components/public-project/theme-toggle";
 import { Button } from "@/components/ui/button";
-import icons from "@/constants/project-icons";
 import useGetPublicProject from "@/hooks/queries/project/use-get-public-project";
 import type Task from "@/types/task";
 
@@ -86,12 +86,10 @@ function RouteComponent() {
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                  {createElement(
-                    icons[project.icon as keyof typeof icons] || Layout,
-                    {
-                      className: "w-5 h-5 text-muted-foreground",
-                    },
-                  )}
+                  <ProjectIcon
+                    icon={project.icon}
+                    className="size-5 text-muted-foreground"
+                  />
                 </div>
                 <div className="flex flex-col gap-1 min-w-0">
                   <div className="flex items-center gap-2">

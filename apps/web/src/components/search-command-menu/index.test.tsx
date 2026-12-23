@@ -21,6 +21,13 @@ const searchResults = {
       projectSlug: "PER",
       taskNumber: 23,
     },
+    {
+      id: "project-3",
+      type: "project",
+      title: "Nook",
+      projectId: "project-3",
+      projectIcon: "🏡",
+    },
   ],
 };
 
@@ -54,5 +61,17 @@ describe("SearchCommandMenu", () => {
       await screen.findByText("Collect the weekly report list"),
     ).toBeInTheDocument();
     expect(screen.getByText("Rewrite the workflow note")).toBeInTheDocument();
+  });
+
+  it("renders a project result with its custom icon", async () => {
+    render(<SearchCommandMenu open setOpen={vi.fn()} />);
+
+    fireEvent.change(
+      screen.getByPlaceholderText("navigation:search.inputPlaceholder"),
+      { target: { value: "Nook" } },
+    );
+
+    expect(await screen.findByText("Nook")).toBeInTheDocument();
+    expect(screen.getByText("🏡")).toBeInTheDocument();
   });
 });

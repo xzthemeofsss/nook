@@ -15,6 +15,32 @@
 		"a11y": {
 			"toggleSidebar": "切换侧边栏"
 		},
+		"projectIcon": {
+			"tabs": {
+				"icons": "图标",
+				"emoji": "Emoji"
+			},
+			"colorLabel": "图标颜色",
+			"searchEmojiPlaceholder": "搜索或粘贴 Emoji…",
+			"useCustomEmoji": "使用 {{emoji}}",
+			"noMatches": "未找到匹配的图标。",
+			"reset": "重置",
+			"colors": {
+				"default": "默认",
+				"slate": "石板灰",
+				"red": "红色",
+				"orange": "橙色",
+				"amber": "琥珀色",
+				"green": "绿色",
+				"emerald": "翠绿",
+				"cyan": "青色",
+				"blue": "蓝色",
+				"indigo": "靛蓝",
+				"violet": "紫色",
+				"pink": "粉色",
+				"rose": "玫红"
+			}
+		},
 		"sidebar": {
 			"title": "侧边栏",
 			"mobileDescription": "显示移动端侧边栏。"

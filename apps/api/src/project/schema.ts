@@ -11,16 +11,21 @@ export const listProjectsQuery = z.object({
   }),
 });
 
+const projectIconField = z.string().trim().min(1).max(64).openapi({
+  description:
+    'Project icon identifier: a built-in Lucide icon name (e.g. "Layout"), an icon with a color suffix (e.g. "Rocket:blue"), or a single emoji (e.g. "🚀").',
+});
+
 export const createProjectBody = z.object({
   name: z.string(),
   workspaceId: z.string(),
-  icon: z.string(),
+  icon: projectIconField,
   slug: z.string(),
 });
 
 export const updateProjectBody = z.object({
   name: z.string(),
-  icon: z.string(),
+  icon: projectIconField,
   slug: z.string(),
   description: z.string(),
   isPublic: z.boolean(),

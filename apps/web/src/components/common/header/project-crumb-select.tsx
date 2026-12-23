@@ -1,5 +1,6 @@
 import { ChevronsUpDown, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ type ProjectCrumbSelectProps = {
   workspaceId: string;
   projectId: string;
   projectName?: string;
+  projectIcon?: string | null;
   onSelectProject: (projectId: string) => void;
   onAddProject: () => void;
 };
@@ -24,11 +26,14 @@ export default function ProjectCrumbSelect({
   workspaceId,
   projectId,
   projectName,
+  projectIcon,
   onSelectProject,
   onAddProject,
 }: ProjectCrumbSelectProps) {
   const { t } = useTranslation();
   const { data: projects = [] } = useGetProjects({ workspaceId });
+  const currentProject = projects?.find((project) => project.id === projectId);
+  const activeIcon = currentProject?.icon ?? projectIcon;
 
   return (
     <DropdownMenu>
@@ -37,10 +42,14 @@ export default function ProjectCrumbSelect({
           <Button
             variant="ghost"
             size="xs"
-            className="h-7 justify-between gap-2.5 px-2 text-xs text-foreground"
+            className="h-7 justify-between gap-2 px-2 text-xs text-foreground"
           />
         }
       >
+        <ProjectIcon
+          icon={activeIcon}
+          className="size-3.5 shrink-0 text-muted-foreground"
+        />
         <span className="truncate text-left">
           {projectName || t("settings:projectSwitcher.selectProject")}
         </span>
@@ -63,6 +72,10 @@ export default function ProjectCrumbSelect({
                   onClick={() => onSelectProject(project.id)}
                   className="h-8 gap-2 text-sm"
                 >
+                  <ProjectIcon
+                    icon={project.icon}
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
                   <span className="truncate">{project.name}</span>
                 </DropdownMenuItem>
               );

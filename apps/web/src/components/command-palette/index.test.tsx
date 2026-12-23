@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   navigate: vi.fn(),
   shortcuts: {} as Record<string, () => void>,
   workspace: { id: "workspace-1" } as { id: string } | undefined,
+  projects: [] as { id: string; name: string; icon?: string | null }[],
 }));
 
 vi.mock("react-i18next", () => ({
@@ -38,6 +39,9 @@ vi.mock("@/hooks/queries/config/use-get-config", () => ({
 vi.mock("@/hooks/queries/project/use-get-project", () => ({
   default: () => ({ data: undefined }),
 }));
+vi.mock("@/hooks/queries/project/use-get-projects", () => ({
+  default: () => ({ data: m.projects }),
+}));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: null }) },
 }));
@@ -62,6 +66,7 @@ describe("CommandPalette", () => {
     cleanup();
     m.navigate.mockReset();
     m.workspace = { id: "workspace-1" };
+    m.projects = [];
   });
 
   it("opens the members page of the active workspace", async () => {
@@ -86,5 +91,18 @@ describe("CommandPalette", () => {
     );
 
     expect(m.navigate).not.toHaveBeenCalled();
+  });
+
+  it("lists workspace projects with their custom icons and navigates on click", async () => {
+    m.projects = [{ id: "project-1", name: "Diary", icon: "📝" }];
+    openPalette();
+
+    expect(await screen.findByText("📝")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Diary"));
+
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+      params: { workspaceId: "workspace-1", projectId: "project-1" },
+    });
   });
 });

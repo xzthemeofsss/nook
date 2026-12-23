@@ -37,6 +37,7 @@ type SearchResult = {
   content?: string;
   projectId?: string;
   projectName?: string;
+  projectIcon?: string;
   workspaceId?: string;
   workspaceName?: string;
   userId?: string;
@@ -184,6 +185,7 @@ async function globalSearch(params: SearchParams): Promise<{
           projectId: taskTable.projectId,
           projectName: projectTable.name,
           projectSlug: projectTable.slug,
+          projectIcon: projectTable.icon,
           workspaceId: projectTable.workspaceId,
           workspaceName: workspaceTable.name,
           userId: taskTable.userId,
@@ -224,6 +226,7 @@ async function globalSearch(params: SearchParams): Promise<{
           projectId: task.projectId,
           projectName: task.projectName || undefined,
           projectSlug: task.projectSlug || undefined,
+          projectIcon: task.projectIcon || undefined,
           workspaceId: task.workspaceId || undefined,
           workspaceName: task.workspaceName || undefined,
           userId: task.userId || undefined,
@@ -254,6 +257,7 @@ async function globalSearch(params: SearchParams): Promise<{
         projectId: taskTable.projectId,
         projectName: projectTable.name,
         projectSlug: projectTable.slug,
+        projectIcon: projectTable.icon,
         workspaceId: projectTable.workspaceId,
         workspaceName: workspaceTable.name,
         userId: taskTable.userId,
@@ -293,6 +297,7 @@ async function globalSearch(params: SearchParams): Promise<{
         projectId: task.projectId,
         projectName: task.projectName || undefined,
         projectSlug: task.projectSlug || undefined,
+        projectIcon: task.projectIcon || undefined,
         workspaceId: task.workspaceId || undefined,
         workspaceName: task.workspaceName || undefined,
         userId: task.userId || undefined,
@@ -321,6 +326,7 @@ async function globalSearch(params: SearchParams): Promise<{
         name: projectTable.name,
         description: projectTable.description,
         slug: projectTable.slug,
+        icon: projectTable.icon,
         workspaceId: projectTable.workspaceId,
         workspaceName: workspaceTable.name,
         createdAt: projectTable.createdAt,
@@ -350,6 +356,7 @@ async function globalSearch(params: SearchParams): Promise<{
         description: project.description || undefined,
         projectId: project.id,
         projectSlug: project.slug || undefined,
+        projectIcon: project.icon || undefined,
         workspaceId: project.workspaceId,
         workspaceName: project.workspaceName || undefined,
         createdAt: project.createdAt,

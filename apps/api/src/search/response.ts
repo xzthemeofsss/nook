@@ -13,6 +13,7 @@ export const searchResultSchema = z
     projectId: z.string().optional(),
     projectName: z.string().optional(),
     projectSlug: z.string().optional(),
+    projectIcon: z.string().optional(),
     workspaceId: z.string().optional(),
     workspaceName: z.string().optional(),
     userId: z.string().optional(),

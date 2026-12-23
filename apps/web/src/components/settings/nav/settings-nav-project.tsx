@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import type { SettingsNavProject as SettingsNavProjectModel } from "@/components/settings/nav/types";
 import {
   SidebarMenuButton,
@@ -34,7 +35,7 @@ export function SettingsNavProject({
         className="h-8 text-sm aria-expanded:font-medium aria-expanded:text-sidebar-accent-foreground"
         onClick={() => setOpen((current) => !current)}
       >
-        <project.icon aria-hidden="true" />
+        <ProjectIcon icon={project.icon} />
         <span className="flex-1 truncate">{project.name}</span>
         <ChevronRight
           aria-hidden="true"

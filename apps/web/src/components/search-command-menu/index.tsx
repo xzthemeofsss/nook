@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   FileText,
-  FolderKanban,
   Hash,
   MessageSquare,
   Search,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import {
   Command,
   CommandCollection,
@@ -34,6 +34,7 @@ type SearchResultItem = {
   content?: string;
   type: "task" | "project" | "workspace" | "comment" | "activity";
   projectId?: string;
+  projectIcon?: string;
   workspaceId?: string;
   taskNumber?: number;
   projectSlug?: string;
@@ -131,8 +132,6 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
     switch (type) {
       case "task":
         return Hash;
-      case "project":
-        return FolderKanban;
       case "workspace":
         return Users;
       case "comment":
@@ -216,10 +215,17 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
                             className="flex items-start gap-3 py-3"
                             aria-label={`${item.type}: ${item.title}`}
                           >
-                            <Icon
-                              className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0"
-                              aria-hidden="true"
-                            />
+                            {item.type === "project" ? (
+                              <ProjectIcon
+                                icon={item.projectIcon}
+                                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                              />
+                            ) : (
+                              <Icon
+                                className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-sm truncate">
                                 {item.title}

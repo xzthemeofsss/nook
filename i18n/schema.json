@@ -66,6 +66,109 @@
 					},
 					"required": ["toggleSidebar"]
 				},
+				"projectIcon": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"tabs": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"icons": {
+									"type": "string"
+								},
+								"emoji": {
+									"type": "string"
+								}
+							},
+							"required": ["icons", "emoji"]
+						},
+						"colorLabel": {
+							"type": "string"
+						},
+						"searchEmojiPlaceholder": {
+							"type": "string"
+						},
+						"useCustomEmoji": {
+							"type": "string"
+						},
+						"noMatches": {
+							"type": "string"
+						},
+						"reset": {
+							"type": "string"
+						},
+						"colors": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"default": {
+									"type": "string"
+								},
+								"slate": {
+									"type": "string"
+								},
+								"red": {
+									"type": "string"
+								},
+								"orange": {
+									"type": "string"
+								},
+								"amber": {
+									"type": "string"
+								},
+								"green": {
+									"type": "string"
+								},
+								"emerald": {
+									"type": "string"
+								},
+								"cyan": {
+									"type": "string"
+								},
+								"blue": {
+									"type": "string"
+								},
+								"indigo": {
+									"type": "string"
+								},
+								"violet": {
+									"type": "string"
+								},
+								"pink": {
+									"type": "string"
+								},
+								"rose": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"default",
+								"slate",
+								"red",
+								"orange",
+								"amber",
+								"green",
+								"emerald",
+								"cyan",
+								"blue",
+								"indigo",
+								"violet",
+								"pink",
+								"rose"
+							]
+						}
+					},
+					"required": [
+						"tabs",
+						"colorLabel",
+						"searchEmojiPlaceholder",
+						"useCustomEmoji",
+						"noMatches",
+						"reset",
+						"colors"
+					]
+				},
 				"sidebar": {
 					"type": "object",
 					"additionalProperties": false,
@@ -689,6 +792,7 @@
 				"appName",
 				"actions",
 				"a11y",
+				"projectIcon",
 				"sidebar",
 				"empty",
 				"pagination",

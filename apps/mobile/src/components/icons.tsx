@@ -2,39 +2,54 @@ import {
   Archive,
   BookOpen,
   Bookmark,
+  Bot,
   Box,
   Boxes,
   Briefcase,
+  Bug,
   Building2,
   Calendar,
+  Camera,
   Circle,
   CircleCheck,
   CircleDashed,
   CircleDot,
   CircleX,
   CircuitBoard,
+  Cloud,
   Code,
+  Coffee,
   Cog,
+  Compass,
+  Cpu,
   Database,
   FileText,
   Flag,
+  Flame,
   FlaskConical,
   Folder,
   FolderKanban,
   GitBranch,
   Globe,
+  GraduationCap,
+  Hammer,
   Heart,
   Home,
   Image,
+  Inbox,
   Layers,
   Layout,
+  Leaf,
   Lightbulb,
   Link2,
   List,
   type LucideIcon,
+  MapPin,
+  Megaphone,
   MessageSquare,
   Minus,
   Music,
+  NotebookPen,
   Package,
   Palette,
   PenTool,
@@ -49,7 +64,9 @@ import {
   Share2,
   Shield,
   ShoppingBag,
+  Smartphone,
   Smile,
+  Sparkles,
   Star,
   Table,
   Tags,
@@ -66,8 +83,10 @@ import {
   Wallet,
   Wand2,
   Watch,
+  Wrench,
   Zap,
 } from "lucide-react-native";
+import { Text } from "react-native";
 import Svg, { Circle as SvgCircle, G, Path } from "react-native-svg";
 
 import { useColors } from "@/theme";
@@ -78,33 +97,50 @@ import { useColors } from "@/theme";
  */
 const NAMED_ICONS: Record<string, LucideIcon> = {
   Layout,
+  Inbox,
   Briefcase,
   FolderKanban,
   Target,
   Rocket,
+  Sparkles,
+  Bot,
   Code,
+  NotebookPen,
+  BookOpen,
+  Home,
+  Globe,
+  Compass,
+  Flame,
+  Zap,
   Box,
   Boxes,
-  BookOpen,
   Bookmark,
+  Bug,
   Building2,
   Calendar,
+  Camera,
   CircuitBoard,
+  Cloud,
+  Coffee,
   Cog,
+  Cpu,
   Database,
   FileText,
   Flag,
   FlaskConical,
   Folder,
   GitBranch,
-  Globe,
+  GraduationCap,
+  Hammer,
   Heart,
-  Home,
   Image,
   Layers,
+  Leaf,
   Lightbulb,
   Link2,
   List,
+  MapPin,
+  Megaphone,
   MessageSquare,
   Music,
   Package,
@@ -120,6 +156,7 @@ const NAMED_ICONS: Record<string, LucideIcon> = {
   Share2,
   Shield,
   ShoppingBag,
+  Smartphone,
   Smile,
   Star,
   Table,
@@ -137,7 +174,7 @@ const NAMED_ICONS: Record<string, LucideIcon> = {
   Wallet,
   Wand2,
   Watch,
-  Zap,
+  Wrench,
   Circle,
   CircleDot,
   CircleDashed,
@@ -145,6 +182,24 @@ const NAMED_ICONS: Record<string, LucideIcon> = {
   CheckCircle2: CircleCheck,
   Archive,
 };
+
+const PROJECT_ICON_COLOR_HEX: Record<string, string> = {
+  slate: "#64748b",
+  red: "#ef4444",
+  orange: "#f97316",
+  amber: "#f59e0b",
+  green: "#22c55e",
+  emerald: "#10b981",
+  cyan: "#06b6d4",
+  blue: "#3b82f6",
+  indigo: "#6366f1",
+  violet: "#8b5cf6",
+  pink: "#ec4899",
+  rose: "#f43f5e",
+};
+
+const EMOJI_PATTERN =
+  /\p{Extended_Pictographic}|\u20E3|\p{Regional_Indicator}{2}/u;
 
 /** Kaneo's default icon for each built-in column slug. */
 const STATUS_ICONS: Record<string, string> = {
@@ -182,7 +237,7 @@ export function StatusIcon({
   return <Icon size={size} color={color ?? c.muted} strokeWidth={2} />;
 }
 
-/** A project's icon (`project.icon`), defaulting to Kaneo's `Layout`. */
+/** A project's icon (`project.icon`), supporting built-in icons, `Icon:color`, and emojis. */
 export function ProjectIcon({
   name,
   size = 16,
@@ -193,8 +248,45 @@ export function ProjectIcon({
   color?: string;
 }) {
   const c = useColors();
-  const Icon = (name && NAMED_ICONS[name]) || Layout;
-  return <Icon size={size} color={color ?? c.muted} strokeWidth={2} />;
+  const trimmed = name?.trim() ?? "";
+
+  if (trimmed) {
+    const emojiCandidate = trimmed.startsWith("emoji:")
+      ? trimmed.slice("emoji:".length).trim()
+      : trimmed;
+    const colonIndex = trimmed.indexOf(":");
+    if (colonIndex > 0 && !trimmed.startsWith("emoji:")) {
+      const iconName = trimmed.slice(0, colonIndex);
+      const colorKey = trimmed.slice(colonIndex + 1);
+      const Icon = NAMED_ICONS[iconName];
+      const tint = PROJECT_ICON_COLOR_HEX[colorKey];
+      if (Icon && tint) {
+        return <Icon size={size} color={tint} strokeWidth={2} />;
+      }
+    }
+
+    if (NAMED_ICONS[trimmed]) {
+      const Icon = NAMED_ICONS[trimmed];
+      return <Icon size={size} color={color ?? c.muted} strokeWidth={2} />;
+    }
+
+    if (emojiCandidate.length <= 32 && EMOJI_PATTERN.test(emojiCandidate)) {
+      return (
+        <Text
+          style={{
+            fontSize: Math.max(12, size - 1),
+            lineHeight: size + 2,
+            width: size,
+            textAlign: "center",
+          }}
+        >
+          {emojiCandidate}
+        </Text>
+      );
+    }
+  }
+
+  return <Layout size={size} color={color ?? c.muted} strokeWidth={2} />;
 }
 
 const PRIORITY_MARKS: Record<string, number> = {

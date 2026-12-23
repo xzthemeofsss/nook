@@ -35,6 +35,7 @@ import {
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import { ProjectProgress } from "@/components/project-progress";
 import { RowActionsContextMenu } from "@/components/settings/row-actions-context-menu";
 import {
@@ -56,7 +57,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import icons from "@/constants/project-icons";
 import useDeleteProject from "@/hooks/mutations/project/use-delete-project";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
@@ -271,9 +271,6 @@ export function NavProjects() {
                     strategy={verticalListSortingStrategy}
                   >
                     {projects?.map((project) => {
-                      const ProjectIcon =
-                        icons[project.icon as keyof typeof icons] ||
-                        icons.Layout;
                       const actions: RowAction[] = [
                         {
                           id: "view",
@@ -338,7 +335,7 @@ export function NavProjects() {
                             onClick={() => handleProjectClick(project)}
                             {...boardHoverPrefetch(project.id)}
                           >
-                            <ProjectIcon aria-hidden="true" />
+                            <ProjectIcon icon={project.icon} />
                             <span className="min-w-0 flex-1 truncate">
                               {project.name}
                             </span>
@@ -379,7 +376,8 @@ export function NavProjects() {
                 {createPortal(
                   <DragOverlay dropAnimation={null}>
                     {draggingProject ? (
-                      <div className="flex h-8 w-(--sidebar-width) max-w-64 items-center rounded-lg border bg-sidebar not-dark:bg-clip-padding px-2 text-sm text-sidebar-accent-foreground shadow-lg/5">
+                      <div className="flex h-8 w-(--sidebar-width) max-w-64 items-center gap-2 rounded-lg border bg-sidebar not-dark:bg-clip-padding px-2 text-sm text-sidebar-accent-foreground shadow-lg/5">
+                        <ProjectIcon icon={draggingProject.icon} />
                         <span className="truncate">{draggingProject.name}</span>
                       </div>
                     ) : null}

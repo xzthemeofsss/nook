@@ -15,6 +15,32 @@
 		"a11y": {
 			"toggleSidebar": "Toggle sidebar"
 		},
+		"projectIcon": {
+			"tabs": {
+				"icons": "Icons",
+				"emoji": "Emoji"
+			},
+			"colorLabel": "Icon color",
+			"searchEmojiPlaceholder": "Search or paste an emoji...",
+			"useCustomEmoji": "Use {{emoji}}",
+			"noMatches": "No matching icons found.",
+			"reset": "Reset",
+			"colors": {
+				"default": "Default",
+				"slate": "Slate",
+				"red": "Red",
+				"orange": "Orange",
+				"amber": "Amber",
+				"green": "Green",
+				"emerald": "Emerald",
+				"cyan": "Cyan",
+				"blue": "Blue",
+				"indigo": "Indigo",
+				"violet": "Violet",
+				"pink": "Pink",
+				"rose": "Rose"
+			}
+		},
 		"sidebar": {
 			"title": "Sidebar",
 			"mobileDescription": "Displays the mobile sidebar."

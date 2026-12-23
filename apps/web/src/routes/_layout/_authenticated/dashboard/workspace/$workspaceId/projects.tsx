@@ -31,6 +31,7 @@ import { useTranslation } from "react-i18next";
 import { TrialExpiredCallout } from "@/components/billing/trial-expired-callout";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { ProjectIcon } from "@/components/project-icon/project-icon";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import icons from "@/constants/project-icons";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useCanImport } from "@/hooks/use-can-import";
@@ -400,9 +400,6 @@ function RouteComponent() {
                 {orderedProjects?.map((project) => {
                   if (!project?.id || !project.statistics) return null;
 
-                  const IconComponent =
-                    icons[project.icon as keyof typeof icons] || icons.Layout;
-
                   const getStatusText = () => {
                     if (project.statistics.totalTasks === 0)
                       return t("workspace:projects.projectStatus.notStarted");
@@ -427,7 +424,10 @@ function RouteComponent() {
                     >
                       <TableCell className="py-3">
                         <div className="flex items-center gap-3">
-                          <IconComponent className="w-5 h-5 text-muted-foreground" />
+                          <ProjectIcon
+                            icon={project.icon}
+                            className="size-5 text-muted-foreground"
+                          />
                           <span className="font-medium">{project.name}</span>
                         </div>
                       </TableCell>

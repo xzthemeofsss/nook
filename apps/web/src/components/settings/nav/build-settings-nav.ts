@@ -24,7 +24,6 @@ import {
   canAccessAdminPage,
   type AdminPage,
 } from "@/components/admin/admin-page-access";
-import projectIcons from "@/constants/project-icons";
 import type {
   SettingsNav,
   SettingsNavProject,
@@ -111,14 +110,10 @@ function buildProject(
   t: Translate,
   project: BuildSettingsNavInput["projects"][number],
 ): SettingsNavProject {
-  const icon =
-    projectIcons[project.icon as keyof typeof projectIcons] ??
-    projectIcons.Layout;
-
   return {
     id: project.id,
     name: project.name,
-    icon,
+    icon: project.icon ?? null,
     links: PROJECT_SECTIONS.map((section) => ({
       id: `project-${project.id}-${section.id}`,
       label: t(section.labelKey),
