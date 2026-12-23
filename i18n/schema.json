@@ -15868,6 +15868,66 @@
 					},
 					"required": ["copyLink", "copyLinkSuccess"]
 				},
+				"t3Code": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"run": {
+							"type": "string"
+						},
+						"openThread": {
+							"type": "string"
+						},
+						"newThread": {
+							"type": "string"
+						},
+						"openWeb": {
+							"type": "string"
+						},
+						"copyPrompt": {
+							"type": "string"
+						},
+						"opening": {
+							"type": "string"
+						},
+						"openingThread": {
+							"type": "string"
+						},
+						"openingWeb": {
+							"type": "string"
+						},
+						"fallbackCopyPrompt": {
+							"type": "string"
+						},
+						"promptCopied": {
+							"type": "string"
+						},
+						"launchFailed": {
+							"type": "string"
+						},
+						"launchFailedNoCopy": {
+							"type": "string"
+						},
+						"threadBadge": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"run",
+						"openThread",
+						"newThread",
+						"openWeb",
+						"copyPrompt",
+						"opening",
+						"openingThread",
+						"openingWeb",
+						"fallbackCopyPrompt",
+						"promptCopied",
+						"launchFailed",
+						"launchFailedNoCopy",
+						"threadBadge"
+					]
+				},
 				"actions": {
 					"type": "object",
 					"additionalProperties": false,
@@ -16951,6 +17011,7 @@
 				"labels",
 				"update",
 				"contextMenu",
+				"t3Code",
 				"actions",
 				"bulk",
 				"editor",

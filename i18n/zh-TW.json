@@ -3796,6 +3796,21 @@
 			"copyLink": "複製連結",
 			"copyLinkSuccess": "任務連結已複製！"
 		},
+		"t3Code": {
+			"run": "在 T3 Code 中執行",
+			"openThread": "在 T3 Code 中開啟執行緒",
+			"newThread": "在 T3 Code 中新增執行緒",
+			"openWeb": "在 T3 Code 網頁版中開啟",
+			"copyPrompt": "複製 T3 Code 執行指令",
+			"opening": "正在喚起 T3 Code",
+			"openingThread": "正在 T3 Code 中開啟關聯執行緒",
+			"openingWeb": "正在開啟 T3 Code 網頁版",
+			"fallbackCopyPrompt": "複製指令",
+			"promptCopied": "已複製 T3 Code 執行指令",
+			"launchFailed": "無法喚起 T3 Code，已將執行指令複製到剪貼簿。",
+			"launchFailedNoCopy": "無法喚起 T3 Code。",
+			"threadBadge": "T3 Code"
+		},
 		"actions": {
 			"duplicate": "建立副本",
 			"archive": "封存",

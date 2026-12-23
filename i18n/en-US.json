@@ -3854,6 +3854,21 @@
 			"copyLink": "Copy link",
 			"copyLinkSuccess": "Task link copied!"
 		},
+		"t3Code": {
+			"run": "Execute in T3 Code",
+			"openThread": "Open in T3 Code",
+			"newThread": "New T3 Code thread",
+			"openWeb": "Open in T3 Code Web",
+			"copyPrompt": "Copy T3 Code prompt",
+			"opening": "Opening in T3 Code",
+			"openingThread": "Opening linked T3 Code thread",
+			"openingWeb": "Opening in T3 Code Web",
+			"fallbackCopyPrompt": "Copy prompt",
+			"promptCopied": "Copied T3 Code prompt",
+			"launchFailed": "Could not open T3 Code. Copied prompt to clipboard.",
+			"launchFailedNoCopy": "Could not open T3 Code.",
+			"threadBadge": "T3 Code"
+		},
 		"actions": {
 			"duplicate": "Duplicate",
 			"archive": "Archive",

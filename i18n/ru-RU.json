@@ -4263,6 +4263,21 @@
 			"save": "Save",
 			"saveError": "Failed to rename task",
 			"title": "Rename task"
+		},
+		"t3Code": {
+			"copyPrompt": "Copy T3 Code prompt",
+			"fallbackCopyPrompt": "Copy prompt",
+			"launchFailed": "Could not open T3 Code. Copied prompt to clipboard.",
+			"launchFailedNoCopy": "Could not open T3 Code.",
+			"newThread": "New T3 Code thread",
+			"opening": "Opening in T3 Code",
+			"openingThread": "Opening linked T3 Code thread",
+			"openingWeb": "Opening in T3 Code Web",
+			"openThread": "Open in T3 Code",
+			"openWeb": "Open in T3 Code Web",
+			"promptCopied": "Copied T3 Code prompt",
+			"run": "Execute in T3 Code",
+			"threadBadge": "T3 Code"
 		}
 	},
 	"invitations": {

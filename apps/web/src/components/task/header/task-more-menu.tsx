@@ -3,11 +3,14 @@ import {
   ArrowUpRightFromSquare,
   CopyIcon,
   Ellipsis,
+  ExternalLinkIcon,
   FileTextIcon,
   FolderKanbanIcon,
   GitBranchIcon,
   HashIcon,
   LinkIcon,
+  PlusIcon,
+  SquareTerminal,
   Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
@@ -26,6 +29,7 @@ import {
 import { usePromoteSubtask } from "@/hooks/mutations/task/use-promote-subtask";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
+import type { useT3CodeTaskActions } from "@/hooks/use-t3-code-task-action";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { useTaskCopyActions } from "./use-task-copy-actions";
 
@@ -33,6 +37,7 @@ type TaskMoreMenuProps = {
   taskId: string;
   workspaceId: string;
   actions: ReturnType<typeof useTaskCopyActions>;
+  t3Code: ReturnType<typeof useT3CodeTaskActions>;
   deleteHandle: AlertDialogPrimitive.Handle<unknown>;
 };
 
@@ -40,6 +45,7 @@ export function TaskMoreMenu({
   taskId,
   workspaceId,
   actions,
+  t3Code,
   deleteHandle,
 }: TaskMoreMenuProps) {
   const { t } = useTranslation();
@@ -78,6 +84,36 @@ export function TaskMoreMenu({
           <Ellipsis />
         </MenuTrigger>
         <MenuPopup align="end" className="min-w-56">
+          <MenuItem
+            disabled={!t3Code.primaryTarget}
+            onClick={t3Code.launchPrimary}
+          >
+            <SquareTerminal />
+            {t3Code.hasLinkedThread
+              ? t("tasks:t3Code.openThread")
+              : t("tasks:t3Code.run")}
+          </MenuItem>
+          {t3Code.hasLinkedThread && (
+            <MenuItem
+              disabled={!t3Code.newThreadTarget}
+              onClick={t3Code.launchNewThread}
+            >
+              <PlusIcon />
+              {t("tasks:t3Code.newThread")}
+            </MenuItem>
+          )}
+          <MenuItem disabled={!t3Code.primaryTarget} onClick={t3Code.openInWeb}>
+            <ExternalLinkIcon />
+            {t("tasks:t3Code.openWeb")}
+          </MenuItem>
+          <MenuItem
+            disabled={!t3Code.primaryTarget}
+            onClick={() => void t3Code.copyPrompt()}
+          >
+            <CopyIcon />
+            {t("tasks:t3Code.copyPrompt")}
+          </MenuItem>
+          <MenuSeparator />
           <MenuItem onClick={actions.copyLink} className="sm:hidden">
             <LinkIcon />
             {t("tasks:properties.copyTaskLink")}

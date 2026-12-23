@@ -6,6 +6,7 @@ import TaskCardContextMenuContent from "./task-card-context-menu-content";
 const duplicateTask = vi.fn();
 const promoteSubtask = vi.fn();
 const canCreateProjects = vi.fn(() => true);
+const launchT3CodeTarget = vi.fn();
 const canCreateTasks = vi.fn(() => true);
 const canUpdateTasks = vi.fn(() => true);
 const canUpdateLabels = vi.fn(() => true);
@@ -45,6 +46,15 @@ vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
 vi.mock("@/hooks/mutations/task/use-promote-subtask", () => ({
   usePromoteSubtask: () => ({ mutate: promoteSubtask }),
 }));
+vi.mock("@/lib/t3-code", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/t3-code")>();
+  return {
+    ...actual,
+    launchT3CodeTarget: (
+      ...args: Parameters<typeof actual.launchT3CodeTarget>
+    ) => launchT3CodeTarget(...args),
+  };
+});
 
 afterEach(() => {
   canCreateProjects.mockReturnValue(true);
@@ -352,4 +362,72 @@ it("hides duplication without task-create permission", () => {
   canCreateTasks.mockReturnValue(false);
   renderTask(task);
   expect(screen.queryByText("tasks:actions.duplicate")).toBeNull();
+});
+
+it("launches a new T3 Code thread with task context from the context menu", () => {
+  launchT3CodeTarget.mockImplementation((target, mode = "desktop") => ({
+    ok: true,
+    target,
+    mode,
+    url: target.desktopUrl,
+  }));
+  getQueryData.mockImplementation((key: unknown[]) =>
+    key[0] === "projects"
+      ? [{ id: "project-1", slug: "NOK", name: "Nook" }]
+      : undefined,
+  );
+  renderTask({ ...task, number: 8, title: "Ship T3 Code button" });
+
+  fireEvent.click(screen.getByRole("button", { name: "tasks:t3Code.run" }));
+
+  expect(launchT3CodeTarget).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: "new",
+      prompt: expect.stringContaining("Task: NOK-8 - Ship T3 Code button"),
+    }),
+    "desktop",
+  );
+});
+
+it("opens a linked T3 Code thread and offers starting a new thread from the context menu", () => {
+  launchT3CodeTarget.mockImplementation((target, mode = "desktop") => ({
+    ok: true,
+    target,
+    mode,
+    url: target.desktopUrl,
+  }));
+  renderTask({
+    ...task,
+    externalLinks: [
+      {
+        id: "t3-1",
+        taskId: "task-1",
+        integrationId: null,
+        resourceType: "url",
+        externalId: "https://app.t3.codes/threads/env-1/th-7",
+        url: "https://app.t3.codes/threads/env-1/th-7",
+        title: "Existing thread",
+        metadata: null,
+      },
+    ],
+  });
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:t3Code.openThread" }),
+  );
+  expect(launchT3CodeTarget).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      kind: "thread",
+      desktopUrl: "t3code://threads/env-1/th-7",
+    }),
+    "desktop",
+  );
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:t3Code.newThread" }),
+  );
+  expect(launchT3CodeTarget).toHaveBeenLastCalledWith(
+    expect.objectContaining({ kind: "new" }),
+    "desktop",
+  );
 });

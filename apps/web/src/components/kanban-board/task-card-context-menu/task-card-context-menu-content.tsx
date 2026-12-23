@@ -7,6 +7,8 @@ import {
   CornerDownRight,
   FolderKanban,
   LinkIcon,
+  Plus,
+  SquareTerminal,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -30,9 +32,12 @@ import { useUpdateTaskDescription } from "@/hooks/mutations/task/use-update-task
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
 import { useUpdateTaskPriority } from "@/hooks/mutations/task/use-update-task-status-priority";
 import { useUpdateTaskTitle } from "@/hooks/mutations/task/use-update-task-title";
+import type { GithubIntegration } from "@/fetchers/github-integration/get-github-integration";
+import type { GitlabIntegration } from "@/fetchers/gitlab-integration/get-gitlab-integration";
 import type getProjects from "@/fetchers/project/get-projects";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
+import { useT3CodeTaskActions } from "@/hooks/use-t3-code-task-action";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ProjectWithTasks } from "@/types/project";
 import { getColumnIcon } from "@/lib/column";
@@ -40,6 +45,7 @@ import { generateLink } from "@/lib/generate-link";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
+import { resolveT3CodeRepository } from "@/lib/t3-code";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
@@ -122,6 +128,43 @@ export default function TaskCardContextMenuContent({
     }));
   }, [projectMembers]);
 
+  const workspaceProjects = queryClient.getQueryData<
+    Awaited<ReturnType<typeof getProjects>>
+  >(["projects", taskCardContext.worskpaceId]);
+  const cachedTask = queryClient.getQueryData<Task>(["task", task.id]);
+  const cachedGithub = queryClient.getQueryData<GithubIntegration | null>([
+    "github-integration",
+    task.projectId,
+  ]);
+  const cachedGitlab = queryClient.getQueryData<GitlabIntegration | null>([
+    "gitlab-integration",
+    task.projectId,
+  ]);
+  const taskProject =
+    workspaceProjects?.find((project) => project.id === task.projectId) ??
+    (cachedBoard
+      ? { id: cachedBoard.id, name: cachedBoard.name, slug: cachedBoard.slug }
+      : null);
+
+  const t3Code = useT3CodeTaskActions({
+    task: {
+      ...task,
+      description: task.description ?? cachedTask?.description ?? null,
+    },
+    workspaceId: taskCardContext.worskpaceId,
+    workspace: {
+      id: taskCardContext.worskpaceId,
+      slug: taskCardContext.workspaceSlug,
+    },
+    project: taskProject,
+    workspaceProjects,
+    externalLinks: task.externalLinks,
+    repository: resolveT3CodeRepository({
+      github: cachedGithub,
+      gitlab: cachedGitlab,
+    }),
+  });
+
   const handleCopyTaskLink = () => {
     const path = getTaskPath({
       workspaceId: taskCardContext.worskpaceId,
@@ -130,9 +173,7 @@ export default function TaskCardContextMenuContent({
         slug: taskCardContext.workspaceSlug,
       },
       projectId: task.projectId,
-      workspaceProjects: queryClient.getQueryData<
-        Awaited<ReturnType<typeof getProjects>>
-      >(["projects", taskCardContext.worskpaceId]),
+      workspaceProjects,
       taskId: task.id,
       taskNumber: task.number,
       title: task.title,
@@ -186,7 +227,34 @@ export default function TaskCardContextMenuContent({
 
   return (
     <>
-      <ContextMenuContent className="w-46">
+      <ContextMenuContent className="w-52">
+        <ContextMenuItem
+          className="[&>svg]:mx-0"
+          onClick={t3Code.launchPrimary}
+        >
+          <SquareTerminal className="size-3.5 text-muted-foreground" />
+          <span>
+            {t3Code.hasLinkedThread
+              ? t("tasks:t3Code.openThread")
+              : t("tasks:t3Code.run")}
+          </span>
+        </ContextMenuItem>
+        {t3Code.hasLinkedThread && (
+          <ContextMenuItem
+            className="[&>svg]:mx-0"
+            onClick={t3Code.launchNewThread}
+          >
+            <Plus className="size-3.5 text-muted-foreground" />
+            <span>{t("tasks:t3Code.newThread")}</span>
+          </ContextMenuItem>
+        )}
+        <ContextMenuItem
+          className="[&>svg]:mx-0"
+          onClick={() => void t3Code.copyPrompt()}
+        >
+          <Copy className="size-3.5 text-muted-foreground" />
+          <span>{t("tasks:t3Code.copyPrompt")}</span>
+        </ContextMenuItem>
         <ContextMenuItem className="[&>svg]:mx-0" onClick={handleCopyTaskLink}>
           <LinkIcon className="size-3.5 text-muted-foreground" />
           <span>{t("tasks:contextMenu.copyLink")}</span>

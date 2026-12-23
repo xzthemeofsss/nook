@@ -1,4 +1,4 @@
-import { ChevronRight, FolderGit, Link, X } from "lucide-react";
+import { ChevronRight, FolderGit, Link, SquareTerminal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GithubIcon } from "@/components/icons/github-icon";
@@ -30,6 +30,7 @@ import {
   getPullRequestStatus,
   pullRequestStatusLabels,
 } from "@/lib/pull-request";
+import { isT3CodeLink, openT3CodeUrl } from "@/lib/t3-code";
 import type { ExternalLink } from "@/types/external-link";
 import { linkHost } from "./link-host";
 
@@ -54,6 +55,19 @@ function isGitlabResourceLink(link: ExternalLink) {
   }
   const from = link.metadata?.createdFrom;
   return from === "gitlab" || from === "gitlab-import";
+}
+
+function isT3CodeResourceLink(link: ExternalLink) {
+  if (link.integration?.type === "t3code") {
+    return true;
+  }
+  if (
+    link.resourceType === "t3_thread" ||
+    link.resourceType === "t3code_thread"
+  ) {
+    return true;
+  }
+  return isT3CodeLink(link.url);
 }
 
 export function ExternalLinksAccordion({
@@ -124,6 +138,14 @@ export function ExternalLinksAccordion({
     const isPR = link.resourceType === "pull_request";
     const isIssue = link.resourceType === "issue";
     const isBranch = link.resourceType === "branch";
+
+    if (isT3CodeResourceLink(link)) {
+      return (
+        <span className="text-xs font-medium text-muted-foreground">
+          {t("tasks:t3Code.threadBadge")}
+        </span>
+      );
+    }
 
     if (isIssue && link.metadata?.syncFilterPaused === true) {
       return (
@@ -206,6 +228,7 @@ export function ExternalLinksAccordion({
               <div className="flex flex-col">
                 {linksWithoutRedundantBranches.map((link) => {
                   const isUrl = link.resourceType === "url";
+                  const isT3Code = isT3CodeResourceLink(link);
                   const removable =
                     canAddResource && link.integrationId === null && isUrl;
 
@@ -215,9 +238,20 @@ export function ExternalLinksAccordion({
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={
+                          isT3Code
+                            ? (event) => {
+                                if (openT3CodeUrl(link.url)) {
+                                  event.preventDefault();
+                                }
+                              }
+                            : undefined
+                        }
                         className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch outline-none focus-visible:underline"
                       >
-                        {isGiteaResourceLink(link) ? (
+                        {isT3Code ? (
+                          <SquareTerminal className="size-3.5 shrink-0 text-muted-foreground" />
+                        ) : isGiteaResourceLink(link) ? (
                           <FolderGit className="size-3.5 shrink-0 text-muted-foreground" />
                         ) : isGitlabResourceLink(link) ? (
                           <GitlabIcon className="size-3.5 shrink-0 text-muted-foreground" />

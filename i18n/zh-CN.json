@@ -3856,6 +3856,21 @@
 			"copyLink": "复制链接",
 			"copyLinkSuccess": "任务链接已复制！"
 		},
+		"t3Code": {
+			"run": "在 T3 Code 中执行",
+			"openThread": "在 T3 Code 中打开线程",
+			"newThread": "在 T3 Code 中新建线程",
+			"openWeb": "在 T3 Code 网页版中打开",
+			"copyPrompt": "复制 T3 Code 执行指令",
+			"opening": "正在唤起 T3 Code",
+			"openingThread": "正在 T3 Code 中打开关联线程",
+			"openingWeb": "正在打开 T3 Code 网页版",
+			"fallbackCopyPrompt": "复制指令",
+			"promptCopied": "已复制 T3 Code 执行指令",
+			"launchFailed": "无法唤起 T3 Code，已将执行指令复制到剪贴板。",
+			"launchFailedNoCopy": "无法唤起 T3 Code。",
+			"threadBadge": "T3 Code"
+		},
 		"actions": {
 			"duplicate": "创建副本",
 			"archive": "归档",

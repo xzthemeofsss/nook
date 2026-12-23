@@ -253,3 +253,21 @@ describe("removing manual resources", () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 });
+
+describe("T3 Code resources", () => {
+  it("shows a T3 Code badge for linked T3 Code threads", () => {
+    renderResources([
+      {
+        ...manualLink,
+        id: "t3-link",
+        title: "NOK-8 implementation",
+        url: "t3code://threads/env-1/thread-1",
+      },
+    ]);
+
+    expect(screen.getByText("tasks:t3Code.threadBadge")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /NOK-8 implementation/ }),
+    ).toHaveAttribute("href", "t3code://threads/env-1/thread-1");
+  });
+});
