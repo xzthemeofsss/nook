@@ -6,6 +6,7 @@ export const T3_THREAD_STATUSES = [
   "running",
   "waiting",
   "completed",
+  "settled",
   "interrupted",
   "failed",
   "cancelled",
@@ -111,6 +112,7 @@ export type CreateT3CodeTaskLinkInput = {
   t3ProjectId?: string;
   environmentId?: string;
   t3Status?: T3ThreadStatus;
+  settled?: boolean;
   statusSummary?: string;
   latestRunId?: string;
   nookAgentId?: string;
@@ -126,6 +128,7 @@ export type UpdateT3CodeTaskLinkInput = {
   t3ThreadTitle?: string | null;
   t3ThreadUrl?: string;
   t3Status?: T3ThreadStatus;
+  settled?: boolean;
   statusSummary?: string | null;
   latestRunId?: string | null;
   nookAgentId?: string | null;

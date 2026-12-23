@@ -13,12 +13,27 @@ const ACTIVE_RUN_STATUSES: readonly T3ThreadStatus[] = [
   "running",
 ];
 
-const WAITING_STATUSES: readonly T3ThreadStatus[] = ["waiting", "interrupted"];
+// A T3 thread with status "completed" only finished its latest turn; it is not
+// truly done until the thread is settled.
+const REVIEW_OR_WAITING_STATUSES: readonly T3ThreadStatus[] = [
+  "waiting",
+  "interrupted",
+  "completed",
+];
 
 const CANCELLED_STATUSES: readonly T3ThreadStatus[] = [
   "cancelled",
   "rolled_back",
 ];
+
+const CANCELED_SLUGS = new Set(["canceled", "cancelled"]);
+const DONE_SLUGS = new Set(["done", "completed"]);
+
+export function isDoneColumn(column: ProjectColumnRef): boolean {
+  const slug = column.slug.toLowerCase();
+  if (DONE_SLUGS.has(slug)) return true;
+  return column.isFinal && !CANCELED_SLUGS.has(slug);
+}
 
 function findColumnBySlug(
   columns: readonly ProjectColumnRef[],
@@ -32,8 +47,8 @@ function findColumnBySlug(
 }
 
 /**
- * Computes reasonable default T3 thread status -> Nook column slug mappings
- * for a project's current columns.
+ * Computes default T3 thread status -> Nook column slug mappings for a
+ * project's columns. Only the "settled" state maps to a Done column.
  */
 export function defaultT3StatusMappingsForColumns(
   columns: readonly ProjectColumnRef[],
@@ -46,9 +61,9 @@ export function defaultT3StatusMappingsForColumns(
     "review",
     "in-progress",
   ]);
-  const completedCol =
-    findColumnBySlug(columns, ["in-review", "done", "completed"]) ??
-    columns.find((col) => col.isFinal);
+  const doneCol =
+    findColumnBySlug(columns, ["done", "completed"]) ??
+    columns.find((col) => isDoneColumn(col));
   const canceledCol = findColumnBySlug(columns, ["canceled", "cancelled"]);
 
   if (inProgressCol) {
@@ -58,13 +73,13 @@ export function defaultT3StatusMappingsForColumns(
   }
 
   if (reviewCol) {
-    for (const status of WAITING_STATUSES) {
+    for (const status of REVIEW_OR_WAITING_STATUSES) {
       mappings[status] = reviewCol.slug;
     }
   }
 
-  if (completedCol) {
-    mappings.completed = completedCol.slug;
+  if (doneCol) {
+    mappings.settled = doneCol.slug;
   }
 
   if (canceledCol) {
@@ -78,39 +93,57 @@ export function defaultT3StatusMappingsForColumns(
 
 /**
  * Resolves which Nook column a T3 thread status should move a task into.
- * Explicit mappings take precedence over column-derived defaults.
- * Returns null if the status is unmapped or points to a non-existent column.
+ * Enforces the domain invariant: a task can only transition to a Done column
+ * when the T3 Code thread is settled (`t3Status === "settled"` or `settled === true`).
  */
 export function resolveTargetColumnForT3Status({
   t3Status,
+  settled = false,
   configuredMappings,
   columns,
   useDefaultFallback = true,
 }: {
   t3Status: T3ThreadStatus;
+  settled?: boolean;
   configuredMappings?: T3StatusMappings;
   columns: readonly ProjectColumnRef[];
   useDefaultFallback?: boolean;
 }): ProjectColumnRef | null {
-  const explicitSlug = configuredMappings?.[t3Status];
+  const effectiveStatus: T3ThreadStatus = settled ? "settled" : t3Status;
+  const isSettled = effectiveStatus === "settled";
+
+  const guardDoneTransition = (
+    column: ProjectColumnRef | undefined,
+  ): ProjectColumnRef | null => {
+    if (!column) return null;
+    if (isDoneColumn(column) && !isSettled) {
+      return null;
+    }
+    return column;
+  };
+
+  const explicitSlug = configuredMappings?.[effectiveStatus];
   if (explicitSlug) {
-    return columns.find((col) => col.slug === explicitSlug) ?? null;
+    return guardDoneTransition(
+      columns.find((col) => col.slug === explicitSlug),
+    );
   }
 
   if (!useDefaultFallback) {
     return null;
   }
 
-  // Only fall back to defaults when the user hasn't explicitly configured any
-  // status mappings yet. Once explicit mappings exist, unmapped statuses are
-  // intentionally left alone.
   if (configuredMappings && Object.keys(configuredMappings).length > 0) {
-    return null;
+    // Allow "settled" to fall back to the project's Done column even when the
+    // user customized other mappings without explicitly adding a "settled" key.
+    if (!isSettled) {
+      return null;
+    }
   }
 
   const defaults = defaultT3StatusMappingsForColumns(columns);
-  const defaultSlug = defaults[t3Status];
+  const defaultSlug = defaults[effectiveStatus];
   if (!defaultSlug) return null;
 
-  return columns.find((col) => col.slug === defaultSlug) ?? null;
+  return guardDoneTransition(columns.find((col) => col.slug === defaultSlug));
 }

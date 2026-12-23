@@ -4432,6 +4432,11 @@
             "minLength": 1,
             "maxLength": 120
           },
+          "settled": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
           "interrupted": {
             "type": "string",
             "minLength": 1,
@@ -4520,6 +4525,7 @@
               "running",
               "waiting",
               "completed",
+              "settled",
               "interrupted",
               "failed",
               "cancelled",
@@ -25872,12 +25878,16 @@
                       "running",
                       "waiting",
                       "completed",
+                      "settled",
                       "interrupted",
                       "failed",
                       "cancelled",
                       "rolled_back"
                     ],
                     "default": "idle"
+                  },
+                  "settled": {
+                    "type": "boolean"
                   },
                   "statusSummary": {
                     "type": "string",
@@ -26044,11 +26054,15 @@
                       "running",
                       "waiting",
                       "completed",
+                      "settled",
                       "interrupted",
                       "failed",
                       "cancelled",
                       "rolled_back"
                     ]
+                  },
+                  "settled": {
+                    "type": "boolean"
                   },
                   "statusSummary": {
                     "type": [

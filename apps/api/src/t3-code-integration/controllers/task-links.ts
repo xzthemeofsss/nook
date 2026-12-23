@@ -76,6 +76,7 @@ async function applyStatusSyncInTransaction({
 
   const targetColumn = resolveTargetColumnForT3Status({
     t3Status,
+    settled: t3Status === "settled",
     configuredMappings: config?.statusMappings,
     columns,
     useDefaultFallback: true,
@@ -268,12 +269,16 @@ export async function createOrUpdateTaskT3CodeLink({
     parsedConfig?.defaultAgent?.interactionMode ??
     null;
 
+  const effectiveStatus: T3ThreadStatus = body.settled
+    ? "settled"
+    : body.t3Status;
+
   const shouldSyncStatus =
     body.syncTaskStatus ??
     Boolean(
       integration?.isActive &&
       parsedConfig?.autoSyncStatus &&
-      body.t3Status !== "idle",
+      effectiveStatus !== "idle",
     );
 
   const now = new Date();
@@ -284,7 +289,7 @@ export async function createOrUpdateTaskT3CodeLink({
           tx,
           taskId,
           projectId: taskContext.projectId,
-          t3Status: body.t3Status,
+          t3Status: effectiveStatus,
           config: parsedConfig,
           integrationId: integration?.id ?? null,
           actorUserId: userId,
@@ -303,7 +308,7 @@ export async function createOrUpdateTaskT3CodeLink({
         t3ThreadId: body.t3ThreadId,
         t3ThreadTitle: trimNullable(body.t3ThreadTitle),
         t3ThreadUrl,
-        t3Status: body.t3Status,
+        t3Status: effectiveStatus,
         statusSummary: trimNullable(body.statusSummary),
         latestRunId: trimNullable(body.latestRunId),
         nookAgentId,
@@ -323,7 +328,7 @@ export async function createOrUpdateTaskT3CodeLink({
           environmentId,
           t3ThreadTitle: trimNullable(body.t3ThreadTitle),
           t3ThreadUrl,
-          t3Status: body.t3Status,
+          t3Status: effectiveStatus,
           statusSummary: trimNullable(body.statusSummary),
           latestRunId: trimNullable(body.latestRunId),
           nookAgentId,
@@ -405,8 +410,10 @@ export async function updateTaskT3CodeLink({
     ? parseStoredT3CodeConfig(integration.config)
     : null;
 
-  const nextStatus = body.t3Status ?? existing.link.t3Status;
-  const statusProvided = body.t3Status !== undefined;
+  const nextStatus: T3ThreadStatus = body.settled
+    ? "settled"
+    : (body.t3Status ?? existing.link.t3Status);
+  const statusProvided = body.t3Status !== undefined || body.settled === true;
   const shouldSyncStatus =
     body.syncTaskStatus ??
     Boolean(
@@ -466,7 +473,7 @@ export async function updateTaskT3CodeLink({
         ...(body.t3ThreadUrl !== undefined
           ? { t3ThreadUrl: body.t3ThreadUrl.trim() }
           : {}),
-        ...(body.t3Status !== undefined ? { t3Status: body.t3Status } : {}),
+        ...(statusProvided ? { t3Status: nextStatus } : {}),
         ...(body.statusSummary !== undefined
           ? { statusSummary: trimNullable(body.statusSummary) }
           : {}),

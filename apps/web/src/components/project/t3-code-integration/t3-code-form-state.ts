@@ -36,8 +36,9 @@ export const EMPTY_T3_CODE_FORM: T3CodeFormValues = {
 };
 
 export type T3StatusRuleGroup = {
-  key: "started" | "waiting" | "completed" | "cancelled";
+  key: "started" | "waiting" | "settled" | "cancelled";
   dotClassName: string;
+  allowDone: boolean;
   statuses: readonly T3ThreadStatus[];
 };
 
@@ -45,24 +46,37 @@ export const T3_STATUS_RULE_GROUPS: readonly T3StatusRuleGroup[] = [
   {
     key: "started",
     dotClassName: "bg-blue-500",
+    allowDone: false,
     statuses: ["preparing", "queued", "starting", "running"],
   },
   {
     key: "waiting",
     dotClassName: "bg-amber-500",
-    statuses: ["waiting", "interrupted"],
+    allowDone: false,
+    statuses: ["waiting", "interrupted", "completed"],
   },
   {
-    key: "completed",
+    key: "settled",
     dotClassName: "bg-emerald-500",
-    statuses: ["completed"],
+    allowDone: true,
+    statuses: ["settled"],
   },
   {
     key: "cancelled",
     dotClassName: "bg-muted-foreground/70",
+    allowDone: false,
     statuses: ["cancelled", "rolled_back"],
   },
 ] as const;
+
+export function isDoneColumnOption(col: {
+  slug: string;
+  isFinal?: boolean;
+}): boolean {
+  const slug = col.slug.toLowerCase();
+  if (slug === "done" || slug === "completed") return true;
+  return Boolean(col.isFinal) && slug !== "canceled" && slug !== "cancelled";
+}
 
 export function getGroupMappedSlug(
   mappings: T3StatusMappings,
@@ -151,9 +165,9 @@ export function suggestDefaultStatusMappings(
 
   const inProgress = findSlug(["in-progress", "doing"]);
   const inReview = findSlug(["in-review", "review", "in-progress"]);
-  const completed =
-    findSlug(["in-review", "done", "completed"]) ??
-    columns.find((col) => col.isFinal)?.slug;
+  const done =
+    findSlug(["done", "completed"]) ??
+    columns.find((col) => isDoneColumnOption(col))?.slug;
   const canceled = findSlug(["canceled", "cancelled"]);
 
   let next: T3StatusMappings = {};
@@ -161,8 +175,7 @@ export function suggestDefaultStatusMappings(
     next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[0]!, inProgress);
   if (inReview)
     next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[1]!, inReview);
-  if (completed)
-    next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[2]!, completed);
+  if (done) next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[2]!, done);
   if (canceled)
     next = applyGroupMappedSlug(next, T3_STATUS_RULE_GROUPS[3]!, canceled);
 

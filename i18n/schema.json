@@ -8256,11 +8256,20 @@
 								"completed": {
 									"type": "string"
 								},
+								"settled": {
+									"type": "string"
+								},
 								"cancelled": {
 									"type": "string"
 								}
 							},
-							"required": ["started", "waiting", "completed", "cancelled"]
+							"required": [
+								"started",
+								"waiting",
+								"completed",
+								"settled",
+								"cancelled"
+							]
 						},
 						"statuses": {
 							"type": "object",
@@ -8287,6 +8296,9 @@
 								"completed": {
 									"type": "string"
 								},
+								"settled": {
+									"type": "string"
+								},
 								"interrupted": {
 									"type": "string"
 								},
@@ -8308,6 +8320,7 @@
 								"running",
 								"waiting",
 								"completed",
+								"settled",
 								"interrupted",
 								"failed",
 								"cancelled",

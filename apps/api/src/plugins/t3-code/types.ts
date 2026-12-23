@@ -8,6 +8,7 @@ export const T3_THREAD_STATUSES = [
   "running",
   "waiting",
   "completed",
+  "settled",
   "interrupted",
   "failed",
   "cancelled",

@@ -22,6 +22,7 @@ const SIMPLE_STATUS_OPTIONS: readonly T3ThreadStatus[] = [
   "running",
   "waiting",
   "completed",
+  "settled",
   "failed",
   "cancelled",
 ] as const;

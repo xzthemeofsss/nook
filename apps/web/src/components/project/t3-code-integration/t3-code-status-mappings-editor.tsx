@@ -4,6 +4,7 @@ import type { T3StatusMappings } from "@/fetchers/t3-code-integration/types";
 import {
   applyGroupMappedSlug,
   getGroupMappedSlug,
+  isDoneColumnOption,
   suggestDefaultStatusMappings,
   T3_STATUS_RULE_GROUPS,
 } from "./t3-code-form-state";
@@ -72,7 +73,15 @@ export function T3CodeStatusMappingsEditor({
       {autoSyncStatus && (
         <div className="space-y-2">
           {T3_STATUS_RULE_GROUPS.map((group) => {
-            const selectedSlug = getGroupMappedSlug(statusMappings, group);
+            const allowedColumns = group.allowDone
+              ? columns
+              : columns.filter((col) => !isDoneColumnOption(col));
+            const rawSlug = getGroupMappedSlug(statusMappings, group);
+            const selectedSlug = allowedColumns.some(
+              (col) => col.slug === rawSlug,
+            )
+              ? rawSlug
+              : "";
             return (
               <label
                 key={group.key}
@@ -114,7 +123,7 @@ export function T3CodeStatusMappingsEditor({
                     <option value="">
                       {t("settings:t3CodeIntegration.statusUnmapped")}
                     </option>
-                    {columns.map((col) => (
+                    {allowedColumns.map((col) => (
                       <option key={col.id} value={col.slug}>
                         {col.name}
                       </option>

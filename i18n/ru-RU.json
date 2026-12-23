@@ -3142,14 +3142,16 @@
 				"rolled_back": "Rolled back",
 				"running": "Running",
 				"starting": "Starting",
-				"waiting": "Waiting"
+				"waiting": "Waiting",
+				"settled": "Settled"
 			},
 			"statusMappingFor": "Column mapping for {{status}}",
 			"statusRules": {
 				"cancelled": "When execution is cancelled",
 				"completed": "When execution finishes",
 				"started": "When execution starts",
-				"waiting": "When waiting for confirmation"
+				"waiting": "When waiting for confirmation",
+				"settled": "When the thread is settled (only state allowed to move to Done)"
 			},
 			"statusSectionSubtitle": "Automatically move tasks to the matching board column when a T3 Code thread changes state.",
 			"statusSectionTitle": "2. Auto-Update Task Status",

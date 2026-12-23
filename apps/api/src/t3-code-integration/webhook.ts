@@ -126,6 +126,9 @@ export const t3CodeWebhook = apiRouter().openapi(
           linkId: link.id,
           body: {
             t3Status: payload.t3Status,
+            ...(payload.settled !== undefined
+              ? { settled: payload.settled }
+              : {}),
             ...(payload.t3ThreadTitle !== undefined
               ? { t3ThreadTitle: payload.t3ThreadTitle }
               : {}),
@@ -206,6 +209,7 @@ export const t3CodeWebhook = apiRouter().openapi(
         t3ProjectId: payload.t3ProjectId ?? config.t3ProjectId,
         environmentId: payload.environmentId ?? config.environmentId,
         t3Status: payload.t3Status,
+        ...(payload.settled !== undefined ? { settled: payload.settled } : {}),
         statusSummary: payload.statusSummary ?? undefined,
         latestRunId: payload.latestRunId ?? undefined,
         nookAgentId: payload.nookAgentId,

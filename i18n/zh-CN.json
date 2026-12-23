@@ -2997,8 +2997,9 @@
 			"statusUnmapped": "不移动",
 			"statusRules": {
 				"started": "开始执行时",
-				"waiting": "等待人工确认时",
-				"completed": "执行完成时",
+				"waiting": "单轮完成 / 等待确认时",
+				"completed": "单轮完成时",
+				"settled": "任务 Settle 时（仅此时可流转至 Done）",
 				"cancelled": "取消执行时"
 			},
 			"statuses": {
@@ -3008,7 +3009,8 @@
 				"starting": "启动中",
 				"running": "运行中",
 				"waiting": "等待中",
-				"completed": "已完成",
+				"completed": "单轮完成",
+				"settled": "已 Settle",
 				"interrupted": "已中断",
 				"failed": "失败",
 				"cancelled": "已取消",
