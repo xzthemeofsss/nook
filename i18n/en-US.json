@@ -1374,6 +1374,7 @@
 			"defaultRoleDescriptions": {
 				"viewer": "Can view and comment on tasks.",
 				"member": "Can create and manage tasks and projects.",
+				"agent": "Can read projects and create or update tasks, labels, and comments without workspace admin access.",
 				"admin": "Has full access to the workspace."
 			},
 			"resources": {
@@ -4410,12 +4411,51 @@
 			"owner": "Owner",
 			"admin": "Admin",
 			"member": "Member",
+			"agent": "Agent",
 			"viewer": "Viewer"
 		},
 		"members": {
 			"pageTitle": "Members",
 			"inviteMember": "Invite member",
+			"createAgent": "Create agent",
+			"agentSubtitle": "Workspace agent",
 			"you": "You"
+		},
+		"createAgentModal": {
+			"title": "Create Agent",
+			"createdTitle": "Agent created: {{name}}",
+			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"nameLabel": "Name",
+			"namePlaceholder": "e.g. T3 Code Agent",
+			"generateApiKeyLabel": "Generate API key",
+			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
+			"submit": "Create Agent",
+			"success": "Agent created",
+			"error": "Failed to create agent"
+		},
+		"renameAgentModal": {
+			"title": "Rename Agent",
+			"submit": "Save",
+			"success": "Agent renamed",
+			"error": "Failed to rename agent"
+		},
+		"agentApiKeys": {
+			"title": "API keys · {{name}}",
+			"description": "Create and revoke API keys that authenticate as this workspace agent.",
+			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
+			"nameLabel": "Key name",
+			"namePlaceholder": "e.g. odo t3 code",
+			"createButton": "Create key",
+			"createSuccess": "Agent API key created",
+			"createError": "Failed to create agent API key",
+			"revokeSuccess": "Agent API key revoked",
+			"revokeError": "Failed to revoke agent API key",
+			"loadError": "Failed to load agent API keys",
+			"empty": "No API keys for this agent yet.",
+			"unnamedKey": "Unnamed key",
+			"createdAt": "Created {{date}}",
+			"lastUsedAt": "Last used {{date}}",
+			"revokeAria": "Revoke API key {{name}}"
 		},
 		"invitations": {
 			"pendingBadge": "pending",
@@ -4429,6 +4469,7 @@
 			"title": "Invite Team Member",
 			"emailLabel": "Email",
 			"emailPlaceholder": "colleague@company.com",
+			"roleLabel": "Role",
 			"sendInvitation": "Send Invitation",
 			"success": "Invitation sent successfully",
 			"error": "Failed to invite team member",
@@ -4455,6 +4496,8 @@
 			"cancelDialogTitle": "Cancel Invitation?",
 			"cancelDialogDescription": "Are you sure you want to cancel the invitation for {{email}}? This action cannot be undone.",
 			"removeMember": "Remove Member",
+			"renameAgent": "Rename agent",
+			"manageAgentApiKeys": "API keys",
 			"cancelInvitation": "Cancel Invitation",
 			"removeSuccess": "Team member removed successfully",
 			"removeError": "Failed to remove team member",

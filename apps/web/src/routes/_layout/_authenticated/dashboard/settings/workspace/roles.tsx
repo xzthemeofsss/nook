@@ -1,6 +1,7 @@
 import { DEFAULT_ROLE_NAMES, statement } from "@kaneo/permissions";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  Bot,
   Plus,
   Shield,
   Trash2,
@@ -220,6 +221,8 @@ const RESERVED_ROLE_NAMES = [...DEFAULT_ROLE_NAMES, "owner"];
 const DEFAULT_ROLE_DESCRIPTIONS: Record<string, string> = {
   viewer: "Read-only access to projects, tasks, and workspace.",
   member: "Can create and update projects and tasks.",
+  agent:
+    "Automated agent that can read projects and create or update tasks, labels, and comments without workspace admin access.",
   admin: "Full project and task management plus workspace settings.",
 };
 
@@ -422,7 +425,7 @@ function RouteComponent() {
                         <div className="flex items-center justify-between gap-4 flex-1 min-w-0">
                           <div className="flex items-center gap-3.5 min-w-0">
                             <SettingsIconTile>
-                              <Shield />
+                              {role.role === "agent" ? <Bot /> : <Shield />}
                             </SettingsIconTile>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">

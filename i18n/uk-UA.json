@@ -1377,7 +1377,8 @@
 			"defaultRoleDescriptions": {
 				"viewer": "Може переглядати та коментувати завдання.",
 				"member": "Може створювати завдання і проєкти та керувати ними.",
-				"admin": "Має повний доступ до робочого простору."
+				"admin": "Має повний доступ до робочого простору.",
+				"agent": "Can read projects and create or update tasks, labels, and comments without workspace admin access."
 			},
 			"resources": {
 				"project": "Проєкти",
@@ -4566,12 +4567,15 @@
 			"owner": "Власник",
 			"admin": "Адміністратор",
 			"member": "Учасник",
-			"viewer": "Спостерігач"
+			"viewer": "Спостерігач",
+			"agent": "Agent"
 		},
 		"members": {
 			"pageTitle": "Учасники",
 			"inviteMember": "Запросити учасника",
-			"you": "Ви"
+			"you": "Ви",
+			"agentSubtitle": "Workspace agent",
+			"createAgent": "Create agent"
 		},
 		"invitations": {
 			"linkLabel": "Посилання на запрошення",
@@ -4590,7 +4594,8 @@
 			"error": "Не вдалося запросити учасника команди",
 			"createdTitle": "Запрошення створено",
 			"shareLinkDescription": "Поділіться цим посиланням з {{email}}, щоб вони могли приєднатися до робочого простору.",
-			"done": "Готово"
+			"done": "Готово",
+			"roleLabel": "Role"
 		},
 		"membersTable": {
 			"emptyTitle": "Учасників команди ще немає",
@@ -4617,7 +4622,9 @@
 			"cancelInviteError": "Не вдалося скасувати запрошення",
 			"ariaInvitationActions": "Дії із запрошенням",
 			"roleUpdateSuccess": "Роль оновлено",
-			"roleUpdateError": "Не вдалося оновити роль"
+			"roleUpdateError": "Не вдалося оновити роль",
+			"manageAgentApiKeys": "API keys",
+			"renameAgent": "Rename agent"
 		},
 		"projectAccess": {
 			"allProjects": "All projects",
@@ -4641,6 +4648,42 @@
 			"updateSuccess": "Project access updated",
 			"archived": "Archived",
 			"allProjectsUnavailable": "Your own access is limited, so you can only give access to selected projects."
+		},
+		"createAgentModal": {
+			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"error": "Failed to create agent",
+			"nameLabel": "Name",
+			"namePlaceholder": "e.g. T3 Code Agent",
+			"submit": "Create Agent",
+			"success": "Agent created",
+			"title": "Create Agent",
+			"createdTitle": "Agent created: {{name}}",
+			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
+			"generateApiKeyLabel": "Generate API key"
+		},
+		"agentApiKeys": {
+			"createButton": "Create key",
+			"createdAt": "Created {{date}}",
+			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
+			"createError": "Failed to create agent API key",
+			"createSuccess": "Agent API key created",
+			"description": "Create and revoke API keys that authenticate as this workspace agent.",
+			"empty": "No API keys for this agent yet.",
+			"lastUsedAt": "Last used {{date}}",
+			"loadError": "Failed to load agent API keys",
+			"nameLabel": "Key name",
+			"namePlaceholder": "e.g. odo t3 code",
+			"revokeAria": "Revoke API key {{name}}",
+			"revokeError": "Failed to revoke agent API key",
+			"revokeSuccess": "Agent API key revoked",
+			"title": "API keys · {{name}}",
+			"unnamedKey": "Unnamed key"
+		},
+		"renameAgentModal": {
+			"error": "Failed to rename agent",
+			"submit": "Save",
+			"success": "Agent renamed",
+			"title": "Rename Agent"
 		}
 	},
 	"publicProject": {

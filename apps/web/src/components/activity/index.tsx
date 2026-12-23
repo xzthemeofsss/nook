@@ -1,6 +1,8 @@
+import { isAgentEmail, isAgentRole } from "@kaneo/permissions";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRightFromSquare,
+  Bot,
   Calendar,
   CircleAlert,
   FolderKanban,
@@ -8,6 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AgentBadge } from "@/components/team/agent-badge";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import useGetWorkspaceUsers from "@/hooks/queries/workspace-users/use-get-workspace-users";
 import { formatDateMedium, formatRelativeTime } from "@/lib/format";
@@ -48,6 +51,7 @@ function getEventDataRecord(
 }
 
 type WorkspaceUser = {
+  role?: string | null;
   user?: {
     id?: string;
     name?: string | null;
@@ -118,17 +122,23 @@ function UserHoverName({
   user: WorkspaceUser | null;
   fallbackName: string;
 }) {
+  const { t } = useTranslation();
+
   if (!user?.user) {
     return (
       <span className="font-medium text-foreground/85">{fallbackName}</span>
     );
   }
 
+  const userIsAgent = isAgentRole(user.role);
+  const showEmail = Boolean(user.user.email && !isAgentEmail(user.user.email));
+
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <span className="cursor-pointer font-medium text-foreground/85 transition-colors hover:text-foreground">
-          {user.user.name}
+        <span className="inline-flex cursor-pointer items-center gap-1.5 align-baseline font-medium text-foreground/85 transition-colors hover:text-foreground">
+          <span>{user.user.name}</span>
+          {userIsAgent ? <AgentBadge size="xs" /> : null}
         </span>
       </HoverCardTrigger>
       <HoverCardContent className="w-52 p-3">
@@ -138,16 +148,35 @@ function UserHoverName({
               src={user.user.image ?? ""}
               alt={user.user.name || ""}
             />
-            <AvatarFallback className="bg-muted text-xs font-medium">
-              {getInitials(user.user.name)}
+            <AvatarFallback
+              className={
+                userIsAgent
+                  ? "border border-violet-500/30 bg-violet-500/15 text-violet-700 dark:text-violet-300"
+                  : "bg-muted text-xs font-medium"
+              }
+            >
+              {userIsAgent ? (
+                <Bot className="size-4" aria-hidden="true" />
+              ) : (
+                getInitials(user.user.name)
+              )}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground leading-none">
-              {user.user.name}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {user.user.email}
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-sm font-medium text-foreground leading-none">
+                {user.user.name}
+              </p>
+              {userIsAgent ? <AgentBadge size="xs" /> : null}
+            </div>
+            <p className="mt-1 truncate text-xs text-muted-foreground">
+              {showEmail
+                ? user.user.email
+                : userIsAgent
+                  ? t("team:members.agentSubtitle", {
+                      defaultValue: "Workspace agent",
+                    })
+                  : null}
             </p>
           </div>
         </div>
@@ -163,11 +192,23 @@ function ActorAvatar({
   user: WorkspaceUser | null;
   fallbackName: string;
 }) {
+  const userIsAgent = isAgentRole(user?.role);
+
   return (
     <Avatar className="size-4.5">
       <AvatarImage src={user?.user?.image ?? ""} alt={fallbackName} />
-      <AvatarFallback className="bg-muted font-semibold text-[8px]">
-        {getInitials(fallbackName)}
+      <AvatarFallback
+        className={
+          userIsAgent
+            ? "border border-violet-500/30 bg-violet-500/15 text-violet-700 dark:text-violet-300"
+            : "bg-muted font-semibold text-[8px]"
+        }
+      >
+        {userIsAgent ? (
+          <Bot className="size-2.5" aria-hidden="true" />
+        ) : (
+          getInitials(fallbackName)
+        )}
       </AvatarFallback>
     </Avatar>
   );
@@ -503,6 +544,7 @@ function Activity({
           name: user?.user?.name,
           email: user?.user?.email,
           image: user?.user?.image,
+          isAgent: isAgentRole(user?.role),
         };
 
     return (

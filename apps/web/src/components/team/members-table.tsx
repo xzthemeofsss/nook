@@ -1,6 +1,12 @@
-import { DEFAULT_ROLE_NAMES } from "@kaneo/permissions";
 import {
+  DEFAULT_ROLE_NAMES,
+  isAgentEmail,
+  isAgentRole,
+} from "@kaneo/permissions";
+import {
+  Bot,
   CopyIcon,
+  KeyRoundIcon,
   MailIcon,
   MailXIcon,
   PencilIcon,
@@ -60,7 +66,10 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import AgentApiKeysDialog from "./agent-api-keys-dialog";
+import { AgentBadge } from "./agent-badge";
 import MemberProjectAccessDialog from "./member-project-access-dialog";
+import RenameAgentDialog from "./rename-agent-dialog";
 import {
   ALL_PROJECTS_ACCESS,
   type ProjectAccessValue,
@@ -119,6 +128,16 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
     access: ProjectAccessValue;
   } | null>(null);
   const [isAccessDialogOpen, setIsAccessDialogOpen] = useState(false);
+  const [agentToRename, setAgentToRename] = useState<{
+    userId: string;
+    name: string;
+  } | null>(null);
+  const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
+  const [agentForApiKeys, setAgentForApiKeys] = useState<{
+    userId: string;
+    name: string;
+  } | null>(null);
+  const [isApiKeysDialogOpen, setIsApiKeysDialogOpen] = useState(false);
 
   const { user: currentUser } = useAuth();
   const { mutateAsync: deleteWorkspaceUser, isPending: isDeleting } =
@@ -269,9 +288,43 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
               !(managerLimited && access.projectAccess === "all");
             const accessLabel = describeAccess(access);
             const memberName = member.user.name || member.user.email;
-            const tone = toneFor(member.user.email);
-            const memberActions: RowAction[] =
-              !isSelf && canRemove
+            const memberIsAgent = isAgentRole(member.role);
+            const isSyntheticAgent =
+              memberIsAgent && isAgentEmail(member.user.email);
+            const hideSyntheticEmail = isAgentEmail(member.user.email);
+            const tone = memberIsAgent
+              ? "bg-violet-500/15 text-violet-600 dark:text-violet-300"
+              : toneFor(member.user.email);
+            const memberActions: RowAction[] = [
+              ...(isSyntheticAgent && canManageProjectAccess
+                ? [
+                    {
+                      id: "rename-agent",
+                      label: t("team:membersTable.renameAgent"),
+                      icon: PencilIcon,
+                      onSelect: () => {
+                        setAgentToRename({
+                          userId: member.userId,
+                          name: memberName,
+                        });
+                        setIsRenameDialogOpen(true);
+                      },
+                    },
+                    {
+                      id: "agent-api-keys",
+                      label: t("team:membersTable.manageAgentApiKeys"),
+                      icon: KeyRoundIcon,
+                      onSelect: () => {
+                        setAgentForApiKeys({
+                          userId: member.userId,
+                          name: memberName,
+                        });
+                        setIsApiKeysDialogOpen(true);
+                      },
+                    },
+                  ]
+                : []),
+              ...(!isSelf && canRemove
                 ? [
                     {
                       id: "remove",
@@ -281,7 +334,8 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       onSelect: () => setMemberToDelete(member),
                     },
                   ]
-                : [];
+                : []),
+            ];
             return (
               <RowActionsContextMenu
                 key={member.user.email}
@@ -296,7 +350,11 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           alt={member.user.name ?? ""}
                         />
                         <AvatarFallback className="bg-transparent text-[11px] font-medium">
-                          {getInitials(member.user.name)}
+                          {memberIsAgent ? (
+                            <Bot className="size-4" aria-hidden="true" />
+                          ) : (
+                            getInitials(member.user.name)
+                          )}
                         </AvatarFallback>
                       </Avatar>
                       {/* Capped on phones so the email truncates and the role column
@@ -306,6 +364,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           <span className="truncate text-sm font-medium">
                             {member.user.name}
                           </span>
+                          {memberIsAgent ? <AgentBadge size="xs" /> : null}
                           {isSelf ? (
                             <span className="text-xs text-muted-foreground">
                               ({t("team:members.you", { defaultValue: "You" })})
@@ -313,7 +372,11 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           ) : null}
                         </div>
                         <div className="truncate text-xs text-muted-foreground">
-                          {member.user.email}
+                          {hideSyntheticEmail
+                            ? t("team:members.agentSubtitle", {
+                                defaultValue: "Workspace agent",
+                              })
+                            : member.user.email}
                         </div>
                       </div>
                     </div>
@@ -347,6 +410,9 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           <SelectItem value="member">
                             {t("team:roles.member", { defaultValue: "Member" })}
                           </SelectItem>
+                          <SelectItem value="agent">
+                            {t("team:roles.agent", { defaultValue: "Agent" })}
+                          </SelectItem>
                           <SelectItem value="admin">
                             {t("team:roles.admin", { defaultValue: "Admin" })}
                           </SelectItem>
@@ -361,6 +427,8 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           ))}
                         </SelectContent>
                       </Select>
+                    ) : memberIsAgent ? (
+                      <AgentBadge />
                     ) : (
                       <Badge variant="secondary" className="capitalize">
                         {t(`team:roles.${member.role}`, {
@@ -524,6 +592,20 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
         member={accessTarget}
         access={accessTarget?.access ?? ALL_PROJECTS_ACCESS}
         onOpenChange={setIsAccessDialogOpen}
+      />
+
+      <RenameAgentDialog
+        workspaceId={workspaceId}
+        agent={agentToRename}
+        open={isRenameDialogOpen}
+        onOpenChange={setIsRenameDialogOpen}
+      />
+
+      <AgentApiKeysDialog
+        workspaceId={workspaceId}
+        agent={agentForApiKeys}
+        open={isApiKeysDialogOpen}
+        onOpenChange={setIsApiKeysDialogOpen}
       />
 
       <AlertDialog

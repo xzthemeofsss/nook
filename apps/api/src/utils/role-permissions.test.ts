@@ -12,6 +12,20 @@ describe("roleAllows", () => {
   it("uses the built-in statements when no permission is stored", () => {
     expect(roleAllows("viewer", null, workspaceRead)).toBe(true);
     expect(roleAllows("viewer", undefined, { task: ["create"] })).toBe(false);
+    expect(
+      roleAllows("agent", null, {
+        workspace: ["read"],
+        project: ["read"],
+        task: ["create", "read", "update"],
+        label: ["create", "read", "update"],
+      }),
+    ).toBe(true);
+    expect(roleAllows("agent", null, { task: ["delete"] })).toBe(false);
+    expect(roleAllows("agent", null, { project: ["create"] })).toBe(false);
+    expect(roleAllows("agent", null, { workspace: ["manage_settings"] })).toBe(
+      false,
+    );
+    expect(roleAllows("agent", null, { member: ["update"] })).toBe(false);
   });
 
   it("prefers the stored permission over the built-in statements", () => {

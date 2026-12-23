@@ -2,9 +2,15 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   ac,
   admin,
+  agent,
+  AGENT_EMAIL_DOMAIN,
+  AGENT_ROLE_NAME,
+  buildAgentEmail,
   builtInRoles,
   DEFAULT_ROLE_NAMES,
   defaultRolePayloads,
+  isAgentEmail,
+  isAgentRole,
   member,
   owner,
   statement,
@@ -85,15 +91,49 @@ describe("built-in role privileges", () => {
     );
   });
 
-  it("groups all four roles under builtInRoles by name", () => {
+  it("agent can read projects and create/update tasks and labels without destructive or workspace admin actions", () => {
+    expect(agent.statements.project).toEqual(["read"]);
+    expect(agent.statements.task).toEqual(["create", "read", "update"]);
+    expect(agent.statements.task).not.toContain("delete");
+    expect(agent.statements.task).not.toContain("assign");
+    expect(agent.statements.label).toEqual(["create", "read", "update"]);
+    expect(agent.statements.label).not.toContain("delete");
+    expect(agent.statements.workspace).toEqual(["read"]);
+    expect(agent.statements.workspace).not.toContain("manage_settings");
+    expect(agent.statements.workspace).not.toContain("delete");
+  });
+
+  it("identifies agent roles across single and comma-separated role strings", () => {
+    expect(AGENT_ROLE_NAME).toBe("agent");
+    expect(isAgentRole("agent")).toBe(true);
+    expect(isAgentRole("member,agent")).toBe(true);
+    expect(isAgentRole("agent, reviewer")).toBe(true);
+    expect(isAgentRole("member")).toBe(false);
+    expect(isAgentRole("agents")).toBe(false);
+    expect(isAgentRole(null)).toBe(false);
+    expect(isAgentRole(undefined)).toBe(false);
+  });
+
+  it("builds and detects synthetic agent email addresses", () => {
+    const email = buildAgentEmail("abc123");
+    expect(email).toBe(`agent-abc123@${AGENT_EMAIL_DOMAIN}`);
+    expect(isAgentEmail(email)).toBe(true);
+    expect(isAgentEmail(email.toUpperCase())).toBe(true);
+    expect(isAgentEmail("ada@example.com")).toBe(false);
+    expect(isAgentEmail(null)).toBe(false);
+  });
+
+  it("groups all five roles under builtInRoles by name", () => {
     expect(Object.keys(builtInRoles).sort()).toEqual([
       "admin",
+      "agent",
       "member",
       "owner",
       "viewer",
     ]);
     expect(builtInRoles.viewer).toBe(viewer);
     expect(builtInRoles.member).toBe(member);
+    expect(builtInRoles.agent).toBe(agent);
     expect(builtInRoles.admin).toBe(admin);
     expect(builtInRoles.owner).toBe(owner);
   });
@@ -101,10 +141,11 @@ describe("built-in role privileges", () => {
 
 describe("default-role seed payloads", () => {
   it("names the seedable defaults but excludes owner (kept as static role)", () => {
-    expect(DEFAULT_ROLE_NAMES).toEqual(["viewer", "member", "admin"]);
+    expect(DEFAULT_ROLE_NAMES).toEqual(["viewer", "member", "agent", "admin"]);
     expect(DEFAULT_ROLE_NAMES).not.toContain("owner");
     expect(Object.keys(defaultRolePayloads).sort()).toEqual([
       "admin",
+      "agent",
       "member",
       "viewer",
     ]);

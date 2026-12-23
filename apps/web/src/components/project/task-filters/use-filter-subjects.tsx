@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { parseDateCondition } from "@/lib/task-filters/date-condition";
 import { formatDateCondition } from "./format-date-condition";
 import { CalendarDays, CircleDot, Tag, UserRound } from "lucide-react";
@@ -144,17 +145,21 @@ export function useFilterSubjects({
     listSubject("assignee", {
       label: t("tasks:boardFilters.subjects.assignee"),
       icon: <UserRound />,
-      options: options.members.map((member) => ({
-        value: member.userId,
-        label: member.user?.name || t("common:people.unknown"),
-        count: counts.assignee[member.userId],
-        icon: (
-          <MemberFilterAvatar
-            name={member.user?.name}
-            image={member.user?.image}
-          />
-        ),
-      })),
+      options: options.members.map((member) => {
+        const memberIsAgent = isAgentRole(member.role);
+        return {
+          value: member.userId,
+          label: member.user?.name || t("common:people.unknown"),
+          count: counts.assignee[member.userId],
+          icon: (
+            <MemberFilterAvatar
+              name={member.user?.name}
+              image={member.user?.image}
+              isAgent={memberIsAgent}
+            />
+          ),
+        };
+      }),
     }),
     listSubject("priority", {
       label: t("tasks:boardFilters.subjects.priority"),

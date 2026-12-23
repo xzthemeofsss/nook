@@ -944,7 +944,8 @@
 			"defaultRoleDescriptions": {
 				"viewer": "कार्य देख और टिप्पणी कर सकते हैं।",
 				"member": "कार्य और प्रोजेक्ट बना और प्रबंधित कर सकते हैं।",
-				"admin": "वर्कस्पेस तक पूर्ण पहुँच है।"
+				"admin": "वर्कस्पेस तक पूर्ण पहुँच है।",
+				"agent": "Can read projects and create or update tasks, labels, and comments without workspace admin access."
 			},
 			"resources": {
 				"project": "प्रोजेक्ट",
@@ -4410,12 +4411,15 @@
 			"owner": "मालिक",
 			"admin": "व्यवस्थापक",
 			"member": "सदस्य",
-			"viewer": "दर्शक"
+			"viewer": "दर्शक",
+			"agent": "Agent"
 		},
 		"members": {
 			"pageTitle": "सदस्य",
 			"inviteMember": "सदस्य आमंत्रित करें",
-			"you": "आप"
+			"you": "आप",
+			"agentSubtitle": "Workspace agent",
+			"createAgent": "Create agent"
 		},
 		"invitations": {
 			"pendingBadge": "लंबित",
@@ -4434,7 +4438,8 @@
 			"error": "टीम सदस्य आमंत्रित करने में विफल",
 			"createdTitle": "निमंत्रण बनाया गया",
 			"shareLinkDescription": "यह लिंक {{email}} के साथ साझा करें ताकि वे वर्कस्पेस में शामिल हो सकें।",
-			"done": "हो गया"
+			"done": "हो गया",
+			"roleLabel": "Role"
 		},
 		"membersTable": {
 			"emptyTitle": "अभी तक कोई टीम सदस्य नहीं",
@@ -4461,7 +4466,9 @@
 			"cancelInviteSuccess": "निमंत्रण सफलतापूर्वक रद्द किया गया",
 			"cancelInviteError": "निमंत्रण रद्द करने में विफल",
 			"roleUpdateSuccess": "भूमिका अपडेट की गई",
-			"roleUpdateError": "भूमिका अपडेट करने में विफल"
+			"roleUpdateError": "भूमिका अपडेट करने में विफल",
+			"manageAgentApiKeys": "API keys",
+			"renameAgent": "Rename agent"
 		},
 		"projectAccess": {
 			"allProjects": "All projects",
@@ -4483,6 +4490,42 @@
 			"updateSuccess": "Project access updated",
 			"archived": "Archived",
 			"allProjectsUnavailable": "Your own access is limited, so you can only give access to selected projects."
+		},
+		"createAgentModal": {
+			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"error": "Failed to create agent",
+			"nameLabel": "Name",
+			"namePlaceholder": "e.g. T3 Code Agent",
+			"submit": "Create Agent",
+			"success": "Agent created",
+			"title": "Create Agent",
+			"createdTitle": "Agent created: {{name}}",
+			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
+			"generateApiKeyLabel": "Generate API key"
+		},
+		"agentApiKeys": {
+			"createButton": "Create key",
+			"createdAt": "Created {{date}}",
+			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
+			"createError": "Failed to create agent API key",
+			"createSuccess": "Agent API key created",
+			"description": "Create and revoke API keys that authenticate as this workspace agent.",
+			"empty": "No API keys for this agent yet.",
+			"lastUsedAt": "Last used {{date}}",
+			"loadError": "Failed to load agent API keys",
+			"nameLabel": "Key name",
+			"namePlaceholder": "e.g. odo t3 code",
+			"revokeAria": "Revoke API key {{name}}",
+			"revokeError": "Failed to revoke agent API key",
+			"revokeSuccess": "Agent API key revoked",
+			"title": "API keys · {{name}}",
+			"unnamedKey": "Unnamed key"
+		},
+		"renameAgentModal": {
+			"error": "Failed to rename agent",
+			"submit": "Save",
+			"success": "Agent renamed",
+			"title": "Rename Agent"
 		}
 	},
 	"publicProject": {

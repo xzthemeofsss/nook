@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
@@ -14,6 +15,8 @@ import {
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { T3CodeIcon } from "@/components/icons/t3-code-icon";
+import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
+import { AgentBadge } from "@/components/team/agent-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   ContextMenuCheckboxItem,
@@ -132,6 +135,7 @@ export default function TaskCardContextMenuContent({
       value: member.id,
       image: member.image ?? "",
       name: member.name,
+      isAgent: isAgentRole(member.role),
     }));
   }, [projectMembers]);
 
@@ -376,14 +380,28 @@ export default function TaskCardContextMenuContent({
                   }
                   closeOnClick
                 >
-                  <Avatar className="h-6 w-6">
-                    <AvatarImage src={user.image ?? ""} alt={user.name || ""} />
-                    <AvatarFallback className="text-xs font-medium border border-border/30">
-                      {getInitials(user.name)}
-                    </AvatarFallback>
-                  </Avatar>
+                  {user.isAgent ? (
+                    <AssigneeAvatar
+                      name={user.name}
+                      image={user.image}
+                      assigned
+                      isAgent
+                      className="size-6"
+                    />
+                  ) : (
+                    <Avatar className="h-6 w-6">
+                      <AvatarImage
+                        src={user.image ?? ""}
+                        alt={user.name || ""}
+                      />
+                      <AvatarFallback className="text-xs font-medium border border-border/30">
+                        {getInitials(user.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
 
-                  {user.label}
+                  <span className="truncate">{user.label}</span>
+                  {user.isAgent ? <AgentBadge size="xs" /> : null}
                 </ContextMenuCheckboxItem>
               ))}
             </ContextMenuSubContent>

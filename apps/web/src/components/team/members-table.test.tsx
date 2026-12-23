@@ -63,6 +63,33 @@ vi.mock("@/hooks/queries/workspace/use-workspace-roles", () => ({
   default: () => ({ data: [] }),
 }));
 
+vi.mock("@/hooks/mutations/workspace/use-update-workspace-agent", () => ({
+  default: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
+vi.mock("@/hooks/queries/workspace/use-workspace-agent-api-keys", () => ({
+  default: () => ({
+    data: { apiKeys: [] },
+    isLoading: false,
+    isError: false,
+    error: null,
+  }),
+}));
+
+vi.mock(
+  "@/hooks/mutations/workspace/use-create-workspace-agent-api-key",
+  () => ({
+    default: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  }),
+);
+
+vi.mock(
+  "@/hooks/mutations/workspace/use-revoke-workspace-agent-api-key",
+  () => ({
+    default: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  }),
+);
+
 const updateProjectAccess = vi.fn();
 
 vi.mock(
@@ -440,5 +467,51 @@ describe("MembersTable project access", () => {
         name: "team:membersTable.removeMember",
       }),
     ).toBeNull();
+  });
+});
+
+describe("MembersTable agent members", () => {
+  it("renders the agent badge, hides synthetic email, and exposes agent actions", async () => {
+    const agentMember = {
+      id: "member-agent",
+      userId: "agent-1",
+      role: "agent",
+      createdAt: "2026-09-01T00:00:00.000Z",
+      user: {
+        id: "agent-1",
+        name: "T3 Code Agent",
+        email: "agent-agent-1@agent.kaneo.invalid",
+        image: null,
+      },
+    } as unknown as WorkspaceUser;
+
+    render(
+      <MembersTable
+        workspaceId="workspace-1"
+        invitations={[]}
+        users={[agentMember]}
+      />,
+    );
+
+    expect(screen.getByText("T3 Code Agent")).toBeVisible();
+    expect(screen.getAllByText("team:roles.agent").length).toBeGreaterThan(0);
+    expect(screen.getByText("team:members.agentSubtitle")).toBeVisible();
+    expect(screen.queryByText("agent-agent-1@agent.kaneo.invalid")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "team:membersTable.ariaRemoveMember",
+      }),
+    );
+    expect(
+      await screen.findByRole("menuitem", {
+        name: "team:membersTable.renameAgent",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("menuitem", {
+        name: "team:membersTable.manageAgentApiKeys",
+      }),
+    ).toBeVisible();
   });
 });

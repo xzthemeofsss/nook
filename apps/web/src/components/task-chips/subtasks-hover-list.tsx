@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { useTranslation } from "react-i18next";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
 import { useProjectSlugs } from "@/components/task/sections/use-project-slugs";
@@ -57,40 +58,42 @@ export function SubtasksHoverList({
             {t("common:empty.loading")}
           </p>
         ) : (
-          subtasks.map((subtask) => (
-            <button
-              key={subtask.id}
-              type="button"
-              onClick={() => onOpenTask(subtask)}
-              className="flex h-8.5 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 text-left outline-none transition-colors hover:bg-accent focus-visible:bg-accent"
-            >
-              <span className="flex size-3.5 shrink-0 items-center justify-center [&_svg]:size-3.5">
-                {getColumnIcon(subtask.status, subtask.isCompleted)}
-              </span>
-              <span className="w-13 shrink-0 truncate font-mono text-[11px] text-muted-foreground">
-                {displayIdOf(subtask.projectId, subtask.number)}
-              </span>
-              <span
-                className={cn(
-                  "min-w-0 flex-1 truncate text-[13px]",
-                  subtask.isCompleted
-                    ? "text-muted-foreground line-through"
-                    : "text-foreground",
-                )}
+          subtasks.map((subtask) => {
+            const assignee = workspaceUsers?.members?.find(
+              (member) => member.userId === subtask.userId,
+            );
+            return (
+              <button
+                key={subtask.id}
+                type="button"
+                onClick={() => onOpenTask(subtask)}
+                className="flex h-8.5 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 text-left outline-none transition-colors hover:bg-accent focus-visible:bg-accent"
               >
-                {subtask.title}
-              </span>
-              <AssigneeAvatar
-                name={subtask.assigneeName}
-                image={
-                  workspaceUsers?.members?.find(
-                    (member) => member.userId === subtask.userId,
-                  )?.user?.image
-                }
-                assigned={Boolean(subtask.userId)}
-              />
-            </button>
-          ))
+                <span className="flex size-3.5 shrink-0 items-center justify-center [&_svg]:size-3.5">
+                  {getColumnIcon(subtask.status, subtask.isCompleted)}
+                </span>
+                <span className="w-13 shrink-0 truncate font-mono text-[11px] text-muted-foreground">
+                  {displayIdOf(subtask.projectId, subtask.number)}
+                </span>
+                <span
+                  className={cn(
+                    "min-w-0 flex-1 truncate text-[13px]",
+                    subtask.isCompleted
+                      ? "text-muted-foreground line-through"
+                      : "text-foreground",
+                  )}
+                >
+                  {subtask.title}
+                </span>
+                <AssigneeAvatar
+                  name={subtask.assigneeName}
+                  image={assignee?.user?.image}
+                  assigned={Boolean(subtask.userId)}
+                  isAgent={isAgentRole(assignee?.role)}
+                />
+              </button>
+            );
+          })
         )}
       </div>
     </div>

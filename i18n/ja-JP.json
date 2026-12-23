@@ -935,7 +935,8 @@
 			"defaultRoleDescriptions": {
 				"viewer": "タスクの閲覧とコメントができます。",
 				"member": "タスクとプロジェクトの作成・管理ができます。",
-				"admin": "ワークスペースへのフルアクセス権を持ちます。"
+				"admin": "ワークスペースへのフルアクセス権を持ちます。",
+				"agent": "Can read projects and create or update tasks, labels, and comments without workspace admin access."
 			},
 			"resources": {
 				"project": "プロジェクト",
@@ -4332,12 +4333,15 @@
 			"owner": "オーナー",
 			"admin": "管理者",
 			"member": "メンバー",
-			"viewer": "閲覧者"
+			"viewer": "閲覧者",
+			"agent": "Agent"
 		},
 		"members": {
 			"pageTitle": "メンバー",
 			"inviteMember": "メンバーを招待",
-			"you": "あなた"
+			"you": "あなた",
+			"agentSubtitle": "Workspace agent",
+			"createAgent": "Create agent"
 		},
 		"invitations": {
 			"pendingBadge": "保留中",
@@ -4356,7 +4360,8 @@
 			"error": "チームメンバーの招待に失敗しました",
 			"createdTitle": "招待を作成しました",
 			"shareLinkDescription": "{{email}} にこのリンクを共有して、ワークスペースに参加してもらいましょう。",
-			"done": "完了"
+			"done": "完了",
+			"roleLabel": "Role"
 		},
 		"membersTable": {
 			"emptyTitle": "チームメンバーがまだいません",
@@ -4383,7 +4388,9 @@
 			"cancelInviteSuccess": "招待をキャンセルしました",
 			"cancelInviteError": "招待のキャンセルに失敗しました",
 			"roleUpdateSuccess": "ロールを更新しました",
-			"roleUpdateError": "ロールの更新に失敗しました"
+			"roleUpdateError": "ロールの更新に失敗しました",
+			"manageAgentApiKeys": "API keys",
+			"renameAgent": "Rename agent"
 		},
 		"projectAccess": {
 			"allProjects": "All projects",
@@ -4404,6 +4411,42 @@
 			"updateSuccess": "Project access updated",
 			"archived": "Archived",
 			"allProjectsUnavailable": "Your own access is limited, so you can only give access to selected projects."
+		},
+		"createAgentModal": {
+			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"error": "Failed to create agent",
+			"nameLabel": "Name",
+			"namePlaceholder": "e.g. T3 Code Agent",
+			"submit": "Create Agent",
+			"success": "Agent created",
+			"title": "Create Agent",
+			"createdTitle": "Agent created: {{name}}",
+			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
+			"generateApiKeyLabel": "Generate API key"
+		},
+		"agentApiKeys": {
+			"createButton": "Create key",
+			"createdAt": "Created {{date}}",
+			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
+			"createError": "Failed to create agent API key",
+			"createSuccess": "Agent API key created",
+			"description": "Create and revoke API keys that authenticate as this workspace agent.",
+			"empty": "No API keys for this agent yet.",
+			"lastUsedAt": "Last used {{date}}",
+			"loadError": "Failed to load agent API keys",
+			"nameLabel": "Key name",
+			"namePlaceholder": "e.g. odo t3 code",
+			"revokeAria": "Revoke API key {{name}}",
+			"revokeError": "Failed to revoke agent API key",
+			"revokeSuccess": "Agent API key revoked",
+			"title": "API keys · {{name}}",
+			"unnamedKey": "Unnamed key"
+		},
+		"renameAgentModal": {
+			"error": "Failed to rename agent",
+			"submit": "Save",
+			"success": "Agent renamed",
+			"title": "Rename Agent"
 		}
 	},
 	"publicProject": {

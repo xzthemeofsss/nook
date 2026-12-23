@@ -68,6 +68,7 @@ export function useWorkspacePermission() {
       canManageSettings: () => can.manageSettings,
       canDeleteWorkspace: () => can.deleteWorkspace,
       canInviteUsers: () => can.inviteUsers,
+      canCreateMembers: () => can.createMembers,
       canManageTeam: () => can.manageTeam,
       canUpdateMembers: () => can.updateMembers,
       canRemoveMembers: () => can.removeMembers,

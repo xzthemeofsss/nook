@@ -18,6 +18,7 @@ export const workspaceCapabilities = {
   manageSettings: { workspace: ["manage_settings"] },
   deleteWorkspace: { workspace: ["delete"] },
   inviteUsers: { invitation: ["create"] },
+  createMembers: { member: ["create"] },
   manageTeam: { member: ["update", "delete"] },
   updateMembers: { member: ["update"] },
   removeMembers: { member: ["delete"] },

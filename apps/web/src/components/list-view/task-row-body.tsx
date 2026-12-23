@@ -30,6 +30,7 @@ type TaskRowBodyProps = {
   isCompleted: boolean;
   assigneeName: string | null | undefined;
   assigneeImage: string | null | undefined;
+  assigneeIsAgent?: boolean;
   showPullRequests?: boolean;
 };
 
@@ -40,6 +41,7 @@ export function TaskRowBody({
   isCompleted,
   assigneeName,
   assigneeImage,
+  assigneeIsAgent,
   showPullRequests = true,
 }: TaskRowBodyProps) {
   const { t } = useTranslation();
@@ -125,6 +127,7 @@ export function TaskRowBody({
           workspaceId={workspaceId}
           name={assigneeName}
           image={assigneeImage}
+          isAgent={assigneeIsAgent}
           avatarClassName="size-5.5 text-[9px]"
         />
       )}

@@ -8,6 +8,7 @@ type ReferenceAssigneeButtonProps = {
   workspaceId: string;
   name: string | null | undefined;
   image: string | null | undefined;
+  isAgent?: boolean;
 };
 
 export function ReferenceAssigneeButton({
@@ -15,6 +16,7 @@ export function ReferenceAssigneeButton({
   workspaceId,
   name,
   image,
+  isAgent,
 }: ReferenceAssigneeButtonProps) {
   const { t } = useTranslation();
   const assigned = Boolean(tasks[0]?.userId);
@@ -28,7 +30,12 @@ export function ReferenceAssigneeButton({
         }
         className="relative flex shrink-0 rounded-full outline-none before:absolute before:-inset-1 focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <AssigneeAvatar name={name} image={image} assigned={assigned} />
+        <AssigneeAvatar
+          name={name}
+          image={image}
+          assigned={assigned}
+          isAgent={isAgent}
+        />
       </button>
     </SubtaskAssigneePopover>
   );

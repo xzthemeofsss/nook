@@ -1074,12 +1074,15 @@
 			"owner": "Właściciel",
 			"admin": "Administrator",
 			"member": "Członek",
-			"viewer": "Obserwator"
+			"viewer": "Obserwator",
+			"agent": "Agent"
 		},
 		"members": {
 			"pageTitle": "Członkowie",
 			"inviteMember": "Zaproś członka",
-			"you": "Ty"
+			"you": "Ty",
+			"agentSubtitle": "Workspace agent",
+			"createAgent": "Create agent"
 		},
 		"invitations": {
 			"pendingBadge": "oczekujące",
@@ -1098,7 +1101,8 @@
 			"error": "Nie udało się zaprosić członka zespołu",
 			"createdTitle": "Zaproszenie utworzone",
 			"shareLinkDescription": "Udostępnij ten link adresowi {{email}}, aby mógł dołączyć do obszaru roboczego.",
-			"done": "Gotowe"
+			"done": "Gotowe",
+			"roleLabel": "Role"
 		},
 		"membersTable": {
 			"emptyTitle": "Brak członków zespołu",
@@ -1125,7 +1129,9 @@
 			"cancelInviteSuccess": "Zaproszenie zostało anulowane",
 			"cancelInviteError": "Nie udało się anulować zaproszenia",
 			"roleUpdateSuccess": "Rola zaktualizowana",
-			"roleUpdateError": "Nie udało się zaktualizować roli"
+			"roleUpdateError": "Nie udało się zaktualizować roli",
+			"manageAgentApiKeys": "API keys",
+			"renameAgent": "Rename agent"
 		},
 		"projectAccess": {
 			"allProjects": "All projects",
@@ -1149,6 +1155,42 @@
 			"updateSuccess": "Project access updated",
 			"archived": "Archived",
 			"allProjectsUnavailable": "Your own access is limited, so you can only give access to selected projects."
+		},
+		"createAgentModal": {
+			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"error": "Failed to create agent",
+			"nameLabel": "Name",
+			"namePlaceholder": "e.g. T3 Code Agent",
+			"submit": "Create Agent",
+			"success": "Agent created",
+			"title": "Create Agent",
+			"createdTitle": "Agent created: {{name}}",
+			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
+			"generateApiKeyLabel": "Generate API key"
+		},
+		"agentApiKeys": {
+			"createButton": "Create key",
+			"createdAt": "Created {{date}}",
+			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
+			"createError": "Failed to create agent API key",
+			"createSuccess": "Agent API key created",
+			"description": "Create and revoke API keys that authenticate as this workspace agent.",
+			"empty": "No API keys for this agent yet.",
+			"lastUsedAt": "Last used {{date}}",
+			"loadError": "Failed to load agent API keys",
+			"nameLabel": "Key name",
+			"namePlaceholder": "e.g. odo t3 code",
+			"revokeAria": "Revoke API key {{name}}",
+			"revokeError": "Failed to revoke agent API key",
+			"revokeSuccess": "Agent API key revoked",
+			"title": "API keys · {{name}}",
+			"unnamedKey": "Unnamed key"
+		},
+		"renameAgentModal": {
+			"error": "Failed to rename agent",
+			"submit": "Save",
+			"success": "Agent renamed",
+			"title": "Rename Agent"
 		}
 	},
 	"publicProject": {
@@ -2117,7 +2159,8 @@
 			"defaultRoleDescriptions": {
 				"admin": "Ma pełny dostęp do obszaru roboczego.",
 				"member": "Może tworzyć zadania i projekty oraz nimi zarządzać.",
-				"viewer": "Może wyświetlać zadania i dodawać komentarze."
+				"viewer": "Może wyświetlać zadania i dodawać komentarze.",
+				"agent": "Can read projects and create or update tasks, labels, and comments without workspace admin access."
 			},
 			"defaultRoleHelp": "Rola domyślna: nazwa jest zarezerwowana i nie można usunąć tego wiersza.",
 			"deleteDialog": {

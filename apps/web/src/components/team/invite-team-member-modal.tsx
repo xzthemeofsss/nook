@@ -1,3 +1,4 @@
+import { DEFAULT_ROLE_NAMES } from "@kaneo/permissions";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useQueryClient } from "@tanstack/react-query";
 import { SendIcon } from "lucide-react";
@@ -7,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
 import useInviteWorkspaceUser from "@/hooks/mutations/workspace-user/use-invite-workspace-user";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import useWorkspaceRoles from "@/hooks/queries/workspace/use-workspace-roles";
 import useGetMyProjectAccess from "@/hooks/queries/workspace-users/use-get-my-project-access";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -30,6 +32,13 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import InvitationLinkField from "./invitation-link-field";
 import {
   ALL_PROJECTS_ACCESS,
@@ -45,8 +54,16 @@ type Props = {
   onClose: () => void;
 };
 
+const RESERVED_ROLE_NAMES = new Set<string>([...DEFAULT_ROLE_NAMES, "owner"]);
+
+function capitalize(value: string): string {
+  if (!value) return value;
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 const teamMemberSchema = z.object({
   email: z.string(),
+  role: z.string().min(1),
 });
 
 type TeamMemberFormValues = z.infer<typeof teamMemberSchema>;
@@ -79,15 +96,22 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
     includeArchived: true,
     enabled: open,
   });
+  const { data: allWorkspaceRoles = [] } = useWorkspaceRoles(
+    open ? workspaceId : undefined,
+  );
+  const customRoles = allWorkspaceRoles.filter(
+    (role) => !RESERVED_ROLE_NAMES.has(role.role),
+  );
 
   const form = useForm<TeamMemberFormValues>({
     resolver: standardSchemaResolver(teamMemberSchema),
     defaultValues: {
       email: "",
+      role: "member",
     },
   });
 
-  const onSubmit = async ({ email }: TeamMemberFormValues) => {
+  const onSubmit = async ({ email, role }: TeamMemberFormValues) => {
     if (!workspaceId) {
       toast.error(t("team:inviteModal.error"));
       return;
@@ -111,9 +135,9 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
       const invitation = await mutateAsync({
         email,
         workspaceId,
-        role: "member",
+        role,
         ...access,
-      }); // TODO: role and email
+      });
       await queryClient.refetchQueries({
         queryKey: ["workspace-users", workspaceId],
       });
@@ -204,6 +228,56 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
                           placeholder={t("team:inviteModal.emailPlaceholder")}
                           autoFocus
                         />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {t("team:inviteModal.roleLabel", {
+                          defaultValue: "Role",
+                        })}
+                      </FormLabel>
+                      <FormControl>
+                        <Select
+                          value={field.value}
+                          onValueChange={(value) => {
+                            if (typeof value === "string" && value) {
+                              field.onChange(value);
+                            }
+                          }}
+                          disabled={form.formState.isSubmitting}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue>
+                              {t(`team:roles.${field.value}`, {
+                                defaultValue: capitalize(field.value),
+                              })}
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            {DEFAULT_ROLE_NAMES.map((roleName) => (
+                              <SelectItem key={roleName} value={roleName}>
+                                {t(`team:roles.${roleName}`, {
+                                  defaultValue: capitalize(roleName),
+                                })}
+                              </SelectItem>
+                            ))}
+                            {customRoles.map((customRole) => (
+                              <SelectItem
+                                key={customRole.id}
+                                value={customRole.role}
+                              >
+                                {capitalize(customRole.role)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

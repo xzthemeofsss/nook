@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { sendNotificationEmail } from "@kaneo/email";
+import { isAgentEmail } from "@kaneo/permissions";
 import { and, eq } from "drizzle-orm";
 import db from "../database";
 import {
@@ -488,7 +489,12 @@ export async function deliverNotification(
 
   const deliveries: Array<Promise<void>> = [];
 
-  if (decryptedPreference.emailEnabled && rule.emailEnabled && user.email) {
+  if (
+    decryptedPreference.emailEnabled &&
+    rule.emailEnabled &&
+    user.email &&
+    !isAgentEmail(user.email)
+  ) {
     const recipient = user.email;
     deliveries.push(
       (async () => {

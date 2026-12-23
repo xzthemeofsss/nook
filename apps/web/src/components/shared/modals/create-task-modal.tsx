@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { useLocation, useParams } from "@tanstack/react-router";
 import {
   CalendarIcon,
@@ -27,6 +28,8 @@ import {
   isCustomFieldValueEmpty,
 } from "@/components/custom-fields/missing-required-fields";
 import type { CustomFieldDefinition } from "@/components/project/custom-fields/types";
+import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
+import { AgentBadge } from "@/components/team/agent-badge";
 import TaskDescriptionEditor from "@/components/task/task-description-editor";
 import TaskDueDatePicker from "@/components/task/task-due-date-picker";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
@@ -288,6 +291,7 @@ function CreateTaskModalContent({
         id: member.userId,
         name: member.user?.name ?? "",
         image: member.user?.image ?? null,
+        role: member.role,
       })),
     [workspaceUsers?.members],
   );
@@ -301,6 +305,7 @@ function CreateTaskModalContent({
             id: member.id,
             name: member.name,
             image: member.image,
+            role: member.role,
           }))
         : workspaceAssigneeOptions,
     [resolvedProjectId, projectMembers, workspaceAssigneeOptions],
@@ -1052,16 +1057,29 @@ function CreateTaskModalContent({
                   >
                     {selectedUser ? (
                       <>
-                        <Avatar className="h-4 w-4">
-                          <AvatarImage
-                            src={selectedUser.image ?? ""}
-                            alt={selectedUser.name}
+                        {isAgentRole(selectedUser.role) ? (
+                          <AssigneeAvatar
+                            name={selectedUser.name}
+                            image={selectedUser.image}
+                            assigned
+                            isAgent
+                            className="size-4"
                           />
-                          <AvatarFallback className="text-[10px] font-medium border border-border/30">
-                            {getInitials(selectedUser.name)}
-                          </AvatarFallback>
-                        </Avatar>
+                        ) : (
+                          <Avatar className="h-4 w-4">
+                            <AvatarImage
+                              src={selectedUser.image ?? ""}
+                              alt={selectedUser.name}
+                            />
+                            <AvatarFallback className="text-[10px] font-medium border border-border/30">
+                              {getInitials(selectedUser.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                        )}
                         <span>{selectedUser.name}</span>
+                        {isAgentRole(selectedUser.role) ? (
+                          <AgentBadge size="xs" />
+                        ) : null}
                       </>
                     ) : (
                       <>
@@ -1096,31 +1114,47 @@ function CreateTaskModalContent({
                       </span>
                       {!selectedUser && <Check className="ml-auto h-4 w-4" />}
                     </button>
-                    {assigneeOptions.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                        onClick={() => {
-                          setAssigneeId(member.id);
-                          setAssigneeOpen(false);
-                        }}
-                      >
-                        <Avatar className="h-6 w-6">
-                          <AvatarImage
-                            src={member.image ?? ""}
-                            alt={member.name}
-                          />
-                          <AvatarFallback className="text-xs font-medium border border-border/30">
-                            {getInitials(member.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm">{member.name}</span>
-                        {selectedUser?.id === member.id && (
-                          <Check className="ml-auto h-4 w-4" />
-                        )}
-                      </button>
-                    ))}
+                    {assigneeOptions.map((member) => {
+                      const memberIsAgent = isAgentRole(member.role);
+                      return (
+                        <button
+                          key={member.id}
+                          type="button"
+                          className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
+                          onClick={() => {
+                            setAssigneeId(member.id);
+                            setAssigneeOpen(false);
+                          }}
+                        >
+                          {memberIsAgent ? (
+                            <AssigneeAvatar
+                              name={member.name}
+                              image={member.image}
+                              assigned
+                              isAgent
+                              className="size-6"
+                            />
+                          ) : (
+                            <Avatar className="h-6 w-6">
+                              <AvatarImage
+                                src={member.image ?? ""}
+                                alt={member.name}
+                              />
+                              <AvatarFallback className="text-xs font-medium border border-border/30">
+                                {getInitials(member.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                          <span className="truncate text-sm">
+                            {member.name}
+                          </span>
+                          {memberIsAgent ? <AgentBadge size="xs" /> : null}
+                          {selectedUser?.id === member.id && (
+                            <Check className="ml-auto h-4 w-4 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </PopoverContent>
               </Popover>

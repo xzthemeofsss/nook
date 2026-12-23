@@ -3,7 +3,7 @@ import { authClient } from "@/lib/auth-client";
 export type InviteWorkspaceMemberRequest = {
   workspaceId: string;
   email: string;
-  role?: "owner" | "admin" | "member";
+  role?: string;
 };
 
 const inviteWorkspaceMember = async ({
@@ -14,7 +14,7 @@ const inviteWorkspaceMember = async ({
   const { data, error } = await authClient.organization.inviteMember({
     organizationId: workspaceId,
     email,
-    role,
+    role: role as "owner" | "admin" | "member",
   });
 
   if (error) {

@@ -1,3 +1,5 @@
+import { isAgentRole } from "@kaneo/permissions";
+
 type OwnershipMember = {
   id: string;
   role: string;
@@ -11,7 +13,10 @@ export function getOwnershipCandidates<T extends OwnershipMember>(
   return {
     currentOwner: members.find((member) => member.role === "owner"),
     eligibleNewOwners: members.filter(
-      (member) => member.role !== "owner" && member.userId !== currentUserId,
+      (member) =>
+        member.role !== "owner" &&
+        !isAgentRole(member.role) &&
+        member.userId !== currentUserId,
     ),
   };
 }

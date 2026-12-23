@@ -1,7 +1,9 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { ArrowRight, Calendar } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
+import { AgentBadge } from "@/components/team/agent-badge";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { formatDateShort } from "@/lib/format";
@@ -89,6 +91,7 @@ export function PropertyChips({
               name={assignee?.user?.name || task.assigneeName}
               image={assignee?.user?.image}
               assigned={Boolean(task.userId)}
+              isAgent={isAgentRole(assignee?.role)}
             />
             <span
               className={cn(
@@ -100,6 +103,7 @@ export function PropertyChips({
                 task.assigneeName ||
                 t("tasks:popover.assignee.unassigned")}
             </span>
+            {isAgentRole(assignee?.role) ? <AgentBadge size="xs" /> : null}
           </button>
         </TaskAssigneePopover>
         <div className={cn(chip, "gap-0.5 px-1 hover:bg-accent/30")}>

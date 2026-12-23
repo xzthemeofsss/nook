@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { useNavigate } from "@tanstack/react-router";
 import { Ban, Link2, Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -325,6 +326,7 @@ export default function TaskRelations({
                         workspaceId={workspaceId}
                         name={assignee?.user?.name ?? item.task.assigneeName}
                         image={assignee?.user?.image}
+                        isAgent={isAgentRole(assignee?.role)}
                       />
                     }
                   />

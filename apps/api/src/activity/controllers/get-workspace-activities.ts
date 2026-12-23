@@ -7,6 +7,7 @@ import {
   projectTable,
   taskTable,
   userTable,
+  workspaceUserTable,
 } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { commentExcerpt } from "../comment-excerpt";
@@ -101,6 +102,34 @@ async function getWorkspaceActivities(workspaceId: string, userId: string) {
         )
     : [];
 
+  const actorIds = [
+    ...new Set(
+      rows
+        .map((row) => row.userId)
+        .filter((id): id is string => typeof id === "string" && id.length > 0),
+    ),
+  ];
+  const memberRoles = actorIds.length
+    ? await db
+        .select({
+          userId: workspaceUserTable.userId,
+          role: workspaceUserTable.role,
+        })
+        .from(workspaceUserTable)
+        .where(
+          and(
+            eq(workspaceUserTable.workspaceId, workspaceId),
+            inArray(workspaceUserTable.userId, actorIds),
+          ),
+        )
+    : [];
+  const roleByUserId = new Map<string, string>();
+  for (const member of memberRoles) {
+    if (!roleByUserId.has(member.userId)) {
+      roleByUserId.set(member.userId, member.role);
+    }
+  }
+
   const activities = rows.map(({ content, externalSource, ...row }) => {
     const data =
       row.type === "status_changed" ? statusData(row.eventData) : null;
@@ -113,6 +142,7 @@ async function getWorkspaceActivities(workspaceId: string, userId: string) {
     };
     return {
       ...row,
+      userRole: row.userId ? (roleByUserId.get(row.userId) ?? null) : null,
       externalUserName: externalActivityName({ ...row, externalSource }),
       eventData: data
         ? {

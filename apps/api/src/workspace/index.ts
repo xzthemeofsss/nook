@@ -6,28 +6,42 @@ import {
   jsonResponse,
 } from "../openapi";
 import { listWorkspaceProjectAccess } from "../project-access/list-workspace-project-access";
+import { isInstanceAdmin } from "../utils/is-instance-admin";
 import {
   requireApiKeyScope,
   requireWorkspacePermission,
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import createWorkspaceAgentCtrl from "./controllers/create-workspace-agent";
+import createWorkspaceAgentApiKeyCtrl from "./controllers/create-workspace-agent-api-key";
 import getMyCapabilitiesCtrl from "./controllers/get-my-capabilities";
 import getMyProjectAccessCtrl from "./controllers/get-my-project-access";
 import getWorkspaceCtrl from "./controllers/get-workspace";
 import getWorkspaceMembersCtrl from "./controllers/get-workspace-members";
+import listWorkspaceAgentApiKeysCtrl from "./controllers/list-workspace-agent-api-keys";
 import listWorkspacesCtrl from "./controllers/list-workspaces";
+import revokeWorkspaceAgentApiKeyCtrl from "./controllers/revoke-workspace-agent-api-key";
 import updateMemberProjectAccessCtrl from "./controllers/update-member-project-access";
+import updateWorkspaceAgentCtrl from "./controllers/update-workspace-agent";
 import {
+  createdWorkspaceAgentApiKeySchema,
   memberProjectAccessListSchema,
   memberProjectAccessSchema,
+  revokedWorkspaceAgentApiKeySchema,
+  workspaceAgentApiKeyListSchema,
   workspaceCapabilitiesSchema,
   workspaceListSchema,
   workspaceMemberListSchema,
+  workspaceMemberSchema,
   workspaceSchema,
 } from "./response";
 import {
+  createWorkspaceAgentApiKeyBody,
+  createWorkspaceAgentBody,
   updateMemberProjectAccessBody,
+  updateWorkspaceAgentBody,
+  workspaceAgentApiKeyParam,
   workspaceIdParam,
   workspaceMemberParam,
   workspaceMembersQuery,
@@ -182,6 +196,150 @@ const updateMemberProjectAccessRoute = createRoute({
   },
 });
 
+const createWorkspaceAgentRoute = createRoute({
+  method: "post",
+  operationId: "createWorkspaceAgent",
+  path: "/{workspaceId}/agents",
+  tags: ["Workspaces"],
+  summary: "Create workspace agent",
+  description:
+    "Create a dedicated agent identity in this workspace with the built-in agent role. Optionally limit it to selected projects.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["create"] }),
+  ] as const,
+  request: {
+    params: workspaceIdParam,
+    body: {
+      required: true,
+      content: {
+        "application/json": { schema: createWorkspaceAgentBody },
+      },
+    },
+  },
+  responses: {
+    201: jsonResponse("The created workspace agent", workspaceMemberSchema),
+    400: errorResponse(
+      "Invalid body, or a selected project is not in this workspace",
+    ),
+    403: errorResponse(
+      "Missing member:create permission, or granting access to a project you can't access",
+    ),
+    404: errorResponse("Workspace not found"),
+  },
+});
+
+const updateWorkspaceAgentRoute = createRoute({
+  method: "patch",
+  operationId: "updateWorkspaceAgent",
+  path: "/{workspaceId}/agents/{userId}",
+  tags: ["Workspaces"],
+  summary: "Rename workspace agent",
+  description: "Update the display name of a dedicated workspace agent.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["update"] }),
+  ] as const,
+  request: {
+    params: workspaceMemberParam,
+    body: {
+      required: true,
+      content: {
+        "application/json": { schema: updateWorkspaceAgentBody },
+      },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated workspace agent", workspaceMemberSchema),
+    400: errorResponse("Invalid body, or target member is not an agent"),
+    403: errorResponse("Missing member:update permission"),
+    404: errorResponse("Workspace or agent not found"),
+  },
+});
+
+const listWorkspaceAgentApiKeysRoute = createRoute({
+  method: "get",
+  operationId: "listWorkspaceAgentApiKeys",
+  path: "/{workspaceId}/agents/{userId}/api-keys",
+  tags: ["Workspaces"],
+  summary: "List workspace agent API keys",
+  description:
+    "List API key metadata for a dedicated workspace agent. Key secrets and hashes are never returned.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["update"] }),
+  ] as const,
+  request: { params: workspaceMemberParam },
+  responses: {
+    200: jsonResponse(
+      "API keys belonging to the workspace agent",
+      workspaceAgentApiKeyListSchema,
+    ),
+    400: errorResponse("Target member is not a workspace agent"),
+    403: errorResponse(
+      "Missing member:update permission, or agent belongs to multiple workspaces",
+    ),
+    404: errorResponse("Workspace or agent not found"),
+  },
+});
+
+const createWorkspaceAgentApiKeyRoute = createRoute({
+  method: "post",
+  operationId: "createWorkspaceAgentApiKey",
+  path: "/{workspaceId}/agents/{userId}/api-keys",
+  tags: ["Workspaces"],
+  summary: "Create workspace agent API key",
+  description:
+    "Issue a new API key authenticating as this workspace agent. The plaintext key is returned only once.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["update"] }),
+  ] as const,
+  request: {
+    params: workspaceMemberParam,
+    body: {
+      required: true,
+      content: {
+        "application/json": { schema: createWorkspaceAgentApiKeyBody },
+      },
+    },
+  },
+  responses: {
+    201: jsonResponse(
+      "The created workspace agent API key",
+      createdWorkspaceAgentApiKeySchema,
+    ),
+    400: errorResponse("Invalid body, or target member is not an agent"),
+    403: errorResponse(
+      "Missing member:update permission, or agent belongs to multiple workspaces",
+    ),
+    404: errorResponse("Workspace or agent not found"),
+  },
+});
+
+const revokeWorkspaceAgentApiKeyRoute = createRoute({
+  method: "delete",
+  operationId: "revokeWorkspaceAgentApiKey",
+  path: "/{workspaceId}/agents/{userId}/api-keys/{apiKeyId}",
+  tags: ["Workspaces"],
+  summary: "Revoke workspace agent API key",
+  description:
+    "Revoke an API key belonging to a workspace agent and close its active WebSocket connections.",
+  middleware: [
+    workspaceAccess.fromParam("workspaceId"),
+    requireWorkspacePermission({ member: ["update"] }),
+  ] as const,
+  request: { params: workspaceAgentApiKeyParam },
+  responses: {
+    200: jsonResponse("Revocation result", revokedWorkspaceAgentApiKeySchema),
+    400: errorResponse("Target member is not a workspace agent"),
+    403: errorResponse(
+      "Missing member:update permission, or agent belongs to multiple workspaces",
+    ),
+    404: errorResponse("Workspace, agent, or API key not found"),
+  },
+});
+
 const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listWorkspacesRoute, async (c) =>
     c.json(await listWorkspacesCtrl(c.get("userId")), 200),
@@ -227,6 +385,69 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
         userId,
         projectAccess: body.projectAccess,
         projectIds: body.projectIds,
+      }),
+      200,
+    );
+  })
+  .openapi(createWorkspaceAgentRoute, async (c) => {
+    const body = c.req.valid("json");
+    return c.json(
+      await createWorkspaceAgentCtrl({
+        workspaceId: c.get("workspaceId"),
+        actorId: c.get("userId"),
+        name: body.name,
+        projectAccess: body.projectAccess,
+        projectIds: body.projectIds,
+      }),
+      201,
+    );
+  })
+  .openapi(updateWorkspaceAgentRoute, async (c) => {
+    const { userId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    return c.json(
+      await updateWorkspaceAgentCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId,
+        name: body.name,
+        allowMultiWorkspace: await isInstanceAdmin(c),
+      }),
+      200,
+    );
+  })
+  .openapi(listWorkspaceAgentApiKeysRoute, async (c) => {
+    const { userId } = c.req.valid("param");
+    return c.json(
+      await listWorkspaceAgentApiKeysCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId,
+        allowMultiWorkspace: await isInstanceAdmin(c),
+      }),
+      200,
+    );
+  })
+  .openapi(createWorkspaceAgentApiKeyRoute, async (c) => {
+    const { userId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    return c.json(
+      await createWorkspaceAgentApiKeyCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId,
+        name: body.name,
+        expiresIn: body.expiresIn,
+        allowMultiWorkspace: await isInstanceAdmin(c),
+      }),
+      201,
+    );
+  })
+  .openapi(revokeWorkspaceAgentApiKeyRoute, async (c) => {
+    const { userId, apiKeyId } = c.req.valid("param");
+    return c.json(
+      await revokeWorkspaceAgentApiKeyCtrl({
+        workspaceId: c.get("workspaceId"),
+        userId,
+        apiKeyId,
+        allowMultiWorkspace: await isInstanceAdmin(c),
       }),
       200,
     );

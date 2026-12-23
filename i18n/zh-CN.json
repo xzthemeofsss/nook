@@ -944,6 +944,7 @@
 			"defaultRoleDescriptions": {
 				"viewer": "可以查看任务并发表评论。",
 				"member": "可以创建并管理任务和项目。",
+				"agent": "可以读取项目并创建或更新任务、标签和评论，不具备工作区管理权限。",
 				"admin": "拥有工作区的完全访问权限。"
 			},
 			"resources": {
@@ -4408,12 +4409,51 @@
 			"owner": "所有者",
 			"admin": "管理员",
 			"member": "成员",
+			"agent": "Agent",
 			"viewer": "访客"
 		},
 		"members": {
 			"pageTitle": "成员",
 			"inviteMember": "邀请成员",
+			"createAgent": "创建 Agent",
+			"agentSubtitle": "工作区 Agent",
 			"you": "你"
+		},
+		"createAgentModal": {
+			"title": "创建 Agent",
+			"createdTitle": "Agent 已创建：{{name}}",
+			"description": "在此工作区中创建专属 Agent（默认赋予 Agent 角色），可直接向其指派任务。",
+			"nameLabel": "名称",
+			"namePlaceholder": "例如：T3 Code Agent",
+			"generateApiKeyLabel": "同时生成 API Key",
+			"generateApiKeyDescription": "创建后立即签发一个密钥，方便该 Agent 直接鉴权访问 Nook。",
+			"submit": "创建 Agent",
+			"success": "Agent 已创建",
+			"error": "创建 Agent 失败"
+		},
+		"renameAgentModal": {
+			"title": "重命名 Agent",
+			"submit": "保存",
+			"success": "Agent 名称已更新",
+			"error": "重命名 Agent 失败"
+		},
+		"agentApiKeys": {
+			"title": "API Key · {{name}}",
+			"description": "创建或吊销以此工作区 Agent 身份鉴权的 API Key。",
+			"createdNotice": "请立即复制此 API Key，关闭后将无法再次查看明文。",
+			"nameLabel": "密钥名称",
+			"namePlaceholder": "例如：odo t3 code",
+			"createButton": "生成密钥",
+			"createSuccess": "Agent API Key 已生成",
+			"createError": "生成 Agent API Key 失败",
+			"revokeSuccess": "Agent API Key 已吊销",
+			"revokeError": "吊销 Agent API Key 失败",
+			"loadError": "加载 Agent API Key 失败",
+			"empty": "该 Agent 还没有 API Key。",
+			"unnamedKey": "未命名密钥",
+			"createdAt": "创建于 {{date}}",
+			"lastUsedAt": "最近使用 {{date}}",
+			"revokeAria": "吊销 API Key {{name}}"
 		},
 		"invitations": {
 			"pendingBadge": "待处理",
@@ -4427,6 +4467,7 @@
 			"title": "邀请团队成员",
 			"emailLabel": "邮箱",
 			"emailPlaceholder": "colleague@company.com",
+			"roleLabel": "角色",
 			"sendInvitation": "发送邀请",
 			"success": "邀请已成功发送",
 			"error": "邀请团队成员失败",
@@ -4453,6 +4494,8 @@
 			"cancelDialogTitle": "取消邀请？",
 			"cancelDialogDescription": "确定要取消 {{email}} 的邀请吗？此操作不可撤销。",
 			"removeMember": "移除成员",
+			"renameAgent": "重命名 Agent",
+			"manageAgentApiKeys": "管理 API Key",
 			"cancelInvitation": "取消邀请",
 			"removeSuccess": "团队成员已移除",
 			"removeError": "移除团队成员失败",

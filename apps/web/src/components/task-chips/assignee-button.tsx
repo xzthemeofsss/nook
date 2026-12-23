@@ -9,6 +9,7 @@ type AssigneeButtonProps = {
   workspaceId: string;
   name: string | null | undefined;
   image: string | null | undefined;
+  isAgent?: boolean;
   avatarClassName?: string;
   avatarFallbackClassName?: string;
 };
@@ -18,6 +19,7 @@ export function AssigneeButton({
   workspaceId,
   name,
   image,
+  isAgent,
   avatarClassName,
   avatarFallbackClassName,
 }: AssigneeButtonProps) {
@@ -39,6 +41,7 @@ export function AssigneeButton({
           name={name}
           image={image}
           assigned={Boolean(task.userId)}
+          isAgent={isAgent}
           className={avatarClassName}
           fallbackClassName={avatarFallbackClassName}
         />

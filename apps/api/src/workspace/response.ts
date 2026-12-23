@@ -15,7 +15,7 @@ export const workspaceSchema = z
     createdAt: responseTimestamp,
     role: z.string().nullable().openapi({
       description:
-        "The caller's workspace role: a built-in role (owner, admin, member, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer. Null when an instance admin views a workspace they are not a member of.",
+        "The caller's workspace role: a built-in role (owner, admin, member, agent, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer. Null when an instance admin views a workspace they are not a member of.",
     }),
   })
   .openapi("Workspace");
@@ -30,7 +30,7 @@ export const workspaceMemberSchema = z
     image: z.string().nullable(),
     role: z.string().openapi({
       description:
-        "The member's workspace role: a built-in role (owner, admin, member, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer.",
+        "The member's workspace role: a built-in role (owner, admin, member, agent, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer.",
     }),
   })
   .openapi("WorkspaceMember");
@@ -62,3 +62,42 @@ export const workspaceCapabilitiesSchema = z
     description:
       "Whether the caller's roles (and API key scope, if any) allow each named action in the workspace. Mirrors the checks the API enforces.",
   });
+
+export const workspaceAgentApiKeySchema = z
+  .object({
+    id: z.string(),
+    name: z.string().nullable(),
+    start: z.string().nullable(),
+    enabled: z.boolean(),
+    createdAt: responseTimestamp,
+    lastUsedAt: responseTimestamp.nullable(),
+    expiresAt: responseTimestamp.nullable(),
+  })
+  .openapi("WorkspaceAgentApiKey");
+
+export const workspaceAgentApiKeyListSchema = z
+  .object({
+    apiKeys: z.array(workspaceAgentApiKeySchema),
+  })
+  .openapi("WorkspaceAgentApiKeyList");
+
+export const createdWorkspaceAgentApiKeySchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    start: z.string().nullable(),
+    key: z.string().openapi({
+      description:
+        "Full API key secret. Returned only once at creation time and never stored in plain text.",
+    }),
+    enabled: z.boolean(),
+    createdAt: responseTimestamp,
+    expiresAt: responseTimestamp.nullable(),
+  })
+  .openapi("CreatedWorkspaceAgentApiKey");
+
+export const revokedWorkspaceAgentApiKeySchema = z
+  .object({
+    revoked: z.number().int(),
+  })
+  .openapi("RevokedWorkspaceAgentApiKey");

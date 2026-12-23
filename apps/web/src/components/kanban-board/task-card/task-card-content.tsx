@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import { Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
@@ -204,6 +205,7 @@ function TaskCardContent({
                       workspaceId={workspaceId}
                       name={assignee?.user?.name ?? task.assigneeName}
                       image={assignee?.user?.image}
+                      isAgent={isAgentRole(assignee?.role)}
                       avatarFallbackClassName={cn(
                         isTaskSelected && "bg-avatar-selected",
                         taskIsCompleted &&

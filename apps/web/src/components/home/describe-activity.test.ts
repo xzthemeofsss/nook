@@ -15,6 +15,7 @@ function activity(overrides: Partial<WorkspaceActivity>): WorkspaceActivity {
     userId: "user-1",
     userName: "Mira",
     userImage: null,
+    userRole: null,
     externalUserName: null,
     externalUserAvatar: null,
     taskId: "task-1",

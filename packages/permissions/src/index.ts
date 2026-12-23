@@ -32,6 +32,26 @@ export const member = ac.newRole({
   workspace: ["read"],
 });
 
+export const AGENT_ROLE_NAME = "agent" as const;
+export const AGENT_EMAIL_DOMAIN = "agent.kaneo.invalid" as const;
+
+export function buildAgentEmail(id: string): string {
+  return `agent-${id}@${AGENT_EMAIL_DOMAIN}`;
+}
+
+export function isAgentEmail(email: string | null | undefined): boolean {
+  if (typeof email !== "string") return false;
+  return email.toLowerCase().endsWith(`@${AGENT_EMAIL_DOMAIN}`);
+}
+
+export const agent = ac.newRole({
+  ...memberAc.statements,
+  project: ["read"],
+  task: ["create", "read", "update"],
+  label: ["create", "read", "update"],
+  workspace: ["read"],
+});
+
 export const admin = ac.newRole({
   ...adminAc.statements,
   project: ["create", "read", "update", "delete", "share"],
@@ -48,16 +68,26 @@ export const owner = ac.newRole({
   workspace: ["read", "update", "delete", "manage_settings"],
 });
 
-export const builtInRoles = { viewer, member, admin, owner } as const;
+export const builtInRoles = { viewer, member, agent, admin, owner } as const;
 
 export type BuiltInRoleName = keyof typeof builtInRoles;
+
+export function isAgentRole(role: string | null | undefined): boolean {
+  if (typeof role !== "string") return false;
+  return role.split(",").some((token) => token.trim() === AGENT_ROLE_NAME);
+}
 
 // Default-role names that the API seeds per workspace. These ARE editable in
 // the UI (their permissions live as rows in `workspace_role`), but their names
 // are reserved and the rows are auto-created on workspace creation /
 // backfilled at boot. `owner` is intentionally NOT in this list because it
 // stays a true static role on the better-auth side.
-export const DEFAULT_ROLE_NAMES = ["viewer", "member", "admin"] as const;
+export const DEFAULT_ROLE_NAMES = [
+  "viewer",
+  "member",
+  "agent",
+  "admin",
+] as const;
 export type DefaultRoleName = (typeof DEFAULT_ROLE_NAMES)[number];
 
 function toMutablePayload(
@@ -80,6 +110,7 @@ export const defaultRolePayloads: Record<
 > = {
   viewer: toMutablePayload(viewer.statements),
   member: toMutablePayload(member.statements),
+  agent: toMutablePayload(agent.statements),
   admin: toMutablePayload(admin.statements),
 };
 

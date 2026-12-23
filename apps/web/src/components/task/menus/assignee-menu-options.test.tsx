@@ -29,4 +29,31 @@ describe("assigneeMenuOptions", () => {
   it("marks nothing when the selection is mixed", () => {
     expect(selectedValues(undefined)).toEqual([]);
   });
+
+  it("tags agent members with the agent hint", () => {
+    const options = assigneeMenuOptions(
+      [
+        {
+          id: "user-1",
+          name: "John Doe",
+          email: null,
+          image: null,
+          role: "member",
+        },
+        {
+          id: "agent-1",
+          name: "T3 Code",
+          email: null,
+          image: null,
+          role: "agent",
+        },
+      ],
+      null,
+      "Unassigned",
+      "Agent",
+    );
+
+    expect(options[1]?.hint).toBeUndefined();
+    expect(options[2]?.hint).toBe("Agent");
+  });
 });

@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UserPlus } from "lucide-react";
+import { Bot, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import CreateAgentModal from "@/components/team/create-agent-modal";
 import InviteTeamMemberModal from "@/components/team/invite-team-member-modal";
 import MembersTable from "@/components/team/members-table";
 import { Button } from "@/components/ui/button";
@@ -20,9 +21,11 @@ function RouteComponent() {
   const { t } = useTranslation();
   const { workspaceId } = Route.useParams();
   const { data: workspace } = useGetFullWorkspace({ workspaceId });
-  const { canInviteUsers } = useWorkspacePermission();
+  const { canInviteUsers, canCreateMembers } = useWorkspacePermission();
   const canInvite = Boolean(canInviteUsers());
+  const canCreateAgent = Boolean(canCreateMembers());
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [isCreateAgentOpen, setIsCreateAgentOpen] = useState(false);
 
   return (
     <>
@@ -30,16 +33,31 @@ function RouteComponent() {
       <WorkspaceLayout
         title={t("team:members.pageTitle")}
         headerActions={
-          canInvite ? (
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => setIsInviteOpen(true)}
-              className="gap-1"
-            >
-              <UserPlus className="w-3 h-3" />
-              {t("team:members.inviteMember")}
-            </Button>
+          canInvite || canCreateAgent ? (
+            <div className="flex items-center gap-1.5">
+              {canCreateAgent ? (
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setIsCreateAgentOpen(true)}
+                  className="gap-1"
+                >
+                  <Bot className="w-3 h-3" />
+                  {t("team:members.createAgent")}
+                </Button>
+              ) : null}
+              {canInvite ? (
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setIsInviteOpen(true)}
+                  className="gap-1"
+                >
+                  <UserPlus className="w-3 h-3" />
+                  {t("team:members.inviteMember")}
+                </Button>
+              ) : null}
+            </div>
           ) : null
         }
       >
@@ -47,6 +65,12 @@ function RouteComponent() {
           workspaceId={workspaceId}
           users={workspace?.members ?? []}
           invitations={workspace?.invitations ?? []}
+        />
+
+        <CreateAgentModal
+          workspaceId={workspaceId}
+          open={isCreateAgentOpen}
+          onClose={() => setIsCreateAgentOpen(false)}
         />
 
         <InviteTeamMemberModal

@@ -1,5 +1,8 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { Link } from "@tanstack/react-router";
+import { Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AgentBadge } from "@/components/team/agent-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { WorkspaceActivity } from "@/fetchers/activity/get-workspace-activities";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
@@ -20,6 +23,7 @@ export function ActivityFeedItem({
     activity.userName ||
     activity.externalUserName ||
     t("common:people.someone");
+  const actorIsAgent = isAgentRole(activity.userRole);
 
   return (
     <li className="flex gap-2.5">
@@ -28,13 +32,26 @@ export function ActivityFeedItem({
           src={activity.userImage ?? activity.externalUserAvatar ?? ""}
           alt=""
         />
-        <AvatarFallback className="border border-border/30 font-medium text-[10px]">
-          {getInitials(actorName)}
+        <AvatarFallback
+          className={
+            actorIsAgent
+              ? "border border-violet-500/30 bg-violet-500/15 text-violet-700 dark:text-violet-300"
+              : "border border-border/30 font-medium text-[10px]"
+          }
+        >
+          {actorIsAgent ? (
+            <Bot className="size-3.5" aria-hidden="true" />
+          ) : (
+            getInitials(actorName)
+          )}
         </AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-[13px] text-muted-foreground leading-[18px]">
-          <span className="font-medium text-foreground">{actorName}</span>{" "}
+          <span className="inline-flex items-center gap-1.5 align-baseline font-medium text-foreground">
+            <span>{actorName}</span>
+            {actorIsAgent ? <AgentBadge size="xs" /> : null}
+          </span>{" "}
           {describeActivity(activity, t)}
         </p>
         {activity.type === "comment" && activity.excerpt && (

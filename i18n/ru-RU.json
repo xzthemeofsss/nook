@@ -1385,7 +1385,8 @@
 			"defaultRoleDescriptions": {
 				"viewer": "Может просматривать задачи и оставлять комментарии.",
 				"member": "Может создавать задачи и проекты и управлять ими.",
-				"admin": "Имеет полный доступ к рабочей области."
+				"admin": "Имеет полный доступ к рабочей области.",
+				"agent": "Can read projects and create or update tasks, labels, and comments without workspace admin access."
 			},
 			"resources": {
 				"project": "Проекты",
@@ -4618,12 +4619,15 @@
 			"owner": "Владелец",
 			"admin": "Администратор",
 			"member": "Участник",
-			"viewer": "Наблюдатель"
+			"viewer": "Наблюдатель",
+			"agent": "Agent"
 		},
 		"members": {
 			"pageTitle": "Участники",
 			"inviteMember": "Пригласить участника",
-			"you": "Вы"
+			"you": "Вы",
+			"agentSubtitle": "Workspace agent",
+			"createAgent": "Create agent"
 		},
 		"invitations": {
 			"linkLabel": "Ссылка для приглашения",
@@ -4642,7 +4646,8 @@
 			"error": "Не удалось пригласить участника команды",
 			"createdTitle": "Приглашение создано",
 			"shareLinkDescription": "Поделитесь этой ссылкой с {{email}}, чтобы этот пользователь мог присоединиться к рабочей области.",
-			"done": "Готово"
+			"done": "Готово",
+			"roleLabel": "Role"
 		},
 		"membersTable": {
 			"emptyTitle": "Участников команды пока нет",
@@ -4669,7 +4674,9 @@
 			"cancelInviteError": "Не удалось отменить приглашение",
 			"ariaInvitationActions": "Действия с приглашением",
 			"roleUpdateSuccess": "Роль обновлена",
-			"roleUpdateError": "Не удалось обновить роль"
+			"roleUpdateError": "Не удалось обновить роль",
+			"manageAgentApiKeys": "API keys",
+			"renameAgent": "Rename agent"
 		},
 		"projectAccess": {
 			"allProjects": "Все проекты",
@@ -4693,6 +4700,42 @@
 			"updateSuccess": "Доступ к проектам обновлён",
 			"archived": "В архиве",
 			"allProjectsUnavailable": "Ваш собственный доступ ограничен, поэтому вы можете открыть доступ только к выбранным проектам."
+		},
+		"createAgentModal": {
+			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"error": "Failed to create agent",
+			"nameLabel": "Name",
+			"namePlaceholder": "e.g. T3 Code Agent",
+			"submit": "Create Agent",
+			"success": "Agent created",
+			"title": "Create Agent",
+			"createdTitle": "Agent created: {{name}}",
+			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
+			"generateApiKeyLabel": "Generate API key"
+		},
+		"agentApiKeys": {
+			"createButton": "Create key",
+			"createdAt": "Created {{date}}",
+			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
+			"createError": "Failed to create agent API key",
+			"createSuccess": "Agent API key created",
+			"description": "Create and revoke API keys that authenticate as this workspace agent.",
+			"empty": "No API keys for this agent yet.",
+			"lastUsedAt": "Last used {{date}}",
+			"loadError": "Failed to load agent API keys",
+			"nameLabel": "Key name",
+			"namePlaceholder": "e.g. odo t3 code",
+			"revokeAria": "Revoke API key {{name}}",
+			"revokeError": "Failed to revoke agent API key",
+			"revokeSuccess": "Agent API key revoked",
+			"title": "API keys · {{name}}",
+			"unnamedKey": "Unnamed key"
+		},
+		"renameAgentModal": {
+			"error": "Failed to rename agent",
+			"submit": "Save",
+			"success": "Agent renamed",
+			"title": "Rename Agent"
 		}
 	},
 	"publicProject": {

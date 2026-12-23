@@ -27,4 +27,15 @@ describe("getOwnershipCandidates", () => {
       getOwnershipCandidates([members[0]], "u1").eligibleNewOwners,
     ).toEqual([]);
   });
+
+  it("never offers agent members as ownership candidates", () => {
+    const result = getOwnershipCandidates(
+      [...members, { id: "m4", role: "agent", userId: "u4" }],
+      "u1",
+    );
+    expect(result.eligibleNewOwners.map((member) => member.id)).toEqual([
+      "m2",
+      "m3",
+    ]);
+  });
 });

@@ -48,6 +48,7 @@ export const workspaceActivityListSchema = z.array(
       userId: z.string().nullable(),
       userName: z.string().nullable(),
       userImage: z.string().nullable(),
+      userRole: z.string().nullable(),
       externalUserName: z.string().nullable(),
       externalUserAvatar: z.string().nullable(),
       taskId: z.string(),

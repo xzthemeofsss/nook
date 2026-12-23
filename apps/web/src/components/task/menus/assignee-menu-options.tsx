@@ -1,19 +1,21 @@
+import { isAgentRole } from "@kaneo/permissions";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
 import { UnassignedAvatar } from "@/components/common/unassigned-avatar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getInitials } from "@/lib/get-initials";
+import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
 
 type AssignableMember = {
   id: string;
   name?: string | null;
   email?: string | null;
   image?: string | null;
+  role?: string | null;
 };
 
 export function assigneeMenuOptions(
   members: AssignableMember[],
   current: string | null | undefined,
   unassignedLabel: string,
+  agentLabel = "Agent",
 ): OptionMenuItem[] {
   return [
     {
@@ -22,18 +24,23 @@ export function assigneeMenuOptions(
       icon: <UnassignedAvatar className="size-4 text-[8px]" />,
       selected: current !== undefined && !current,
     },
-    ...members.map((member) => ({
-      value: member.id,
-      label: member.name || member.email || "",
-      icon: (
-        <Avatar className="size-4">
-          <AvatarImage src={member.image ?? ""} alt="" />
-          <AvatarFallback className="text-[8px]">
-            {getInitials(member.name)}
-          </AvatarFallback>
-        </Avatar>
-      ),
-      selected: member.id === current,
-    })),
+    ...members.map((member) => {
+      const memberIsAgent = isAgentRole(member.role);
+      return {
+        value: member.id,
+        label: member.name || member.email || "",
+        icon: (
+          <AssigneeAvatar
+            name={member.name}
+            image={member.image}
+            assigned
+            isAgent={memberIsAgent}
+            className="size-4"
+          />
+        ),
+        hint: memberIsAgent ? agentLabel : undefined,
+        selected: member.id === current,
+      };
+    }),
   ];
 }

@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
@@ -24,6 +25,11 @@ async function transferWorkspaceOwnership(
     const target = members.find((candidate) => candidate.userId === userId);
     if (!target) {
       throw new HTTPException(404, { message: "Member not found" });
+    }
+    if (isAgentRole(target.role)) {
+      throw new HTTPException(400, {
+        message: "Workspace ownership cannot be transferred to an agent",
+      });
     }
     const otherOwners = members
       .filter((candidate) => isOwnerRole(candidate.role))

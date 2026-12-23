@@ -1,6 +1,8 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { Calendar, CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
+import { AgentBadge } from "@/components/team/agent-badge";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
@@ -92,6 +94,7 @@ export function PropertiesRail({
                 name={assignee?.user?.name || task.assigneeName}
                 image={assignee?.user?.image}
                 assigned={Boolean(task.userId)}
+                isAgent={isAgentRole(assignee?.role)}
               />
               <span
                 className={cn(
@@ -103,6 +106,7 @@ export function PropertiesRail({
                   task.assigneeName ||
                   t("tasks:popover.assignee.unassigned")}
               </span>
+              {isAgentRole(assignee?.role) ? <AgentBadge size="xs" /> : null}
             </PropertyValue>
           </TaskAssigneePopover>
         </PropertyRow>

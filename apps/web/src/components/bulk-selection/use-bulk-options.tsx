@@ -1,8 +1,8 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
 import { getColumnIcon } from "@/lib/column";
-import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
@@ -26,18 +26,23 @@ export function useBulkOptions(actions: BulkActions) {
       label: getPriorityLabel(priority),
       icon: getPriorityIcon(priority),
     }));
-    const memberOptions: OptionMenuItem[] = members.map((member) => ({
-      value: member.id,
-      label: member.name || t("common:people.someone"),
-      icon: (
-        <Avatar className="size-4">
-          <AvatarImage src={member.image ?? ""} alt="" />
-          <AvatarFallback className="text-[8px]">
-            {getInitials(member.name)}
-          </AvatarFallback>
-        </Avatar>
-      ),
-    }));
+    const memberOptions: OptionMenuItem[] = members.map((member) => {
+      const memberIsAgent = isAgentRole(member.role);
+      return {
+        value: member.id,
+        label: member.name || t("common:people.someone"),
+        icon: (
+          <AssigneeAvatar
+            name={member.name}
+            image={member.image}
+            assigned
+            isAgent={memberIsAgent}
+            className="size-4"
+          />
+        ),
+        hint: memberIsAgent ? t("team:roles.agent") : undefined,
+      };
+    });
     const labelOptions: OptionMenuItem[] = labels.map((label) => ({
       value: label.id,
       label: label.name,

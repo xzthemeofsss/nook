@@ -1,3 +1,4 @@
+import { isAgentEmail, isAgentRole } from "@kaneo/permissions";
 import { CrownIcon, ShieldIcon, UserMinusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DirectoryAvatar } from "@/components/admin/directory/directory-avatar";
@@ -6,6 +7,7 @@ import {
   type RowAction,
   RowActionsMenu,
 } from "@/components/settings/row-actions-menu";
+import { AgentBadge } from "@/components/team/agent-badge";
 import type { ProjectAccessValue } from "@/components/team/project-access/project-access-value";
 import { Badge } from "@/components/ui/badge";
 import type { AdminWorkspaceMember } from "@/fetchers/admin/workspace-types";
@@ -42,17 +44,23 @@ function WorkspaceMemberRow({
 }: Props) {
   const { t } = useTranslation();
   const isOwner = isWorkspaceOwnerRole(member.role);
+  const isAgent = isAgentRole(member.role);
+  const hideSyntheticEmail = isAgentEmail(member.email);
   const name = member.name || member.email;
   const actions: RowAction[] =
     isOnlyOwner || !canManage
       ? []
       : [
-          {
-            id: "make-owner",
-            label: t("settings:adminWorkspaces.members.makeOwner"),
-            icon: CrownIcon,
-            onSelect: onMakeOwner,
-          },
+          ...(!isAgent
+            ? [
+                {
+                  id: "make-owner",
+                  label: t("settings:adminWorkspaces.members.makeOwner"),
+                  icon: CrownIcon,
+                  onSelect: onMakeOwner,
+                },
+              ]
+            : []),
           {
             id: "remove",
             label: t("settings:adminWorkspaces.members.remove"),
@@ -71,9 +79,16 @@ function WorkspaceMemberRow({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <DirectoryAvatar name={name} image={member.image} />
           <div className="min-w-0">
-            <span className="block truncate text-sm font-medium">{name}</span>
+            <div className="flex items-center gap-1.5">
+              <span className="block truncate text-sm font-medium">{name}</span>
+              {isAgent ? <AgentBadge size="xs" /> : null}
+            </div>
             <span className="block truncate text-xs text-muted-foreground">
-              {member.email}
+              {hideSyntheticEmail
+                ? t("team:members.agentSubtitle", {
+                    defaultValue: "Workspace agent",
+                  })
+                : member.email}
             </span>
           </div>
         </div>

@@ -283,6 +283,7 @@ export type WorkspaceActivity = {
   userId?: string | null;
   userName?: string | null;
   userImage?: string | null;
+  userRole?: string | null;
   externalUserName?: string | null;
   taskId: string;
   taskTitle: string;

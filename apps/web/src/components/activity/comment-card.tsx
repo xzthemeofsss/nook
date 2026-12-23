@@ -1,5 +1,7 @@
+import { isAgentEmail } from "@kaneo/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Bot,
   ExternalLink,
   FolderGit,
   Pencil,
@@ -13,6 +15,7 @@ import { GithubIcon } from "@/components/icons/github-icon";
 import { GitlabIcon } from "@/components/icons/gitlab-icon";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { ConfirmDialog } from "@/components/settings/confirm-dialog";
+import { AgentBadge } from "@/components/team/agent-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,6 +57,7 @@ type CommentCardProps = {
     name?: string | null;
     email?: string | null;
     image?: string | null;
+    isAgent?: boolean;
   } | null;
   createdAt: string;
   importedBy?: string;
@@ -82,6 +86,8 @@ export default function CommentCard({
   const queryClient = useQueryClient();
 
   const canEdit = currentUser?.id === user?.id;
+  const isAgent = Boolean(user?.isAgent);
+  const showUserEmail = Boolean(user?.email && !isAgentEmail(user.email));
   const forge = forgeOf(externalSource);
   const sourceName = forge
     ? forge.name
@@ -172,32 +178,62 @@ export default function CommentCard({
               <div className="flex cursor-pointer items-center gap-2">
                 <Avatar className="size-5">
                   <AvatarImage src={user?.image ?? ""} alt={user?.name || ""} />
-                  <AvatarFallback className="bg-muted font-semibold text-[9px]">
-                    {getInitials(user?.name)}
+                  <AvatarFallback
+                    className={
+                      isAgent
+                        ? "border border-violet-500/30 bg-violet-500/15 text-violet-700 dark:text-violet-300"
+                        : "bg-muted font-semibold text-[9px]"
+                    }
+                  >
+                    {isAgent ? (
+                      <Bot className="size-3" aria-hidden="true" />
+                    ) : (
+                      getInitials(user?.name)
+                    )}
                   </AvatarFallback>
                 </Avatar>
                 <span className="font-medium text-[13px] text-foreground transition-colors hover:text-foreground/80">
                   {user?.name}
                 </span>
+                {isAgent ? <AgentBadge size="xs" /> : null}
               </div>
             </HoverCardTrigger>
             <HoverCardContent className="w-64 p-3">
               <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={user?.image ?? ""} alt={user?.name || ""} />
-                  <AvatarFallback className="bg-muted text-xs font-medium">
-                    {getInitials(user?.name)}
+                  <AvatarFallback
+                    className={
+                      isAgent
+                        ? "border border-violet-500/30 bg-violet-500/15 text-violet-700 dark:text-violet-300"
+                        : "bg-muted text-xs font-medium"
+                    }
+                  >
+                    {isAgent ? (
+                      <Bot className="size-5" aria-hidden="true" />
+                    ) : (
+                      getInitials(user?.name)
+                    )}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground leading-none">
-                    {user?.name}
-                  </p>
-                  {user?.email && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {user.email}
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-medium text-foreground leading-none">
+                      {user?.name}
                     </p>
-                  )}
+                    {isAgent ? <AgentBadge size="xs" /> : null}
+                  </div>
+                  {showUserEmail ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {user?.email}
+                    </p>
+                  ) : isAgent ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {t("team:members.agentSubtitle", {
+                        defaultValue: "Workspace agent",
+                      })}
+                    </p>
+                  ) : null}
                   {forge && (
                     <div className="mt-1.5 flex items-center gap-1">
                       <forge.Icon className="size-3 text-muted-foreground" />

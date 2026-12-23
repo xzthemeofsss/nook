@@ -521,7 +521,7 @@ export function organizationRoutes(registry: OpenAPIHono["openAPIRegistry"]) {
               }),
               role: z.union([z.string(), z.array(z.string())]).openapi({
                 description:
-                  'The role(s) to assign to the user. It can be `admin`, `member`, owner. Eg: "member"',
+                  'The role(s) to assign to the user. Built-in roles include `owner`, `admin`, `member`, `agent`, and `viewer`, or any custom workspace role. Eg: "member"',
               }),
               organizationId: z.string().optional().openapi({
                 description: "The organization ID to invite the user to",

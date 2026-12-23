@@ -1,3 +1,4 @@
+import { isAgentRole } from "@kaneo/permissions";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRightFromSquare,
@@ -36,6 +37,7 @@ type SubtaskRowProps = {
   canConvertToProject?: boolean;
   selectionRadius: string;
   assignee: {
+    role?: string | null;
     user?: { image?: string | null; name?: string | null } | null;
   } | null;
   onToggleComplete: () => void;
@@ -170,6 +172,7 @@ export default function SubtaskRow({
                 workspaceId={workspaceId}
                 name={assignee?.user?.name ?? task.assigneeName}
                 image={assignee?.user?.image}
+                isAgent={isAgentRole(assignee?.role)}
               />
             }
             action={

@@ -5499,11 +5499,14 @@
 								"member": {
 									"type": "string"
 								},
+								"agent": {
+									"type": "string"
+								},
 								"admin": {
 									"type": "string"
 								}
 							},
-							"required": ["viewer", "member", "admin"]
+							"required": ["viewer", "member", "agent", "admin"]
 						},
 						"resources": {
 							"type": "object",
@@ -18373,11 +18376,14 @@
 						"member": {
 							"type": "string"
 						},
+						"agent": {
+							"type": "string"
+						},
 						"viewer": {
 							"type": "string"
 						}
 					},
-					"required": ["owner", "admin", "member", "viewer"]
+					"required": ["owner", "admin", "member", "agent", "viewer"]
 				},
 				"members": {
 					"type": "object",
@@ -18389,11 +18395,162 @@
 						"inviteMember": {
 							"type": "string"
 						},
+						"createAgent": {
+							"type": "string"
+						},
+						"agentSubtitle": {
+							"type": "string"
+						},
 						"you": {
 							"type": "string"
 						}
 					},
-					"required": ["pageTitle", "inviteMember", "you"]
+					"required": [
+						"pageTitle",
+						"inviteMember",
+						"createAgent",
+						"agentSubtitle",
+						"you"
+					]
+				},
+				"createAgentModal": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"createdTitle": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"nameLabel": {
+							"type": "string"
+						},
+						"namePlaceholder": {
+							"type": "string"
+						},
+						"generateApiKeyLabel": {
+							"type": "string"
+						},
+						"generateApiKeyDescription": {
+							"type": "string"
+						},
+						"submit": {
+							"type": "string"
+						},
+						"success": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"createdTitle",
+						"description",
+						"nameLabel",
+						"namePlaceholder",
+						"generateApiKeyLabel",
+						"generateApiKeyDescription",
+						"submit",
+						"success",
+						"error"
+					]
+				},
+				"renameAgentModal": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"submit": {
+							"type": "string"
+						},
+						"success": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						}
+					},
+					"required": ["title", "submit", "success", "error"]
+				},
+				"agentApiKeys": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"createdNotice": {
+							"type": "string"
+						},
+						"nameLabel": {
+							"type": "string"
+						},
+						"namePlaceholder": {
+							"type": "string"
+						},
+						"createButton": {
+							"type": "string"
+						},
+						"createSuccess": {
+							"type": "string"
+						},
+						"createError": {
+							"type": "string"
+						},
+						"revokeSuccess": {
+							"type": "string"
+						},
+						"revokeError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"unnamedKey": {
+							"type": "string"
+						},
+						"createdAt": {
+							"type": "string"
+						},
+						"lastUsedAt": {
+							"type": "string"
+						},
+						"revokeAria": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"description",
+						"createdNotice",
+						"nameLabel",
+						"namePlaceholder",
+						"createButton",
+						"createSuccess",
+						"createError",
+						"revokeSuccess",
+						"revokeError",
+						"loadError",
+						"empty",
+						"unnamedKey",
+						"createdAt",
+						"lastUsedAt",
+						"revokeAria"
+					]
 				},
 				"invitations": {
 					"type": "object",
@@ -18440,6 +18597,9 @@
 						"emailPlaceholder": {
 							"type": "string"
 						},
+						"roleLabel": {
+							"type": "string"
+						},
 						"sendInvitation": {
 							"type": "string"
 						},
@@ -18463,6 +18623,7 @@
 						"title",
 						"emailLabel",
 						"emailPlaceholder",
+						"roleLabel",
 						"sendInvitation",
 						"success",
 						"error",
@@ -18530,6 +18691,12 @@
 						"removeMember": {
 							"type": "string"
 						},
+						"renameAgent": {
+							"type": "string"
+						},
+						"manageAgentApiKeys": {
+							"type": "string"
+						},
 						"cancelInvitation": {
 							"type": "string"
 						},
@@ -18565,6 +18732,8 @@
 						"cancelDialogTitle",
 						"cancelDialogDescription",
 						"removeMember",
+						"renameAgent",
+						"manageAgentApiKeys",
 						"cancelInvitation",
 						"removeSuccess",
 						"removeError",
@@ -18672,6 +18841,9 @@
 			"required": [
 				"roles",
 				"members",
+				"createAgentModal",
+				"renameAgentModal",
+				"agentApiKeys",
 				"invitations",
 				"inviteModal",
 				"membersTable",
