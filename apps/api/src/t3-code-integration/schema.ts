@@ -74,6 +74,7 @@ export const createT3CodeTaskLinkBody = z.object({
   runtimeMode: t3RuntimeModeSchema.optional(),
   interactionMode: t3InteractionModeSchema.optional(),
   syncTaskStatus: z.boolean().optional(),
+  syncTaskAssignee: z.boolean().optional(),
 });
 
 export const updateT3CodeTaskLinkBody = z
@@ -91,6 +92,7 @@ export const updateT3CodeTaskLinkBody = z
     runtimeMode: t3RuntimeModeSchema.nullable().optional(),
     interactionMode: t3InteractionModeSchema.nullable().optional(),
     syncTaskStatus: z.boolean().optional(),
+    syncTaskAssignee: z.boolean().optional(),
   })
   .refine((body) => Object.keys(body).length > 0, {
     message: "Provide at least one field to update",
@@ -113,6 +115,7 @@ export const t3CodeWebhookPayloadSchema = z.object({
   model: z.string().trim().max(160).optional(),
   runtimeMode: t3RuntimeModeSchema.optional(),
   interactionMode: t3InteractionModeSchema.optional(),
+  syncTaskAssignee: z.boolean().optional(),
 });
 
 export type CreateT3CodeIntegrationInput = z.infer<

@@ -4715,11 +4715,18 @@
               "string",
               "null"
             ]
+          },
+          "taskAssigneeSyncedTo": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "link",
-          "taskStatusSyncedTo"
+          "taskStatusSyncedTo",
+          "taskAssigneeSyncedTo"
         ]
       },
       "T3CodeDeletedLink": {
@@ -26113,6 +26120,9 @@
                   },
                   "syncTaskStatus": {
                     "type": "boolean"
+                  },
+                  "syncTaskAssignee": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -26313,6 +26323,9 @@
                     ]
                   },
                   "syncTaskStatus": {
+                    "type": "boolean"
+                  },
+                  "syncTaskAssignee": {
                     "type": "boolean"
                   }
                 }

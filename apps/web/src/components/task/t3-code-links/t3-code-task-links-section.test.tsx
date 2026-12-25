@@ -105,6 +105,7 @@ beforeEach(() => {
   mocks.updateMutateAsync.mockResolvedValue({
     link: { ...mocks.links[0], t3Status: "completed" },
     taskStatusSyncedTo: "in-review",
+    taskAssigneeSyncedTo: null,
   });
   mocks.deleteMutateAsync.mockResolvedValue({ id: "link-1" });
 });

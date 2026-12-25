@@ -217,6 +217,7 @@ describe("buildT3CodePrompt and URL builders", () => {
     expect(prompt).toContain(
       "任务描述：\nSupport launching T3 Code from task views.",
     );
+    expect(prompt).toContain("1. 先将任务负责人更新为当前执行的 Agent");
     expect(prompt).toContain(T3_CODE_TASK_EXECUTION_INSTRUCTIONS);
   });
 

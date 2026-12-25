@@ -20,7 +20,7 @@ export function useTaskT3CodeLinks(taskId: string, projectId?: string) {
     enabled: Boolean(taskId),
   });
 
-  const invalidateAfterMutation = async (statusSynced: boolean) => {
+  const invalidateAfterMutation = async (activitySynced: boolean) => {
     const tasks: Promise<unknown>[] = [
       queryClient.invalidateQueries({ queryKey }),
       queryClient.invalidateQueries({ queryKey: ["task", taskId] }),
@@ -30,7 +30,7 @@ export function useTaskT3CodeLinks(taskId: string, projectId?: string) {
         queryClient.invalidateQueries({ queryKey: ["tasks", projectId] }),
       );
     }
-    if (statusSynced && projectId) {
+    if (activitySynced) {
       tasks.push(
         queryClient.invalidateQueries({ queryKey: ["activities", taskId] }),
       );
@@ -42,7 +42,9 @@ export function useTaskT3CodeLinks(taskId: string, projectId?: string) {
     mutationFn: (input: CreateT3CodeTaskLinkInput) =>
       createTaskT3CodeLink(taskId, input),
     onSuccess: (result) =>
-      invalidateAfterMutation(Boolean(result.taskStatusSyncedTo)),
+      invalidateAfterMutation(
+        Boolean(result.taskStatusSyncedTo || result.taskAssigneeSyncedTo),
+      ),
   });
 
   const updateLink = useMutation({
@@ -54,7 +56,9 @@ export function useTaskT3CodeLinks(taskId: string, projectId?: string) {
       data: UpdateT3CodeTaskLinkInput;
     }) => updateTaskT3CodeLink(taskId, linkId, data),
     onSuccess: (result) =>
-      invalidateAfterMutation(Boolean(result.taskStatusSyncedTo)),
+      invalidateAfterMutation(
+        Boolean(result.taskStatusSyncedTo || result.taskAssigneeSyncedTo),
+      ),
   });
 
   const deleteLink = useMutation({

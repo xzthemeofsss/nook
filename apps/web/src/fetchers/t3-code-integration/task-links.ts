@@ -9,6 +9,7 @@ import type {
 export type T3CodeTaskLinkMutationResponse = {
   link: T3CodeTaskLink;
   taskStatusSyncedTo: string | null;
+  taskAssigneeSyncedTo: string | null;
 };
 
 export async function getTaskT3CodeLinks(

@@ -122,6 +122,7 @@ export type CreateT3CodeTaskLinkInput = {
   runtimeMode?: T3RuntimeMode;
   interactionMode?: T3InteractionMode;
   syncTaskStatus?: boolean;
+  syncTaskAssignee?: boolean;
 };
 
 export type UpdateT3CodeTaskLinkInput = {
@@ -138,4 +139,5 @@ export type UpdateT3CodeTaskLinkInput = {
   runtimeMode?: T3RuntimeMode | null;
   interactionMode?: T3InteractionMode | null;
   syncTaskStatus?: boolean;
+  syncTaskAssignee?: boolean;
 };

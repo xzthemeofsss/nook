@@ -8,8 +8,16 @@ import {
   projectTable,
   t3CodeTaskLinkTable,
   taskTable,
+  userTable,
+  workspaceUserTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import {
+  type ResolvedWorkspaceAgent,
+  selectWorkspaceAgentAssignee,
+  shouldSyncT3TaskAssignee,
+  type WorkspaceAgentCandidate,
+} from "../../plugins/t3-code/agent-assignee";
 import {
   buildT3ThreadUrl,
   parseStoredT3CodeConfig,
@@ -20,6 +28,7 @@ import {
   resolveTargetColumnForT3Status,
 } from "../../plugins/t3-code/status-mapping";
 import type { T3CodeConfig, T3ThreadStatus } from "../../plugins/t3-code/types";
+import { findInaccessibleProjectIds } from "../../project-access/find-inaccessible-project-ids";
 import {
   publishTaskMutation,
   recordTaskMutation,
@@ -38,7 +47,22 @@ function trimNullable(value: string | null | undefined): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-async function applyStatusSyncInTransaction({
+async function getWorkspaceAgentCandidates(
+  workspaceId: string,
+  tx: Transaction,
+): Promise<WorkspaceAgentCandidate[]> {
+  return tx
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      role: workspaceUserTable.role,
+    })
+    .from(workspaceUserTable)
+    .innerJoin(userTable, eq(workspaceUserTable.userId, userTable.id))
+    .where(eq(workspaceUserTable.workspaceId, workspaceId));
+}
+
+async function applyTaskSyncInTransaction({
   tx,
   taskId,
   projectId,
@@ -49,6 +73,9 @@ async function applyStatusSyncInTransaction({
   integrationId,
   actorUserId,
   agentDisplayName,
+  shouldSyncStatus,
+  shouldSyncAssignee,
+  resolvedAgent,
 }: {
   tx: Transaction;
   taskId: string;
@@ -60,6 +87,9 @@ async function applyStatusSyncInTransaction({
   integrationId: string | null;
   actorUserId?: string;
   agentDisplayName?: string | null;
+  shouldSyncStatus: boolean;
+  shouldSyncAssignee: boolean;
+  resolvedAgent: ResolvedWorkspaceAgent | null;
 }) {
   const [task] = await tx
     .select()
@@ -71,83 +101,113 @@ async function applyStatusSyncInTransaction({
     throw new HTTPException(404, { message: "Task not found" });
   }
 
-  const columns = await tx
-    .select({
-      id: columnTable.id,
-      slug: columnTable.slug,
-      isFinal: columnTable.isFinal,
-    })
-    .from(columnTable)
-    .where(eq(columnTable.projectId, projectId))
-    .orderBy(asc(columnTable.position));
+  let syncedColumnSlug: string | null = null;
+  let targetColumn: { id: string; slug: string; isFinal: boolean } | null =
+    null;
 
-  const currentColumn = columns.find(
-    (col) => col.id === task.columnId || col.slug === task.status,
-  );
+  if (shouldSyncStatus) {
+    const columns = await tx
+      .select({
+        id: columnTable.id,
+        slug: columnTable.slug,
+        isFinal: columnTable.isFinal,
+      })
+      .from(columnTable)
+      .where(eq(columnTable.projectId, projectId))
+      .orderBy(asc(columnTable.position));
 
-  const targetColumn = resolveTargetColumnForT3Status({
-    t3Status,
-    settled: settled ?? (t3Status === "settled" ? true : undefined),
-    previousStatus,
-    currentColumnIsDone: currentColumn ? isDoneColumn(currentColumn) : false,
-    configuredMappings: config?.statusMappings,
-    columns,
-    useDefaultFallback: true,
-  });
+    const currentColumn = columns.find(
+      (col) => col.id === task.columnId || col.slug === task.status,
+    );
 
-  if (!targetColumn) {
-    return {
-      before: task,
-      after: task,
-      syncedColumnSlug: null,
-      statusChanged: false,
-      columnChanged: false,
-    };
-  }
-
-  if (task.status === targetColumn.slug && task.columnId === targetColumn.id) {
-    return {
-      before: task,
-      after: task,
-      syncedColumnSlug: targetColumn.slug,
-      statusChanged: false,
-      columnChanged: false,
-    };
-  }
-
-  const [updatedTask] = await tx
-    .update(taskTable)
-    .set({
-      status: targetColumn.slug,
-      columnId: targetColumn.id,
-    })
-    .where(eq(taskTable.id, task.id))
-    .returning();
-
-  if (!updatedTask) {
-    throw new HTTPException(500, {
-      message: "Failed to synchronize task status from T3 Code",
+    targetColumn = resolveTargetColumnForT3Status({
+      t3Status,
+      settled: settled ?? (t3Status === "settled" ? true : undefined),
+      previousStatus,
+      currentColumnIsDone: currentColumn ? isDoneColumn(currentColumn) : false,
+      configuredMappings: config?.statusMappings,
+      columns,
+      useDefaultFallback: true,
     });
+    syncedColumnSlug = targetColumn?.slug ?? null;
   }
 
-  const actor = actorUserId
-    ? undefined
-    : externalActor(agentDisplayName ?? "T3 Code", null, "t3-code");
+  let assignableAgent: ResolvedWorkspaceAgent | null = null;
+  if (shouldSyncAssignee && resolvedAgent) {
+    const inaccessibleProjectIds = await findInaccessibleProjectIds(
+      resolvedAgent.id,
+      [projectId],
+      tx,
+    );
+    if (inaccessibleProjectIds.length === 0) {
+      assignableAgent = resolvedAgent;
+    }
+  }
 
-  await recordTaskMutation(
-    tx,
-    task,
-    { status: updatedTask.status },
-    actorUserId,
-    actor ? { externalActor: actor } : undefined,
+  const syncedAssigneeId = assignableAgent?.id ?? null;
+  const needsStatusUpdate = Boolean(
+    targetColumn &&
+    (task.status !== targetColumn.slug || task.columnId !== targetColumn.id),
   );
+  const needsAssigneeUpdate = Boolean(
+    assignableAgent && task.userId !== assignableAgent.id,
+  );
+
+  let updatedTask = task;
+  if (needsStatusUpdate || needsAssigneeUpdate) {
+    const updateSet: Partial<typeof taskTable.$inferInsert> = {};
+    if (needsStatusUpdate && targetColumn) {
+      updateSet.status = targetColumn.slug;
+      updateSet.columnId = targetColumn.id;
+    }
+    if (needsAssigneeUpdate && assignableAgent) {
+      updateSet.userId = assignableAgent.id;
+    }
+
+    const [savedTask] = await tx
+      .update(taskTable)
+      .set(updateSet)
+      .where(eq(taskTable.id, task.id))
+      .returning();
+
+    if (!savedTask) {
+      throw new HTTPException(500, {
+        message: "Failed to synchronize task from T3 Code",
+      });
+    }
+
+    updatedTask = savedTask;
+
+    const actor = actorUserId
+      ? undefined
+      : externalActor(agentDisplayName ?? "T3 Code", null, "t3-code");
+
+    await recordTaskMutation(
+      tx,
+      task,
+      {
+        ...(needsStatusUpdate ? { status: updatedTask.status } : {}),
+        ...(needsAssigneeUpdate ? { userId: updatedTask.userId } : {}),
+      },
+      actorUserId,
+      {
+        ...(needsAssigneeUpdate && assignableAgent
+          ? { assigneeName: assignableAgent.name }
+          : {}),
+        ...(actor ? { externalActor: actor } : {}),
+      },
+    );
+  }
 
   return {
     before: task,
     after: updatedTask,
-    syncedColumnSlug: targetColumn.slug,
+    syncedColumnSlug,
+    syncedAssigneeId,
+    assigneeName: assignableAgent?.name ?? null,
     statusChanged: task.status !== updatedTask.status,
     columnChanged: task.columnId !== updatedTask.columnId,
+    assigneeChanged: task.userId !== updatedTask.userId,
     sourceIntegrationId: integrationId ?? undefined,
   };
 }
@@ -168,13 +228,26 @@ async function publishLinkChangeEvents({
     after: typeof taskTable.$inferSelect;
     statusChanged: boolean;
     columnChanged: boolean;
+    assigneeChanged: boolean;
+    assigneeName?: string | null;
     sourceIntegrationId?: string;
   };
 }) {
-  if (syncResult?.statusChanged) {
+  const changedFields: Array<"status" | "userId"> = [];
+  if (syncResult?.statusChanged || syncResult?.columnChanged) {
+    changedFields.push("status");
+  }
+  if (syncResult?.assigneeChanged) {
+    changedFields.push("userId");
+  }
+
+  if (syncResult && changedFields.length > 0) {
     await publishTaskMutation(syncResult.before, syncResult.after, userId, {
       workspaceId,
-      fields: ["status"],
+      fields: changedFields,
+      ...(syncResult.assigneeChanged && syncResult.assigneeName !== undefined
+        ? { assigneeName: syncResult.assigneeName }
+        : {}),
       sourceIntegrationId: syncResult.sourceIntegrationId,
     });
   }
@@ -251,16 +324,43 @@ export async function createOrUpdateTaskT3CodeLink({
       environmentId,
     });
 
+  const [existingLink] = await db
+    .select({
+      t3Status: t3CodeTaskLinkTable.t3Status,
+      nookAgentId: t3CodeTaskLinkTable.nookAgentId,
+      nookAgentName: t3CodeTaskLinkTable.nookAgentName,
+    })
+    .from(t3CodeTaskLinkTable)
+    .where(
+      and(
+        eq(t3CodeTaskLinkTable.taskId, taskId),
+        eq(t3CodeTaskLinkTable.t3ThreadId, body.t3ThreadId),
+      ),
+    )
+    .limit(1);
+
+  const bodyNookAgentId = trimNullable(body.nookAgentId);
+  const bodyNookAgentName = trimNullable(body.nookAgentName);
+  const bodySpecifiesAgent = Boolean(bodyNookAgentId || bodyNookAgentName);
+
   const nookAgentId =
-    trimNullable(body.nookAgentId) ??
-    matchedAgent?.nookAgentId ??
-    parsedConfig?.defaultAgent?.nookAgentId ??
-    null;
+    bodyNookAgentId ??
+    (bodySpecifiesAgent
+      ? null
+      : (matchedAgent?.nookAgentId ??
+        parsedConfig?.defaultAgent?.nookAgentId ??
+        existingLink?.nookAgentId ??
+        null));
   const nookAgentName =
-    trimNullable(body.nookAgentName) ??
-    matchedAgent?.nookAgentName ??
-    parsedConfig?.defaultAgent?.nookAgentName ??
-    null;
+    bodyNookAgentName ??
+    (bodyNookAgentId
+      ? matchedAgent?.nookAgentId === bodyNookAgentId
+        ? matchedAgent.nookAgentName
+        : null
+      : (matchedAgent?.nookAgentName ??
+        parsedConfig?.defaultAgent?.nookAgentName ??
+        existingLink?.nookAgentName ??
+        null));
   const providerInstanceId =
     trimNullable(body.providerInstanceId) ??
     matchedAgent?.providerInstanceId ??
@@ -282,17 +382,6 @@ export async function createOrUpdateTaskT3CodeLink({
     parsedConfig?.defaultAgent?.interactionMode ??
     null;
 
-  const [existingLink] = await db
-    .select({ t3Status: t3CodeTaskLinkTable.t3Status })
-    .from(t3CodeTaskLinkTable)
-    .where(
-      and(
-        eq(t3CodeTaskLinkTable.taskId, taskId),
-        eq(t3CodeTaskLinkTable.t3ThreadId, body.t3ThreadId),
-      ),
-    )
-    .limit(1);
-
   const effectiveStatus: T3ThreadStatus = body.settled
     ? "settled"
     : body.t3Status;
@@ -311,20 +400,50 @@ export async function createOrUpdateTaskT3CodeLink({
   const now = new Date();
 
   const { link, syncResult } = await db.transaction(async (tx) => {
-    const syncOutcome = shouldSyncStatus
-      ? await applyStatusSyncInTransaction({
-          tx,
-          taskId,
-          projectId: taskContext.projectId,
-          t3Status: effectiveStatus,
-          settled: body.settled,
-          previousStatus: existingLink?.t3Status ?? null,
-          config: parsedConfig,
-          integrationId: integration?.id ?? null,
-          actorUserId: userId,
-          agentDisplayName: nookAgentName ?? model ?? providerInstanceId,
-        })
-      : undefined;
+    const candidates = await getWorkspaceAgentCandidates(
+      taskContext.workspaceId,
+      tx,
+    );
+    const resolvedAgent = selectWorkspaceAgentAssignee({
+      candidates,
+      nookAgentId,
+      nookAgentName,
+      actorUserId: userId,
+    });
+    const storedNookAgentId = nookAgentId ?? resolvedAgent?.id ?? null;
+    const storedNookAgentName = nookAgentName ?? resolvedAgent?.name ?? null;
+
+    const shouldSyncAssignee = shouldSyncT3TaskAssignee({
+      syncTaskAssignee: body.syncTaskAssignee,
+      integrationActive: integration?.isActive ?? null,
+      isNewLink: !existingLink,
+      t3Status: effectiveStatus,
+      settled: body.settled,
+      previousStatus: existingLink?.t3Status ?? null,
+      previousAgentId: existingLink?.nookAgentId ?? null,
+      previousAgentName: existingLink?.nookAgentName ?? null,
+      resolvedAgent,
+    });
+
+    const syncOutcome =
+      shouldSyncStatus || shouldSyncAssignee
+        ? await applyTaskSyncInTransaction({
+            tx,
+            taskId,
+            projectId: taskContext.projectId,
+            t3Status: effectiveStatus,
+            settled: body.settled,
+            previousStatus: existingLink?.t3Status ?? null,
+            config: parsedConfig,
+            integrationId: integration?.id ?? null,
+            actorUserId: userId,
+            agentDisplayName:
+              storedNookAgentName ?? model ?? providerInstanceId,
+            shouldSyncStatus,
+            shouldSyncAssignee,
+            resolvedAgent,
+          })
+        : undefined;
 
     const [saved] = await tx
       .insert(t3CodeTaskLinkTable)
@@ -340,8 +459,8 @@ export async function createOrUpdateTaskT3CodeLink({
         t3Status: effectiveStatus,
         statusSummary: trimNullable(body.statusSummary),
         latestRunId: trimNullable(body.latestRunId),
-        nookAgentId,
-        nookAgentName,
+        nookAgentId: storedNookAgentId,
+        nookAgentName: storedNookAgentName,
         providerInstanceId,
         model,
         runtimeMode,
@@ -360,14 +479,14 @@ export async function createOrUpdateTaskT3CodeLink({
           t3Status: effectiveStatus,
           statusSummary: trimNullable(body.statusSummary),
           latestRunId: trimNullable(body.latestRunId),
-          nookAgentId,
-          nookAgentName,
+          nookAgentId: storedNookAgentId,
+          nookAgentName: storedNookAgentName,
           providerInstanceId,
           model,
           runtimeMode,
           interactionMode,
           lastSyncedAt: now,
-          ...(syncOutcome?.syncedColumnSlug !== undefined
+          ...(shouldSyncStatus && syncOutcome?.syncedColumnSlug !== undefined
             ? { lastMappedColumnSlug: syncOutcome.syncedColumnSlug }
             : {}),
           updatedAt: now,
@@ -395,6 +514,7 @@ export async function createOrUpdateTaskT3CodeLink({
   return {
     link,
     taskStatusSyncedTo: syncResult?.syncedColumnSlug ?? null,
+    taskAssigneeSyncedTo: syncResult?.syncedAssigneeId ?? null,
   };
 }
 
@@ -457,10 +577,21 @@ export async function updateTaskT3CodeLink({
         : true),
     );
 
-  const nextNookAgentId =
-    body.nookAgentId === undefined
-      ? existing.link.nookAgentId
-      : trimNullable(body.nookAgentId);
+  const bodyAgentId =
+    body.nookAgentId === undefined ? undefined : trimNullable(body.nookAgentId);
+  const bodyAgentName =
+    body.nookAgentName === undefined
+      ? undefined
+      : trimNullable(body.nookAgentName);
+
+  const agentNameChanged =
+    bodyAgentName !== undefined &&
+    (bodyAgentName?.toLowerCase() ?? null) !==
+      (trimNullable(existing.link.nookAgentName)?.toLowerCase() ?? null);
+  const agentIdChanged =
+    bodyAgentId !== undefined &&
+    bodyAgentId !== trimNullable(existing.link.nookAgentId);
+
   const nextProviderInstanceId =
     body.providerInstanceId === undefined
       ? existing.link.providerInstanceId
@@ -468,37 +599,89 @@ export async function updateTaskT3CodeLink({
   const nextModel =
     body.model === undefined ? existing.link.model : trimNullable(body.model);
 
+  const candidateNookAgentId =
+    bodyAgentId !== undefined
+      ? bodyAgentId
+      : agentNameChanged
+        ? null
+        : existing.link.nookAgentId;
+
   const matchedAgent = parsedConfig
     ? resolveAgentMapping(parsedConfig, {
-        nookAgentId: nextNookAgentId,
+        nookAgentId: candidateNookAgentId,
         providerInstanceId: nextProviderInstanceId,
         model: nextModel,
       })
     : undefined;
 
+  const nextNookAgentId =
+    bodyAgentId !== undefined
+      ? bodyAgentId
+      : agentNameChanged
+        ? null
+        : existing.link.nookAgentId;
+
   const nextNookAgentName =
-    body.nookAgentName === undefined
-      ? (existing.link.nookAgentName ?? matchedAgent?.nookAgentName ?? null)
-      : trimNullable(body.nookAgentName);
+    bodyAgentName !== undefined
+      ? bodyAgentName
+      : agentIdChanged
+        ? matchedAgent?.nookAgentId === bodyAgentId
+          ? matchedAgent.nookAgentName
+          : null
+        : (existing.link.nookAgentName ?? matchedAgent?.nookAgentName ?? null);
 
   const now = new Date();
 
   const { link, syncResult } = await db.transaction(async (tx) => {
-    const syncOutcome = shouldSyncStatus
-      ? await applyStatusSyncInTransaction({
-          tx,
-          taskId,
-          projectId: existing.link.projectId,
-          t3Status: nextStatus,
-          settled: body.settled,
-          previousStatus: existing.link.t3Status,
-          config: parsedConfig,
-          integrationId: integration?.id ?? null,
-          actorUserId: userId,
-          agentDisplayName:
-            nextNookAgentName ?? nextModel ?? nextProviderInstanceId,
-        })
-      : undefined;
+    const candidates = await getWorkspaceAgentCandidates(
+      existing.workspaceId,
+      tx,
+    );
+    const resolvedAgent = selectWorkspaceAgentAssignee({
+      candidates,
+      nookAgentId: nextNookAgentId,
+      nookAgentName: nextNookAgentName,
+      actorUserId: userId,
+    });
+
+    const storedNookAgentId =
+      nextNookAgentId ??
+      (body.nookAgentId === null ? null : (resolvedAgent?.id ?? null));
+    const storedNookAgentName =
+      nextNookAgentName ??
+      (body.nookAgentName === null ? null : (resolvedAgent?.name ?? null));
+
+    const shouldSyncAssignee = shouldSyncT3TaskAssignee({
+      syncTaskAssignee: body.syncTaskAssignee,
+      integrationActive: integration?.isActive ?? null,
+      isNewLink: false,
+      t3Status: nextStatus,
+      settled: body.settled,
+      previousStatus: existing.link.t3Status,
+      previousAgentId: existing.link.nookAgentId,
+      previousAgentName: existing.link.nookAgentName,
+      resolvedAgent,
+    });
+
+    const syncOutcome =
+      shouldSyncStatus || shouldSyncAssignee
+        ? await applyTaskSyncInTransaction({
+            tx,
+            taskId,
+            projectId: existing.link.projectId,
+            t3Status: nextStatus,
+            settled: body.settled,
+            previousStatus: existing.link.t3Status,
+            config: parsedConfig,
+            integrationId: integration?.id ?? null,
+            actorUserId: userId,
+            agentDisplayName:
+              storedNookAgentName ?? nextModel ?? nextProviderInstanceId,
+            shouldSyncStatus,
+            shouldSyncAssignee,
+            resolvedAgent,
+          })
+        : undefined;
 
     const [updated] = await tx
       .update(t3CodeTaskLinkTable)
@@ -516,11 +699,14 @@ export async function updateTaskT3CodeLink({
         ...(body.latestRunId !== undefined
           ? { latestRunId: trimNullable(body.latestRunId) }
           : {}),
-        ...(body.nookAgentId !== undefined
-          ? { nookAgentId: nextNookAgentId }
+        ...(body.nookAgentId !== undefined ||
+        storedNookAgentId !== existing.link.nookAgentId
+          ? { nookAgentId: storedNookAgentId }
           : {}),
-        ...(body.nookAgentName !== undefined || matchedAgent
-          ? { nookAgentName: nextNookAgentName }
+        ...(body.nookAgentName !== undefined ||
+        matchedAgent ||
+        storedNookAgentName !== existing.link.nookAgentName
+          ? { nookAgentName: storedNookAgentName }
           : {}),
         ...(body.providerInstanceId !== undefined
           ? { providerInstanceId: nextProviderInstanceId }
@@ -561,6 +747,7 @@ export async function updateTaskT3CodeLink({
   return {
     link,
     taskStatusSyncedTo: syncResult?.syncedColumnSlug ?? null,
+    taskAssigneeSyncedTo: syncResult?.syncedAssigneeId ?? null,
   };
 }
 

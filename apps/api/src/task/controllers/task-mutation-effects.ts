@@ -85,6 +85,7 @@ export async function recordTaskMutation(
   }
 
   if (changes.userId !== undefined && before.userId !== changes.userId) {
+    const externalActor = userId ? undefined : options?.externalActor;
     if (changes.userId) {
       const assigneeName =
         options?.assigneeName !== undefined
@@ -100,6 +101,9 @@ export async function recordTaskMutation(
         taskId: before.id,
         type: "assignee_changed",
         userId: userId ?? null,
+        externalUserName: externalActor?.name,
+        externalUserAvatar: externalActor?.avatar,
+        externalSource: externalActor?.source,
         content: null,
         eventData: {
           newAssigneeId: changes.userId,
@@ -112,6 +116,9 @@ export async function recordTaskMutation(
         taskId: before.id,
         type: "unassigned",
         userId: userId ?? null,
+        externalUserName: externalActor?.name,
+        externalUserAvatar: externalActor?.avatar,
+        externalSource: externalActor?.source,
         content: null,
         eventData: {},
       });

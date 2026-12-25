@@ -62,6 +62,7 @@ export const t3CodeTaskLinkMutationResponseSchema = z
   .object({
     link: t3CodeTaskLinkSchema,
     taskStatusSyncedTo: z.string().nullable(),
+    taskAssigneeSyncedTo: z.string().nullable(),
   })
   .openapi("T3CodeTaskLinkMutationResponse");
 

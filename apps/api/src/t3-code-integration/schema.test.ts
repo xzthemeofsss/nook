@@ -69,9 +69,27 @@ describe("t3-code-integration schemas", () => {
       statusSummary: "Needs user review",
       providerInstanceId: "antigravity",
       model: "gemini-4-neon",
+      syncTaskAssignee: false,
     });
 
     expect(parsed.t3Status).toBe("waiting");
     expect(parsed.model).toBe("gemini-4-neon");
+    expect(parsed.syncTaskAssignee).toBe(false);
+  });
+
+  it("accepts syncTaskAssignee on link create and update payloads", () => {
+    expect(
+      createT3CodeTaskLinkBody.parse({
+        t3ThreadId: "mcp:launch:abc",
+        t3Status: "running",
+        syncTaskAssignee: true,
+      }).syncTaskAssignee,
+    ).toBe(true);
+
+    expect(
+      updateT3CodeTaskLinkBody.parse({
+        syncTaskAssignee: false,
+      }).syncTaskAssignee,
+    ).toBe(false);
   });
 });

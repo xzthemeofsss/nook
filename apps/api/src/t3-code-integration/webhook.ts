@@ -116,7 +116,7 @@ export const t3CodeWebhook = apiRouter().openapi(
         ),
       );
 
-    const syncedTaskIds: string[] = [];
+    const syncedTaskIds = new Set<string>();
     let updatedLinks = 0;
 
     if (existingLinks.length > 0) {
@@ -158,11 +158,14 @@ export const t3CodeWebhook = apiRouter().openapi(
               ? { interactionMode: payload.interactionMode }
               : {}),
             syncTaskStatus: config.autoSyncStatus,
+            ...(payload.syncTaskAssignee !== undefined
+              ? { syncTaskAssignee: payload.syncTaskAssignee }
+              : {}),
           },
         });
         updatedLinks += 1;
-        if (result.taskStatusSyncedTo) {
-          syncedTaskIds.push(link.taskId);
+        if (result.taskStatusSyncedTo || result.taskAssigneeSyncedTo) {
+          syncedTaskIds.add(link.taskId);
         }
       }
 
@@ -170,7 +173,7 @@ export const t3CodeWebhook = apiRouter().openapi(
         {
           status: "processed" as const,
           updatedLinks,
-          syncedTaskIds,
+          syncedTaskIds: [...syncedTaskIds],
         },
         200,
       );
@@ -219,6 +222,9 @@ export const t3CodeWebhook = apiRouter().openapi(
         runtimeMode: payload.runtimeMode,
         interactionMode: payload.interactionMode,
         syncTaskStatus: config.autoSyncStatus,
+        ...(payload.syncTaskAssignee !== undefined
+          ? { syncTaskAssignee: payload.syncTaskAssignee }
+          : {}),
       },
     });
 
@@ -226,7 +232,10 @@ export const t3CodeWebhook = apiRouter().openapi(
       {
         status: "processed" as const,
         updatedLinks: 1,
-        syncedTaskIds: created.taskStatusSyncedTo ? [task.id] : [],
+        syncedTaskIds:
+          created.taskStatusSyncedTo || created.taskAssigneeSyncedTo
+            ? [task.id]
+            : [],
       },
       200,
     );
