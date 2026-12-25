@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { apiKeyRejection } from "./api-key-rejection";
 import { getUserSession } from "./get-user-session";
 import { type ApiKeyRateLimit, rateLimitHeaders } from "./rate-limit-headers";
+import { resolveSingleUserSession } from "./single-user-session";
 import { verifyApiKey } from "./verify-api-key";
 
 // User is tagged on Sentry's isolation scope; the per-request isolation
@@ -124,7 +125,9 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
     throw new HTTPException(401, { message: "Unauthorized" });
   }
 
-  const sessionResult = await getSession(c.req.raw.headers);
+  const sessionResult =
+    (await getSession(c.req.raw.headers)) ??
+    (await resolveSingleUserSession(c.req.raw.headers));
   c.set("user", sessionResult?.user ?? null);
   c.set("session", sessionResult?.session ?? null);
   c.set("userId", sessionResult?.user?.id ?? "");
@@ -181,7 +184,9 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
     throw new HTTPException(401, { message: "Unauthorized" });
   }
 
-  const sessionResult = await getSession(c.req.raw.headers);
+  const sessionResult =
+    (await getSession(c.req.raw.headers)) ??
+    (await resolveSingleUserSession(c.req.raw.headers));
   if (!sessionResult?.user) {
     throw new HTTPException(401, { message: "Unauthorized" });
   }

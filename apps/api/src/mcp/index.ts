@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../auth";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
+import { resolveSingleUserSession } from "../utils/single-user-session";
 import { type BanState, isBanActive } from "../utils/user-ban";
 import {
   beginMcpAuthorization,
@@ -46,7 +47,14 @@ async function validateBearerToken(
   req: Request,
 ): Promise<{ userId: string; token: string } | null> {
   const authHeader = req.headers.get("authorization");
-  if (!authHeader) return null;
+  if (!authHeader?.trim()) {
+    const singleUser = await resolveSingleUserSession(req.headers);
+    if (!singleUser) return null;
+    return {
+      userId: singleUser.user.id,
+      token: singleUser.session.token,
+    };
+  }
   const match = authHeader.match(/^Bearer\s+(\S+)$/i);
   if (!match?.[1]) return null;
   const token = match[1];
