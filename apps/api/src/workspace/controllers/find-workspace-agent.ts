@@ -24,6 +24,7 @@ export async function findWorkspaceAgent(options: {
       name: userTable.name,
       email: userTable.email,
       image: userTable.image,
+      agentKind: userTable.agentKind,
       role: workspaceUserTable.role,
     })
     .from(workspaceUserTable)

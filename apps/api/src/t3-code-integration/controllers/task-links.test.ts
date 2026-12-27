@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => {
     status: string;
     priority: string;
     userId: string | null;
+    executionMachine: string | null;
     dueDate: Date | null;
     columnId: string | null;
     description: string | null;
@@ -34,6 +35,7 @@ const mocks = vi.hoisted(() => {
     integrationId: string | null;
     t3ProjectId: string | null;
     environmentId: string | null;
+    machineName: string | null;
     t3ThreadId: string;
     t3ThreadTitle: string | null;
     t3ThreadUrl: string;
@@ -287,6 +289,7 @@ function makeBaseLink(
     integrationId: "int-1",
     t3ProjectId: "mcp:proj-nook",
     environmentId: "env-1",
+    machineName: null,
     t3ThreadId: "thread-1",
     t3ThreadTitle: "NOK-13",
     t3ThreadUrl: "t3-thread://v2/env-1/thread-1",
@@ -316,6 +319,7 @@ beforeEach(() => {
     status: "to-do",
     priority: "medium",
     userId: "user-owner",
+    executionMachine: null,
     dueDate: null,
     columnId: "col-todo",
     description: null,
@@ -640,5 +644,63 @@ describe("T3 Code task-links assignee synchronization", () => {
         }),
       ]),
     );
+  });
+
+  it("persists machineName from project environmentName, API key fallback, and explicit payload and syncs task.executionMachine", async () => {
+    mocks.state.integration = {
+      id: "int-1",
+      projectId: "proj-1",
+      type: "t3-code",
+      isActive: true,
+      config: JSON.stringify({
+        t3ProjectId: "mcp:proj-nook",
+        environmentId: "env-1",
+        environmentName: "zepplin",
+        autoSyncStatus: true,
+      }),
+    };
+
+    const fromConfig = await createOrUpdateTaskT3CodeLink({
+      taskId: "task-1",
+      userId: "agent-zepplin",
+      body: {
+        t3ThreadId: "thread-1",
+        t3Status: "running",
+      },
+    });
+
+    expect(fromConfig.link.machineName).toBe("zepplin");
+    expect(mocks.state.task.executionMachine).toBe("zepplin");
+
+    mocks.state.existingLink = makeBaseLink({ machineName: "zepplin" });
+    const fromApiKey = await createOrUpdateTaskT3CodeLink({
+      taskId: "task-1",
+      userId: "agent-odo",
+      apiKeyMachineName: "odo",
+      body: {
+        t3ThreadId: "thread-1",
+        t3Status: "running",
+        nookAgentName: "odo",
+      },
+    });
+
+    expect(fromApiKey.link.machineName).toBe("odo");
+    expect(mocks.state.task.executionMachine).toBe("odo");
+
+    mocks.state.existingLink = makeBaseLink({
+      nookAgentId: "agent-odo",
+      nookAgentName: "odo",
+      machineName: "odo",
+    });
+    const fromExplicit = await updateTaskT3CodeLink({
+      taskId: "task-1",
+      linkId: "link-1",
+      body: {
+        machineName: "pve",
+      },
+    });
+
+    expect(fromExplicit.link.machineName).toBe("pve");
+    expect(mocks.state.task.executionMachine).toBe("pve");
   });
 });

@@ -1,7 +1,14 @@
+import { type AgentKind, normalizeAgentKind } from "@kaneo/permissions";
 import { CopyIcon, ExternalLinkIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { T3CodeIcon } from "@/components/icons/t3-code-icon";
+import { AGENT_KIND_META } from "@/lib/agent-kind";
+import {
+  buildAgentCliCommand,
+  findBoundAgentSessionLink,
+  resolveTaskEntryAgentKind,
+} from "@/lib/agent-launch";
 import { generateLink } from "@/lib/generate-link";
 import {
   buildNewT3CodeLaunchTarget,
@@ -17,6 +24,8 @@ import {
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
 
+const EMPTY_LINKS: readonly T3CodeLinkCandidate[] = [];
+
 export type T3CodeTaskActionInput = {
   task:
     | {
@@ -25,6 +34,7 @@ export type T3CodeTaskActionInput = {
         number?: number | null;
         description?: string | null;
         projectId: string;
+        assigneeAgentKind?: AgentKind | null;
         externalLinks?: readonly T3CodeLinkCandidate[] | null;
       }
     | null
@@ -36,6 +46,7 @@ export type T3CodeTaskActionInput = {
   externalLinks?: readonly T3CodeLinkCandidate[] | null;
   boundSessions?: readonly T3CodeBoundSession[] | null;
   defaultEnvironmentId?: string | null;
+  assigneeAgentKind?: AgentKind | null;
   repository?: string | null;
   linkedThread?: T3CodeThreadRef | null;
   resolveLinkedThread?: T3CodeThreadResolver;
@@ -50,11 +61,18 @@ export function useT3CodeTaskActions({
   externalLinks,
   boundSessions,
   defaultEnvironmentId,
+  assigneeAgentKind,
   repository,
   linkedThread,
   resolveLinkedThread,
 }: T3CodeTaskActionInput) {
   const { t } = useTranslation();
+
+  const effectiveExternalLinks =
+    externalLinks ?? task?.externalLinks ?? EMPTY_LINKS;
+  const resolvedAssigneeKind = normalizeAgentKind(
+    assigneeAgentKind ?? task?.assigneeAgentKind,
+  );
 
   const resolvedTargets = useMemo(() => {
     if (!task) return null;
@@ -83,7 +101,7 @@ export function useT3CodeTaskActions({
       taskUrl: generateLink(path),
       projectName: project?.name ?? null,
       repository: repository ?? null,
-      externalLinks: externalLinks ?? task.externalLinks ?? [],
+      externalLinks: effectiveExternalLinks,
       boundSessions: boundSessions ?? null,
       defaultEnvironmentId: defaultEnvironmentId ?? null,
       linkedThread: linkedThread ?? null,
@@ -103,7 +121,7 @@ export function useT3CodeTaskActions({
     workspaceId,
     workspace,
     repository,
-    externalLinks,
+    effectiveExternalLinks,
     boundSessions,
     defaultEnvironmentId,
     linkedThread,
@@ -114,6 +132,21 @@ export function useT3CodeTaskActions({
   const newThreadTarget = resolvedTargets?.newThreadTarget ?? null;
   const resolvedLinkedThread =
     primaryTarget?.kind === "thread" ? primaryTarget.thread : null;
+  const boundExternalSession = useMemo(
+    () =>
+      findBoundAgentSessionLink(
+        effectiveExternalLinks,
+        resolvedAssigneeKind && resolvedAssigneeKind !== "t3"
+          ? resolvedAssigneeKind
+          : null,
+      ),
+    [effectiveExternalLinks, resolvedAssigneeKind],
+  );
+  const activeAgentKind = resolveTaskEntryAgentKind({
+    assigneeAgentKind: resolvedAssigneeKind,
+    hasBoundT3Thread: resolvedLinkedThread !== null,
+    boundExternalSession,
+  });
 
   const writePromptToClipboard = useCallback(async (prompt: string) => {
     if (!prompt || typeof navigator === "undefined" || !navigator.clipboard) {
@@ -173,9 +206,54 @@ export function useT3CodeTaskActions({
     [copyPrompt, t, writePromptToClipboard],
   );
 
+  const launchForAgent = useCallback(
+    (kind: AgentKind) => {
+      if (kind === "t3") {
+        launchTarget(primaryTarget, "desktop");
+        return;
+      }
+
+      const kindMeta = AGENT_KIND_META[kind];
+      const session = findBoundAgentSessionLink(effectiveExternalLinks, kind);
+      if (session?.kind === kind) {
+        window.open(session.url, "_blank", "noopener,noreferrer");
+        toast.message(
+          t("tasks:agentEntry.openingSession", { agent: kindMeta.label }),
+        );
+        return;
+      }
+
+      const prompt = primaryTarget?.prompt;
+      if (!prompt) return;
+      const clipboardText =
+        kind === "codex" || kind === "pi"
+          ? buildAgentCliCommand(kind, prompt)
+          : prompt;
+      void writePromptToClipboard(clipboardText).then((copied) => {
+        if (copied) {
+          toast.message(
+            kind === "codex" || kind === "pi"
+              ? t("tasks:agentEntry.commandCopied", { agent: kindMeta.label })
+              : t("tasks:agentEntry.promptCopied", { agent: kindMeta.label }),
+            { icon: CopyIcon },
+          );
+        } else {
+          toast.error(t("tasks:shortcuts.copyFailed"));
+        }
+      });
+    },
+    [
+      effectiveExternalLinks,
+      launchTarget,
+      primaryTarget,
+      t,
+      writePromptToClipboard,
+    ],
+  );
+
   const launchPrimary = useCallback(() => {
-    launchTarget(primaryTarget, "desktop");
-  }, [launchTarget, primaryTarget]);
+    launchForAgent(activeAgentKind);
+  }, [activeAgentKind, launchForAgent]);
 
   const launchNewThread = useCallback(() => {
     launchTarget(newThreadTarget, "desktop");
@@ -186,11 +264,18 @@ export function useT3CodeTaskActions({
   }, [launchTarget, primaryTarget]);
 
   return {
+    activeAgentKind,
+    boundExternalSession,
     hasLinkedThread: resolvedLinkedThread !== null,
+    hasBoundSession:
+      activeAgentKind === "t3"
+        ? resolvedLinkedThread !== null
+        : boundExternalSession?.kind === activeAgentKind,
     linkedThread: resolvedLinkedThread,
     primaryTarget,
     newThreadTarget,
     launchPrimary,
+    launchForAgent,
     launchNewThread,
     openInWeb,
     copyPrompt,

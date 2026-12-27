@@ -8135,6 +8135,12 @@
 						"environmentIdPlaceholder": {
 							"type": "string"
 						},
+						"environmentName": {
+							"type": "string"
+						},
+						"environmentNamePlaceholder": {
+							"type": "string"
+						},
 						"advancedSettings": {
 							"type": "string"
 						},
@@ -8369,6 +8375,8 @@
 						"workspaceRootPlaceholder",
 						"environmentId",
 						"environmentIdPlaceholder",
+						"environmentName",
+						"environmentNamePlaceholder",
 						"advancedSettings",
 						"webhookUrl",
 						"copy",
@@ -16605,6 +16613,60 @@
 						"cardSession"
 					]
 				},
+				"agentEntry": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"run": {
+							"type": "string"
+						},
+						"openSession": {
+							"type": "string"
+						},
+						"openingSession": {
+							"type": "string"
+						},
+						"commandCopied": {
+							"type": "string"
+						},
+						"promptCopied": {
+							"type": "string"
+						},
+						"runWithOther": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"run",
+						"openSession",
+						"openingSession",
+						"commandCopied",
+						"promptCopied",
+						"runWithOther"
+					]
+				},
+				"machine": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"placeholder": {
+							"type": "string"
+						},
+						"unset": {
+							"type": "string"
+						},
+						"clear": {
+							"type": "string"
+						},
+						"updateError": {
+							"type": "string"
+						}
+					},
+					"required": ["label", "placeholder", "unset", "clear", "updateError"]
+				},
 				"actions": {
 					"type": "object",
 					"additionalProperties": false,
@@ -17706,6 +17768,8 @@
 				"update",
 				"contextMenu",
 				"t3Code",
+				"agentEntry",
+				"machine",
 				"actions",
 				"bulk",
 				"editor",
@@ -18629,6 +18693,12 @@
 						"description": {
 							"type": "string"
 						},
+						"kindLabel": {
+							"type": "string"
+						},
+						"kindCustom": {
+							"type": "string"
+						},
 						"nameLabel": {
 							"type": "string"
 						},
@@ -18655,6 +18725,8 @@
 						"title",
 						"createdTitle",
 						"description",
+						"kindLabel",
+						"kindCustom",
 						"nameLabel",
 						"namePlaceholder",
 						"generateApiKeyLabel",
@@ -18702,6 +18774,12 @@
 						"namePlaceholder": {
 							"type": "string"
 						},
+						"machineLabel": {
+							"type": "string"
+						},
+						"machinePlaceholder": {
+							"type": "string"
+						},
 						"createButton": {
 							"type": "string"
 						},
@@ -18742,6 +18820,8 @@
 						"createdNotice",
 						"nameLabel",
 						"namePlaceholder",
+						"machineLabel",
+						"machinePlaceholder",
 						"createButton",
 						"createSuccess",
 						"createError",

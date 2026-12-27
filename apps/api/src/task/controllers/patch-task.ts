@@ -1,3 +1,4 @@
+import { normalizeExecutionMachine } from "@kaneo/permissions";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
@@ -28,13 +29,18 @@ export async function patchTask(
   workspaceId: string,
   actorId: string,
   input: z.infer<typeof patchTaskBody>,
+  options?: { apiKeyMachineName?: string | null },
 ) {
-  const { startDate, dueDate, userId, ...fields } = input;
+  const { startDate, dueDate, userId, executionMachine, ...fields } = input;
   const changes = {
     ...fields,
     startDate: parseDate(startDate, "startDate"),
     dueDate: parseDate(dueDate, "dueDate"),
     userId: userId === undefined ? undefined : userId?.trim() || null,
+    executionMachine:
+      executionMachine === undefined
+        ? undefined
+        : normalizeExecutionMachine(executionMachine),
     columnId: undefined as string | null | undefined,
   };
 
@@ -95,6 +101,24 @@ export async function patchTask(
     }
     if (changes.userId && changes.userId !== before.userId) {
       await assertAssignableUser(changes.userId, workspaceId, project.id, tx);
+    }
+
+    if (changes.executionMachine === undefined) {
+      const effectiveUserId =
+        changes.userId !== undefined ? changes.userId : before.userId;
+      const apiKeyMachine = normalizeExecutionMachine(
+        options?.apiKeyMachineName,
+      );
+      if (changes.userId === null) {
+        changes.executionMachine = null;
+      } else if (apiKeyMachine && effectiveUserId === actorId) {
+        changes.executionMachine = apiKeyMachine;
+      } else if (
+        changes.userId !== undefined &&
+        changes.userId !== before.userId
+      ) {
+        changes.executionMachine = null;
+      }
     }
 
     const [after] = await tx

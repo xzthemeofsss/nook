@@ -1,8 +1,12 @@
 import {
+  type AgentKind,
   DEFAULT_ROLE_NAMES,
   isAgentEmail,
   isAgentRole,
+  normalizeAgentKind,
 } from "@kaneo/permissions";
+import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
+import { AGENT_KIND_META } from "@/lib/agent-kind";
 import {
   Bot,
   CopyIcon,
@@ -135,6 +139,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
   const [agentToRename, setAgentToRename] = useState<{
     userId: string;
     name: string;
+    agentKind?: AgentKind | null;
   } | null>(null);
   const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
   const [agentForApiKeys, setAgentForApiKeys] = useState<{
@@ -327,12 +332,19 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
             const accessLabel = describeAccess(access);
             const memberName = member.user.name || member.user.email;
             const memberIsAgent = isAgentRole(member.role);
+            const memberAgentKind = normalizeAgentKind(member.user.agentKind);
+            const kindMeta =
+              memberIsAgent && memberAgentKind
+                ? AGENT_KIND_META[memberAgentKind]
+                : null;
             const isSyntheticAgent =
               memberIsAgent && isAgentEmail(member.user.email);
             const hideSyntheticEmail = isAgentEmail(member.user.email);
-            const tone = memberIsAgent
-              ? "bg-violet-500/15 text-violet-600 dark:text-violet-300"
-              : toneFor(member.user.email);
+            const tone = kindMeta
+              ? kindMeta.avatarClassName
+              : memberIsAgent
+                ? "bg-violet-500/15 text-violet-600 dark:text-violet-300"
+                : toneFor(member.user.email);
             const memberActions: RowAction[] = [
               ...(isSyntheticAgent && canManageProjectAccess
                 ? [
@@ -344,6 +356,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                         setAgentToRename({
                           userId: member.userId,
                           name: memberName,
+                          agentKind: memberAgentKind,
                         });
                         setIsRenameDialogOpen(true);
                       },
@@ -388,7 +401,16 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           alt={member.user.name ?? ""}
                         />
                         <AvatarFallback className="bg-transparent text-[11px] font-medium">
-                          {memberIsAgent ? (
+                          {kindMeta ? (
+                            <AgentKindIcon
+                              kind={kindMeta.id}
+                              className={
+                                kindMeta.id === "t3"
+                                  ? "h-[11px] w-[16px]"
+                                  : "size-4"
+                              }
+                            />
+                          ) : memberIsAgent ? (
                             <Bot className="size-4" aria-hidden="true" />
                           ) : (
                             getInitials(member.user.name)
@@ -410,9 +432,13 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                         </div>
                         <div className="truncate text-xs text-muted-foreground">
                           {hideSyntheticEmail
-                            ? t("team:members.agentSubtitle", {
-                                defaultValue: "Workspace agent",
-                              })
+                            ? kindMeta
+                              ? `${t("team:members.agentSubtitle", {
+                                  defaultValue: "Workspace agent",
+                                })} · ${kindMeta.label}`
+                              : t("team:members.agentSubtitle", {
+                                  defaultValue: "Workspace agent",
+                                })
                             : member.user.email}
                         </div>
                       </div>

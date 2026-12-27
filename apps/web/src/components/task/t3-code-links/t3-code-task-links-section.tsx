@@ -38,6 +38,7 @@ type T3CodeTaskLinksSectionProps = {
 function formatAgentLabel(link: T3CodeTaskLink): string | null {
   const parts = [
     link.nookAgentName,
+    link.machineName,
     link.model ?? link.providerInstanceId,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, eq, exists, gt, isNull, or, sql } from "drizzle-orm";
 import db, { schema } from "../database";
+import { parseApiKeyMetadata } from "./api-key-metadata";
 import { evaluateApiKeyUsage } from "./api-key-usage";
 import { notBannedCondition } from "./user-ban";
 
@@ -84,7 +85,7 @@ async function checkApiKey(hashedKey: string) {
       userId: apiKey.referenceId ?? apiKey.userId ?? "",
       enabled: apiKey.enabled ?? false,
       permissions: parsePermissions(apiKey.permissions),
-      metadata: null,
+      metadata: parseApiKeyMetadata(apiKey.metadata),
     },
   };
 }
@@ -150,9 +151,7 @@ export async function verifyApiKey(
         requestCount,
         remaining,
         lastRequest: now,
-        metadata: apiKey.metadata
-          ? (JSON.parse(apiKey.metadata) as Record<string, unknown>)
-          : null,
+        metadata: parseApiKeyMetadata(apiKey.metadata),
       },
     };
   });

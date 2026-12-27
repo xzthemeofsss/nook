@@ -274,6 +274,12 @@
               "null"
             ]
           },
+          "executionMachine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "assigneeName": {
             "type": [
               "string",
@@ -290,6 +296,19 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "assigneeAgentKind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t3",
+              "alma",
+              "codex",
+              "pi",
+              null
             ]
           },
           "projectId": {
@@ -511,6 +530,12 @@
             "type": "string"
           },
           "environmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "machineName": {
             "type": [
               "string",
               "null"
@@ -1428,6 +1453,13 @@
             ],
             "description": "The assignee, if any."
           },
+          "executionMachine": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Machine or host name currently executing the task (e.g. zepplin, odo, pve, lucario)."
+          },
           "title": {
             "type": "string"
           },
@@ -1693,6 +1725,19 @@
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "assigneeAgentKind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "t3",
+                  "alma",
+                  "codex",
+                  "pi",
+                  null
                 ]
               }
             },
@@ -4315,6 +4360,12 @@
               "null"
             ]
           },
+          "environmentName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "defaultAgent": {
             "$ref": "#/components/schemas/T3CodeDefaultAgent"
           },
@@ -4361,6 +4412,7 @@
           "t3ProjectTitle",
           "workspaceRoot",
           "environmentId",
+          "environmentName",
           "defaultAgent",
           "agentMappings",
           "statusMappings",
@@ -4571,6 +4623,12 @@
               "null"
             ]
           },
+          "machineName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "t3ThreadId": {
             "type": "string"
           },
@@ -4686,6 +4744,7 @@
           "integrationId",
           "t3ProjectId",
           "environmentId",
+          "machineName",
           "t3ThreadId",
           "t3ThreadTitle",
           "t3ThreadUrl",
@@ -5269,6 +5328,20 @@
               "null"
             ]
           },
+          "agentKind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t3",
+              "alma",
+              "codex",
+              "pi",
+              null
+            ],
+            "description": "Built-in agent kind (\"t3\", \"alma\", \"codex\", or \"pi\") for typed workspace agents, or null."
+          },
           "role": {
             "type": "string",
             "description": "The member's workspace role: a built-in role (owner, admin, member, agent, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer."
@@ -5428,6 +5501,12 @@
               "null"
             ]
           },
+          "machineName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -5448,6 +5527,7 @@
           "id",
           "name",
           "start",
+          "machineName",
           "enabled",
           "createdAt",
           "lastUsedAt",
@@ -5464,6 +5544,12 @@
             "type": "string"
           },
           "start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "machineName": {
             "type": [
               "string",
               "null"
@@ -5489,6 +5575,7 @@
           "id",
           "name",
           "start",
+          "machineName",
           "key",
           "enabled",
           "createdAt",
@@ -15502,6 +15589,13 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "executionMachine": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64
                   }
                 }
               }
@@ -16188,6 +16282,14 @@
                       "null"
                     ],
                     "description": "Null unassigns."
+                  },
+                  "executionMachine": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64,
+                    "description": "Optional machine or host name executing the task. Null clears it."
                   }
                 },
                 "required": [
@@ -25647,6 +25749,10 @@
                     "type": "string",
                     "maxLength": 200
                   },
+                  "environmentName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "defaultAgent": {
                     "$ref": "#/components/schemas/T3CodeDefaultAgent"
                   },
@@ -25788,6 +25894,13 @@
                       "null"
                     ],
                     "maxLength": 200
+                  },
+                  "environmentName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64
                   },
                   "defaultAgent": {
                     "$ref": "#/components/schemas/T3CodeDefaultAgent"
@@ -26057,6 +26170,13 @@
                     "type": "string",
                     "maxLength": 200
                   },
+                  "machineName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64
+                  },
                   "t3Status": {
                     "type": "string",
                     "enum": [
@@ -26235,6 +26355,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2048
+                  },
+                  "machineName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64
                   },
                   "t3Status": {
                     "type": "string",
@@ -27968,6 +28095,20 @@
                     "maxLength": 100,
                     "description": "Display name for the workspace agent."
                   },
+                  "agentKind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "t3",
+                      "alma",
+                      "codex",
+                      "pi",
+                      null
+                    ],
+                    "description": "Optional built-in agent kind (\"t3\", \"alma\", \"codex\", or \"pi\"). Null or omitted creates a generic workspace agent."
+                  },
                   "projectAccess": {
                     "type": "string",
                     "enum": [
@@ -28088,11 +28229,22 @@
                     "minLength": 1,
                     "maxLength": 100,
                     "description": "Updated display name for the workspace agent."
+                  },
+                  "agentKind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "t3",
+                      "alma",
+                      "codex",
+                      "pi",
+                      null
+                    ],
+                    "description": "Updated built-in agent kind (\"t3\", \"alma\", \"codex\", or \"pi\"), or null to clear."
                   }
-                },
-                "required": [
-                  "name"
-                ]
+                }
               }
             }
           }
@@ -28273,6 +28425,14 @@
                     "minLength": 1,
                     "maxLength": 100,
                     "description": "Label identifying where this agent API key is used."
+                  },
+                  "machineName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64,
+                    "description": "Optional default machine/host name (e.g. zepplin, odo, pve, lucario) stamped on tasks and links updated with this key."
                   },
                   "expiresIn": {
                     "type": [

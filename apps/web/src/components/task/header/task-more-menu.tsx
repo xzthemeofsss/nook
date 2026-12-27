@@ -1,3 +1,4 @@
+import { AGENT_KINDS } from "@kaneo/permissions";
 import type { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import {
   ArrowUpRightFromSquare,
@@ -14,7 +15,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
 import { T3CodeIcon } from "@/components/icons/t3-code-icon";
+import { AGENT_KIND_META } from "@/lib/agent-kind";
 import ConvertTaskToProjectModal from "@/components/shared/modals/convert-task-to-project-modal";
 import { ShortcutKeys } from "@/components/shortcuts/shortcut-keys";
 import { Button } from "@/components/ui/button";
@@ -89,10 +92,27 @@ export function TaskMoreMenu({
             disabled={!t3Code.primaryTarget}
             onClick={t3Code.launchPrimary}
           >
-            <T3CodeIcon />
-            {t3Code.hasLinkedThread
-              ? t("tasks:t3Code.openThread")
-              : t("tasks:t3Code.run")}
+            {t3Code.activeAgentKind === "t3" ? (
+              <T3CodeIcon />
+            ) : (
+              <AgentKindIcon
+                kind={t3Code.activeAgentKind}
+                className={
+                  AGENT_KIND_META[t3Code.activeAgentKind].entryIconClassName
+                }
+              />
+            )}
+            {t3Code.activeAgentKind === "t3"
+              ? t3Code.hasLinkedThread
+                ? t("tasks:t3Code.openThread")
+                : t("tasks:t3Code.run")
+              : t3Code.hasBoundSession
+                ? t("tasks:agentEntry.openSession", {
+                    agent: AGENT_KIND_META[t3Code.activeAgentKind].label,
+                  })
+                : t("tasks:agentEntry.run", {
+                    agent: AGENT_KIND_META[t3Code.activeAgentKind].label,
+                  })}
           </MenuItem>
           {t3Code.hasLinkedThread && (
             <MenuItem
@@ -102,6 +122,29 @@ export function TaskMoreMenu({
               <PlusIcon />
               {t("tasks:t3Code.newThread")}
             </MenuItem>
+          )}
+          {AGENT_KINDS.filter((kind) => kind !== t3Code.activeAgentKind).map(
+            (kind) => (
+              <MenuItem
+                key={kind}
+                disabled={!t3Code.primaryTarget}
+                onClick={() => t3Code.launchForAgent(kind)}
+              >
+                {kind === "t3" ? (
+                  <T3CodeIcon />
+                ) : (
+                  <AgentKindIcon
+                    kind={kind}
+                    className={AGENT_KIND_META[kind].entryIconClassName}
+                  />
+                )}
+                {kind === "t3"
+                  ? t("tasks:t3Code.run")
+                  : t("tasks:agentEntry.run", {
+                      agent: AGENT_KIND_META[kind].label,
+                    })}
+              </MenuItem>
+            ),
           )}
           <MenuItem disabled={!t3Code.primaryTarget} onClick={t3Code.openInWeb}>
             <ExternalLinkIcon />

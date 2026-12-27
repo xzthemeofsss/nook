@@ -1,4 +1,5 @@
 import {
+  AGENT_KINDS,
   WORKSPACE_CAPABILITY_NAMES,
   type WorkspaceCapability,
 } from "@kaneo/permissions";
@@ -28,6 +29,10 @@ export const workspaceMemberSchema = z
     name: z.string(),
     email: z.string(),
     image: z.string().nullable(),
+    agentKind: z.enum(AGENT_KINDS).nullable().optional().openapi({
+      description:
+        'Built-in agent kind ("t3", "alma", "codex", or "pi") for typed workspace agents, or null.',
+    }),
     role: z.string().openapi({
       description:
         "The member's workspace role: a built-in role (owner, admin, member, agent, viewer) or the name of a custom role defined in the workspace. Several roles are comma-separated, for example owner,viewer.",
@@ -68,6 +73,7 @@ export const workspaceAgentApiKeySchema = z
     id: z.string(),
     name: z.string().nullable(),
     start: z.string().nullable(),
+    machineName: z.string().nullable(),
     enabled: z.boolean(),
     createdAt: responseTimestamp,
     lastUsedAt: responseTimestamp.nullable(),
@@ -86,6 +92,7 @@ export const createdWorkspaceAgentApiKeySchema = z
     id: z.string(),
     name: z.string(),
     start: z.string().nullable(),
+    machineName: z.string().nullable(),
     key: z.string().openapi({
       description:
         "Full API key secret. Returned only once at creation time and never stored in plain text.",

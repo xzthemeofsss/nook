@@ -266,6 +266,7 @@ const t3CodeIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
         taskId,
         body: c.req.valid("json"),
         userId: c.get("userId"),
+        apiKeyMachineName: c.get("apiKey")?.machineName ?? null,
       }),
       200,
     );
@@ -278,6 +279,7 @@ const t3CodeIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
         linkId,
         body: c.req.valid("json"),
         userId: c.get("userId"),
+        apiKeyMachineName: c.get("apiKey")?.machineName ?? null,
       }),
       200,
     );

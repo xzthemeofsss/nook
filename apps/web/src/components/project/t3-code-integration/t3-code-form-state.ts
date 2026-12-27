@@ -12,6 +12,7 @@ export type T3CodeFormValues = {
   t3ProjectTitle: string;
   workspaceRoot: string;
   environmentId: string;
+  environmentName: string;
   defaultAgentId: string;
   agentMappings: T3AgentMapping[];
   statusMappings: T3StatusMappings;
@@ -26,6 +27,7 @@ export const EMPTY_T3_CODE_FORM: T3CodeFormValues = {
   t3ProjectTitle: "",
   workspaceRoot: "",
   environmentId: "",
+  environmentName: "",
   defaultAgentId: "",
   agentMappings: [],
   statusMappings: {},
@@ -141,6 +143,7 @@ export function fromT3CodeConnection(
     t3ProjectTitle: connection.t3ProjectTitle ?? "",
     workspaceRoot: connection.workspaceRoot ?? "",
     environmentId: connection.environmentId ?? "",
+    environmentName: connection.environmentName ?? "",
     defaultAgentId: connection.defaultAgent?.nookAgentId ?? "",
     agentMappings: connection.agentMappings,
     statusMappings: connection.statusMappings,
@@ -221,6 +224,9 @@ export function buildT3CodeConnectionPayload(
       : {}),
     ...(values.environmentId.trim()
       ? { environmentId: values.environmentId.trim() }
+      : {}),
+    ...(values.environmentName.trim()
+      ? { environmentName: values.environmentName.trim() }
       : {}),
     defaultAgent,
     agentMappings: values.agentMappings,

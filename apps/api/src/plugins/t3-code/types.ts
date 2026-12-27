@@ -1,3 +1,4 @@
+import { MAX_EXECUTION_MACHINE_LENGTH } from "@kaneo/permissions";
 import { z } from "../../openapi";
 
 export const T3_THREAD_STATUSES = [
@@ -73,6 +74,12 @@ export const t3CodeConfigSchema = z.object({
   t3ProjectTitle: z.string().trim().min(1).max(200).optional(),
   workspaceRoot: z.string().trim().min(1).max(500).optional(),
   environmentId: z.string().trim().min(1).max(200).optional(),
+  environmentName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .optional(),
   defaultAgent: t3DefaultAgentSchema.optional(),
   agentMappings: z.array(t3AgentMappingSchema).max(50).default([]),
   statusMappings: t3StatusMappingsSchema.default({}),

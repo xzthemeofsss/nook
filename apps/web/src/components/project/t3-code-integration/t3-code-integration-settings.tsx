@@ -238,6 +238,24 @@ export function T3CodeIntegrationSettings({
                 </label>
               </div>
 
+              <label className="block space-y-1 text-sm">
+                <span>{t("settings:t3CodeIntegration.environmentName")}</span>
+                <Input
+                  aria-label={t("settings:t3CodeIntegration.environmentName")}
+                  placeholder={t(
+                    "settings:t3CodeIntegration.environmentNamePlaceholder",
+                  )}
+                  value={values.environmentName}
+                  disabled={!canEdit || busy}
+                  onChange={(event) =>
+                    setValues((current) => ({
+                      ...current,
+                      environmentName: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+
               {integration && (
                 <label className="block space-y-1 text-sm">
                   <span>{t("settings:t3CodeIntegration.webhookUrl")}</span>

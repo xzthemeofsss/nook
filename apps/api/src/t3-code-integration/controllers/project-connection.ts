@@ -34,6 +34,7 @@ export function toT3CodeProjectConnectionResponse(integration: IntegrationRow) {
     t3ProjectTitle: config.t3ProjectTitle ?? null,
     workspaceRoot: config.workspaceRoot ?? null,
     environmentId: config.environmentId ?? null,
+    environmentName: config.environmentName ?? null,
     defaultAgent: config.defaultAgent ?? null,
     agentMappings: config.agentMappings,
     statusMappings: config.statusMappings,
@@ -79,6 +80,7 @@ export async function createT3CodeIntegration({
     t3ProjectTitle: body.t3ProjectTitle,
     workspaceRoot: body.workspaceRoot,
     environmentId: body.environmentId,
+    environmentName: body.environmentName,
     defaultAgent: body.defaultAgent ?? undefined,
     agentMappings: body.agentMappings ?? [],
     statusMappings: body.statusMappings ?? {},
@@ -166,6 +168,10 @@ export async function updateT3CodeIntegration({
       body.environmentId === undefined
         ? current.environmentId
         : (body.environmentId ?? undefined),
+    environmentName:
+      body.environmentName === undefined
+        ? current.environmentName
+        : (body.environmentName ?? undefined),
     defaultAgent:
       body.defaultAgent === undefined
         ? current.defaultAgent

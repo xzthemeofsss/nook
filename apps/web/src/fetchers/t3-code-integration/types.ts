@@ -53,6 +53,7 @@ export type T3CodeConnectionInput = {
   t3ProjectTitle?: string;
   workspaceRoot?: string;
   environmentId?: string;
+  environmentName?: string;
   defaultAgent?: T3DefaultAgent | null;
   agentMappings?: T3AgentMapping[];
   statusMappings?: T3StatusMappings;
@@ -68,6 +69,7 @@ export type T3CodeConnection = {
   t3ProjectTitle: string | null;
   workspaceRoot: string | null;
   environmentId: string | null;
+  environmentName: string | null;
   defaultAgent: T3DefaultAgent | null;
   agentMappings: T3AgentMapping[];
   statusMappings: T3StatusMappings;
@@ -87,6 +89,7 @@ export type T3CodeTaskLink = {
   integrationId: string | null;
   t3ProjectId: string | null;
   environmentId: string | null;
+  machineName: string | null;
   t3ThreadId: string;
   t3ThreadTitle: string | null;
   t3ThreadUrl: string;
@@ -111,6 +114,7 @@ export type CreateT3CodeTaskLinkInput = {
   t3ThreadUrl?: string;
   t3ProjectId?: string;
   environmentId?: string;
+  machineName?: string | null;
   t3Status?: T3ThreadStatus;
   settled?: boolean;
   statusSummary?: string;
@@ -128,6 +132,7 @@ export type CreateT3CodeTaskLinkInput = {
 export type UpdateT3CodeTaskLinkInput = {
   t3ThreadTitle?: string | null;
   t3ThreadUrl?: string;
+  machineName?: string | null;
   t3Status?: T3ThreadStatus;
   settled?: boolean;
   statusSummary?: string | null;

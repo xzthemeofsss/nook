@@ -1,3 +1,4 @@
+import type { AgentKind } from "@kaneo/permissions";
 import type { TaskRecurrence } from "./recurrence";
 
 type TaskLabel = {
@@ -21,6 +22,7 @@ type TaskT3CodeLinkSummary = {
   id: string;
   t3ThreadId: string;
   environmentId: string | null;
+  machineName?: string | null;
   t3ThreadUrl: string;
   t3ThreadTitle: string | null;
   t3Status: string;
@@ -47,9 +49,11 @@ type Task = {
   createdAt: string;
   updatedAt?: string;
   userId: string | null;
+  executionMachine?: string | null;
   assigneeId: string | null;
   assigneeName: string | null;
   assigneeImage?: string | null;
+  assigneeAgentKind?: AgentKind | null;
   projectId: string;
   columnId?: string | null;
   isSubtask?: boolean;

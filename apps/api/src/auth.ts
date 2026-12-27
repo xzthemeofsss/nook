@@ -293,6 +293,11 @@ export const auth = betterAuth({
         input: true,
         required: false,
       },
+      agentKind: {
+        type: "string",
+        input: false,
+        required: false,
+      },
       emailVerificationRequired: {
         type: "boolean",
         input: false,

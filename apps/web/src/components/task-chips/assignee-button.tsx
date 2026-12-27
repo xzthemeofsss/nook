@@ -1,3 +1,4 @@
+import type { AgentKind } from "@kaneo/permissions";
 import { useTranslation } from "react-i18next";
 import TaskAssigneePopover from "@/components/task/task-assignee-popover";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
@@ -10,8 +11,11 @@ type AssigneeButtonProps = {
   name: string | null | undefined;
   image: string | null | undefined;
   isAgent?: boolean;
+  agentKind?: AgentKind | null;
+  machineName?: string | null;
   avatarClassName?: string;
   avatarFallbackClassName?: string;
+  badgeRingClassName?: string;
 };
 
 export function AssigneeButton({
@@ -20,13 +24,18 @@ export function AssigneeButton({
   name,
   image,
   isAgent,
+  agentKind,
+  machineName,
   avatarClassName,
   avatarFallbackClassName,
+  badgeRingClassName,
 }: AssigneeButtonProps) {
   const { t } = useTranslation();
-  const label = task.userId
+  const baseLabel = task.userId
     ? name || t("tasks:assignee.label")
     : t("tasks:assignee.unassigned");
+  const label =
+    task.userId && machineName ? `${baseLabel} · ${machineName}` : baseLabel;
 
   return (
     <TaskAssigneePopover task={task} workspaceId={workspaceId}>
@@ -42,8 +51,11 @@ export function AssigneeButton({
           image={image}
           assigned={Boolean(task.userId)}
           isAgent={isAgent}
+          agentKind={agentKind}
+          machineName={machineName}
           className={avatarClassName}
           fallbackClassName={avatarFallbackClassName}
+          badgeRingClassName={badgeRingClassName}
         />
       </button>
     </TaskAssigneePopover>

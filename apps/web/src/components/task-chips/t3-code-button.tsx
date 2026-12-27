@@ -1,7 +1,9 @@
+import { type AgentKind, normalizeAgentKind } from "@kaneo/permissions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRightIcon, CopyIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
 import { T3CodeIcon, T3CodeWordmark } from "@/components/icons/t3-code-icon";
 import type { GithubIntegration } from "@/fetchers/github-integration/get-github-integration";
 import type { GitlabIntegration } from "@/fetchers/gitlab-integration/get-gitlab-integration";
@@ -14,9 +16,16 @@ import type {
 } from "@/fetchers/t3-code-integration/types";
 import getTask from "@/fetchers/task/get-task";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { AGENT_KIND_META } from "@/lib/agent-kind";
+import {
+  buildAgentCliCommand,
+  findBoundAgentSessionLink,
+  resolveTaskEntryAgentKind,
+} from "@/lib/agent-launch";
 import { cn } from "@/lib/cn";
 import { generateLink } from "@/lib/generate-link";
 import {
+  buildT3CodePrompt,
   findLinkedT3CodeThread,
   launchT3CodeTarget,
   resolveT3CodeLaunchTarget,
@@ -34,6 +43,7 @@ type TaskT3CodeButtonProps = {
   task: Task;
   workspaceId: string;
   projectSlug?: string;
+  assigneeAgentKind?: AgentKind | null;
   className?: string;
 };
 
@@ -41,6 +51,7 @@ export function TaskT3CodeButton({
   task,
   workspaceId,
   projectSlug,
+  assigneeAgentKind,
   className,
 }: TaskT3CodeButtonProps) {
   const { t } = useTranslation();
@@ -61,6 +72,9 @@ export function TaskT3CodeButton({
   });
 
   const effectiveBoundLinks = cachedBoundLinks ?? task.t3CodeLinks;
+  const resolvedAssigneeKind = normalizeAgentKind(
+    assigneeAgentKind ?? task.assigneeAgentKind,
+  );
 
   const hasLinkedThread =
     (effectiveBoundLinks?.length ?? 0) > 0 ||
@@ -70,9 +84,32 @@ export function TaskT3CodeButton({
       defaultEnvironmentId: cachedConnection?.environmentId ?? null,
     }) !== null;
 
-  const label = hasLinkedThread
-    ? t("tasks:t3Code.openThread")
-    : t("tasks:t3Code.run");
+  const boundExternalSession = findBoundAgentSessionLink(
+    task.externalLinks,
+    resolvedAssigneeKind && resolvedAssigneeKind !== "t3"
+      ? resolvedAssigneeKind
+      : null,
+  );
+
+  const entryKind = resolveTaskEntryAgentKind({
+    assigneeAgentKind: resolvedAssigneeKind,
+    hasBoundT3Thread: hasLinkedThread,
+    boundExternalSession,
+  });
+  const kindMeta = AGENT_KIND_META[entryKind];
+  const hasBoundSession =
+    entryKind === "t3"
+      ? hasLinkedThread
+      : boundExternalSession?.kind === entryKind;
+
+  const label =
+    entryKind === "t3"
+      ? hasLinkedThread
+        ? t("tasks:t3Code.openThread")
+        : t("tasks:t3Code.run")
+      : hasBoundSession
+        ? t("tasks:agentEntry.openSession", { agent: kindMeta.label })
+        : t("tasks:agentEntry.run", { agent: kindMeta.label });
 
   const runPrefix = t("tasks:t3Code.cardRunPrefix");
   const runSuffix = t("tasks:t3Code.cardRunSuffix");
@@ -122,7 +159,7 @@ export function TaskT3CodeButton({
       let fullTask = queryClient.getQueryData<Task>(["task", task.id]);
 
       const fetches: Promise<unknown>[] = [];
-      if (boundLinks === undefined) {
+      if (entryKind === "t3" && boundLinks === undefined) {
         fetches.push(
           queryClient
             .fetchQuery({
@@ -138,7 +175,7 @@ export function TaskT3CodeButton({
             }),
         );
       }
-      if (connection === undefined) {
+      if (entryKind === "t3" && connection === undefined) {
         fetches.push(
           queryClient
             .fetchQuery({
@@ -210,6 +247,44 @@ export function TaskT3CodeButton({
         title: task.title,
       });
 
+      if (entryKind !== "t3") {
+        if (boundExternalSession?.kind === entryKind) {
+          window.open(
+            boundExternalSession.url,
+            "_blank",
+            "noopener,noreferrer",
+          );
+          toast.message(
+            t("tasks:agentEntry.openingSession", { agent: kindMeta.label }),
+          );
+          return;
+        }
+
+        const prompt = buildT3CodePrompt({
+          ticketId,
+          title: task.title,
+          description: task.description ?? fullTask?.description ?? null,
+          taskUrl: generateLink(taskPath),
+          projectName,
+        });
+        const clipboardText =
+          entryKind === "codex" || entryKind === "pi"
+            ? buildAgentCliCommand(entryKind, prompt)
+            : prompt;
+        const copied = await copyPromptToClipboard(clipboardText);
+        if (copied) {
+          toast.message(
+            entryKind === "codex" || entryKind === "pi"
+              ? t("tasks:agentEntry.commandCopied", { agent: kindMeta.label })
+              : t("tasks:agentEntry.promptCopied", { agent: kindMeta.label }),
+            { icon: CopyIcon },
+          );
+        } else {
+          toast.error(t("tasks:shortcuts.copyFailed"));
+        }
+        return;
+      }
+
       const target = resolveT3CodeLaunchTarget({
         taskId: task.id,
         ticketId,
@@ -263,8 +338,11 @@ export function TaskT3CodeButton({
       setIsLaunching(false);
     }
   }, [
+    boundExternalSession,
     copyPromptToClipboard,
+    entryKind,
     isLaunching,
+    kindMeta.label,
     projectSlug,
     queryClient,
     t,
@@ -286,17 +364,21 @@ export function TaskT3CodeButton({
       aria-label={label}
       title={label}
       disabled={isLaunching}
-      data-t3-bound={hasLinkedThread ? "true" : "false"}
+      data-t3-bound={hasBoundSession ? "true" : "false"}
+      data-agent-entry-kind={entryKind}
       className={cn(
         "relative -my-1 inline-flex h-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[5px] px-1.5 font-medium text-[11px] leading-none whitespace-nowrap outline-none transition-[opacity,background-color,color] duration-150 ease-out focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-board-card-ring disabled:opacity-50 [@media(hover:none)]:h-7",
-        hasLinkedThread
+        hasBoundSession
           ? "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/80"
-          : "pointer-events-none text-[#425abd] opacity-0 hover:bg-[#edf0fc] hover:text-[#314ba7] active:bg-[#e0e6fb] group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 dark:text-indigo-400 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300 dark:active:bg-indigo-500/25 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
+          : cn(
+              "pointer-events-none opacity-0 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
+              kindMeta.entryRunClassName,
+            ),
         className,
       )}
       {...stopCardEvents}
-      onPointerEnter={prefetchT3CodeData}
-      onFocus={prefetchT3CodeData}
+      onPointerEnter={entryKind === "t3" ? prefetchT3CodeData : undefined}
+      onFocus={entryKind === "t3" ? prefetchT3CodeData : undefined}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.stopPropagation();
@@ -307,16 +389,37 @@ export function TaskT3CodeButton({
         void handleLaunch();
       }}
     >
-      {hasLinkedThread ? (
+      {entryKind === "t3" ? (
+        hasLinkedThread ? (
+          <>
+            <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
+            {sessionLabel && <span>{sessionLabel}</span>}
+            <ArrowUpRightIcon className="-ml-0.5 size-3 shrink-0" />
+          </>
+        ) : (
+          <>
+            {runPrefix && <span>{runPrefix}</span>}
+            <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
+            {runSuffix && <span>{runSuffix}</span>}
+          </>
+        )
+      ) : hasBoundSession ? (
         <>
-          <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
-          {sessionLabel && <span>{sessionLabel}</span>}
+          <AgentKindIcon
+            kind={entryKind}
+            className={cn("size-3 shrink-0", kindMeta.entryIconClassName)}
+          />
+          <span>
+            {kindMeta.label}
+            {sessionLabel ? ` ${sessionLabel}` : ""}
+          </span>
           <ArrowUpRightIcon className="-ml-0.5 size-3 shrink-0" />
         </>
       ) : (
         <>
           {runPrefix && <span>{runPrefix}</span>}
-          <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
+          <AgentKindIcon kind={entryKind} className="size-3 shrink-0" />
+          <span>{kindMeta.label}</span>
           {runSuffix && <span>{runSuffix}</span>}
         </>
       )}

@@ -1,3 +1,4 @@
+import type { AgentKind } from "@kaneo/permissions";
 import { useTranslation } from "react-i18next";
 import { CardFieldList } from "@/components/custom-fields/card-field-list";
 import { useTaskCardFields } from "@/components/custom-fields/use-task-card-fields";
@@ -34,6 +35,8 @@ type TaskRowBodyProps = {
   assigneeName: string | null | undefined;
   assigneeImage: string | null | undefined;
   assigneeIsAgent?: boolean;
+  assigneeAgentKind?: AgentKind | null;
+  executionMachine?: string | null;
   showPullRequests?: boolean;
 };
 
@@ -46,6 +49,8 @@ export function TaskRowBody({
   assigneeName,
   assigneeImage,
   assigneeIsAgent,
+  assigneeAgentKind,
+  executionMachine,
   showPullRequests = true,
 }: TaskRowBodyProps) {
   const { t } = useTranslation();
@@ -126,6 +131,7 @@ export function TaskRowBody({
         task={task}
         workspaceId={workspaceId}
         projectSlug={projectSlug}
+        assigneeAgentKind={assigneeAgentKind}
         className="my-0"
       />
 
@@ -142,7 +148,10 @@ export function TaskRowBody({
           name={assigneeName}
           image={assigneeImage}
           isAgent={assigneeIsAgent}
+          agentKind={assigneeAgentKind}
+          machineName={executionMachine}
           avatarClassName="size-5.5 text-[9px]"
+          badgeRingClassName="ring-background"
         />
       )}
     </>

@@ -1,3 +1,4 @@
+import { AGENT_KINDS } from "@kaneo/permissions";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { taskRecurrenceSchema } from "./recurrence/schema";
 
@@ -17,6 +18,10 @@ export const taskSchema = z
       .string()
       .nullable()
       .openapi({ description: "The assignee, if any." }),
+    executionMachine: z.string().nullable().optional().openapi({
+      description:
+        "Machine or host name currently executing the task (e.g. zepplin, odo, pve, lucario).",
+    }),
     title: z.string(),
     description: z.string().nullable(),
     descriptionDeferred: z.boolean().optional().openapi({
@@ -42,6 +47,7 @@ const taskT3CodeLinkSummarySchema = z
     id: z.string(),
     t3ThreadId: z.string(),
     environmentId: z.string().nullable(),
+    machineName: z.string().nullable().optional(),
     t3ThreadUrl: z.string(),
     t3ThreadTitle: z.string().nullable(),
     t3Status: z.string(),
@@ -89,6 +95,7 @@ export const taskWithAssigneeSchema = taskSchema
     }),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
+    assigneeAgentKind: z.enum(AGENT_KINDS).nullable().optional(),
   })
   .openapi("TaskWithAssignee");
 
@@ -140,9 +147,11 @@ export const boardTaskSchema = z
     position: z.number().nullable(),
     createdAt: responseTimestamp,
     userId: z.string().nullable(),
+    executionMachine: z.string().nullable().optional(),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),
     assigneeImage: z.string().nullable(),
+    assigneeAgentKind: z.enum(AGENT_KINDS).nullable().optional(),
     projectId: z.string(),
     isSubtask: z.boolean().optional(),
     subtaskCounts: z

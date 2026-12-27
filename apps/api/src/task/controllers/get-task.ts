@@ -37,8 +37,10 @@ async function getTask(taskId: string, board = false, userId?: string) {
       position: taskTable.position,
       createdAt: taskTable.createdAt,
       userId: taskTable.userId,
+      executionMachine: taskTable.executionMachine,
       assigneeName: userTable.name,
       assigneeId: userTable.id,
+      assigneeAgentKind: userTable.agentKind,
       projectId: taskTable.projectId,
       workspaceId: sql<string>`(select ${projectTable.workspaceId} from ${projectTable} where ${projectTable.id} = ${taskTable.projectId})`,
     })
@@ -85,6 +87,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
           id: t3CodeTaskLinkTable.id,
           t3ThreadId: t3CodeTaskLinkTable.t3ThreadId,
           environmentId: t3CodeTaskLinkTable.environmentId,
+          machineName: t3CodeTaskLinkTable.machineName,
           t3ThreadUrl: t3CodeTaskLinkTable.t3ThreadUrl,
           t3ThreadTitle: t3CodeTaskLinkTable.t3ThreadTitle,
           t3Status: t3CodeTaskLinkTable.t3Status,

@@ -1,11 +1,17 @@
+import { normalizeExecutionMachine } from "@kaneo/permissions";
+import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../../auth";
+import db from "../../database";
+import { apikeyTable } from "../../database/schema";
+import { serializeApiKeyMachineMetadata } from "../../utils/api-key-metadata";
 import { findWorkspaceAgent } from "./find-workspace-agent";
 
 async function createWorkspaceAgentApiKey(request: {
   workspaceId: string;
   userId: string;
   name: string;
+  machineName?: string | null;
   expiresIn?: number | null;
   allowMultiWorkspace?: boolean;
 }) {
@@ -16,6 +22,7 @@ async function createWorkspaceAgentApiKey(request: {
     allowMultiWorkspace = false,
   } = request;
   const name = request.name.trim();
+  const machineName = normalizeExecutionMachine(request.machineName);
   if (!name) {
     throw new HTTPException(400, { message: "API key name is required" });
   }
@@ -40,10 +47,19 @@ async function createWorkspaceAgentApiKey(request: {
     });
   }
 
+  const serializedMetadata = serializeApiKeyMachineMetadata(machineName);
+  if (serializedMetadata) {
+    await db
+      .update(apikeyTable)
+      .set({ metadata: serializedMetadata, updatedAt: new Date() })
+      .where(eq(apikeyTable.id, created.id));
+  }
+
   return {
     id: created.id,
     name: created.name ?? name,
     start: created.start ?? null,
+    machineName,
     key: created.key,
     enabled: created.enabled ?? true,
     createdAt: created.createdAt,

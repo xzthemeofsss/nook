@@ -1998,6 +1998,8 @@
 			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook",
 			"environmentId": "Environment ID",
 			"environmentIdPlaceholder": "Optional environment ID for deep links",
+			"environmentName": "Machine / Node Name",
+			"environmentNamePlaceholder": "Optional readable host name (e.g. zepplin, odo, pve, lucario)",
 			"advancedSettings": "Advanced settings (Project ID, Environment ID, Webhook & Secret)",
 			"webhookUrl": "Status Sync Webhook URL",
 			"copy": "Copy",
@@ -4038,6 +4040,21 @@
 			"cardRunSuffix": "",
 			"cardSession": "Session"
 		},
+		"agentEntry": {
+			"run": "Run in {{agent}}",
+			"openSession": "Open {{agent}} session",
+			"openingSession": "Opening {{agent}} session",
+			"commandCopied": "Copied {{agent}} command to clipboard",
+			"promptCopied": "Copied {{agent}} prompt to clipboard",
+			"runWithOther": "Run with agent"
+		},
+		"machine": {
+			"label": "Machine",
+			"placeholder": "e.g. zepplin, odo, pve, lucario",
+			"unset": "Not set",
+			"clear": "Clear",
+			"updateError": "Failed to update execution machine"
+		},
 		"actions": {
 			"duplicate": "Duplicate",
 			"archive": "Archive",
@@ -4479,8 +4496,10 @@
 			"title": "Create Agent",
 			"createdTitle": "Agent created: {{name}}",
 			"description": "Add a dedicated agent to this workspace with the Agent role so tasks can be assigned directly to it.",
+			"kindLabel": "Agent Type",
+			"kindCustom": "Custom",
 			"nameLabel": "Name",
-			"namePlaceholder": "e.g. T3 Code Agent",
+			"namePlaceholder": "e.g. T3, Alma, Codex, Pi",
 			"generateApiKeyLabel": "Generate API key",
 			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
 			"submit": "Create Agent",
@@ -4488,17 +4507,19 @@
 			"error": "Failed to create agent"
 		},
 		"renameAgentModal": {
-			"title": "Rename Agent",
+			"title": "Edit Agent",
 			"submit": "Save",
-			"success": "Agent renamed",
-			"error": "Failed to rename agent"
+			"success": "Agent updated",
+			"error": "Failed to update agent"
 		},
 		"agentApiKeys": {
 			"title": "API keys · {{name}}",
 			"description": "Create and revoke API keys that authenticate as this workspace agent.",
 			"createdNotice": "Copy this API key now. You won't be able to view it again after closing.",
 			"nameLabel": "Key name",
-			"namePlaceholder": "e.g. odo t3 code",
+			"namePlaceholder": "e.g. zepplin routine",
+			"machineLabel": "Default machine (optional)",
+			"machinePlaceholder": "e.g. zepplin",
 			"createButton": "Create key",
 			"createSuccess": "Agent API key created",
 			"createError": "Failed to create agent API key",

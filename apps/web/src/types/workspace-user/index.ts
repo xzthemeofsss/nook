@@ -1,8 +1,15 @@
+import type { AgentKind } from "@kaneo/permissions";
 import type { authClient } from "@/lib/auth-client";
 
-export type WorkspaceUser = NonNullable<
+type RawWorkspaceUser = NonNullable<
   Awaited<ReturnType<typeof authClient.organization.listMembers>>["data"]
 >[number];
+
+export type WorkspaceUser = Omit<RawWorkspaceUser, "user"> & {
+  user: RawWorkspaceUser["user"] & {
+    agentKind?: AgentKind | null;
+  };
+};
 
 // Active workspace member (current user's membership)
 export type ActiveWorkspaceUser = NonNullable<

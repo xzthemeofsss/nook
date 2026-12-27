@@ -11,6 +11,7 @@ export type ApiKey = {
   userId: string;
   enabled: boolean;
   permissions: Record<string, string[]> | null;
+  machineName?: string | null;
 };
 
 export type BaseVariables = {

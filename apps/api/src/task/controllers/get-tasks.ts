@@ -169,6 +169,7 @@ async function getTasksPage(
         sql`${taskTable}.xmin::text`,
         userTable.name,
         userTable.image,
+        userTable.agentKind,
       ]),
     })
     .from(taskTable)
@@ -216,9 +217,11 @@ async function getTasksPage(
     position: taskTable.position,
     createdAt: taskTable.createdAt,
     userId: taskTable.userId,
+    executionMachine: taskTable.executionMachine,
     assigneeName: userTable.name,
     assigneeId: userTable.id,
     assigneeImage: userTable.image,
+    assigneeAgentKind: userTable.agentKind,
     projectId: taskTable.projectId,
   };
 
@@ -289,6 +292,7 @@ async function getTasksPage(
             taskId: t3CodeTaskLinkTable.taskId,
             t3ThreadId: t3CodeTaskLinkTable.t3ThreadId,
             environmentId: t3CodeTaskLinkTable.environmentId,
+            machineName: t3CodeTaskLinkTable.machineName,
             t3ThreadUrl: t3CodeTaskLinkTable.t3ThreadUrl,
             t3ThreadTitle: t3CodeTaskLinkTable.t3ThreadTitle,
             t3Status: t3CodeTaskLinkTable.t3Status,
@@ -353,6 +357,7 @@ async function getTasksPage(
       id: string;
       t3ThreadId: string;
       environmentId: string | null;
+      machineName: string | null;
       t3ThreadUrl: string;
       t3ThreadTitle: string | null;
       t3Status: string;
@@ -365,6 +370,7 @@ async function getTasksPage(
       id: t3Link.id,
       t3ThreadId: t3Link.t3ThreadId,
       environmentId: t3Link.environmentId,
+      machineName: t3Link.machineName,
       t3ThreadUrl: t3Link.t3ThreadUrl,
       t3ThreadTitle: t3Link.t3ThreadTitle,
       t3Status: t3Link.t3Status,

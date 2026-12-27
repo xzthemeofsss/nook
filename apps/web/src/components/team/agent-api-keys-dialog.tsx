@@ -1,9 +1,12 @@
+import { MAX_EXECUTION_MACHINE_LENGTH } from "@kaneo/permissions";
 import { CheckIcon, CopyIcon, KeyRoundIcon, Trash2Icon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import useCreateWorkspaceAgentApiKey from "@/hooks/mutations/workspace/use-create-workspace-agent-api-key";
 import useRevokeWorkspaceAgentApiKey from "@/hooks/mutations/workspace/use-revoke-workspace-agent-api-key";
 import useWorkspaceAgentApiKeys from "@/hooks/queries/workspace/use-workspace-agent-api-keys";
+import { getMachineBadgeDisplay } from "@/lib/agent-kind";
+import { cn } from "@/lib/cn";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { formatDateMedium } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -31,6 +34,7 @@ type Props = {
 function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
   const { t } = useTranslation();
   const [keyName, setKeyName] = useState("");
+  const [machineName, setMachineName] = useState("");
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -51,6 +55,7 @@ function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
     event.preventDefault();
     if (!agent) return;
     const trimmed = keyName.trim();
+    const trimmedMachine = machineName.trim();
     if (!trimmed) return;
 
     try {
@@ -58,10 +63,12 @@ function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
         workspaceId,
         userId: agent.userId,
         name: trimmed,
+        ...(trimmedMachine ? { machineName: trimmedMachine } : {}),
       });
       setCreatedKey(created.key);
       setCopied(false);
       setKeyName("");
+      setMachineName("");
       toast.success(t("team:agentApiKeys.createSuccess"), {
         icon: KeyRoundIcon,
       });
@@ -106,6 +113,7 @@ function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
   const resetOnClose = (isOpen: boolean) => {
     if (isOpen) return;
     setKeyName("");
+    setMachineName("");
     setCreatedKey(null);
     setCopied(false);
   };
@@ -161,7 +169,10 @@ function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
             </div>
           ) : null}
 
-          <form onSubmit={handleCreate} className="flex items-center gap-2">
+          <form
+            onSubmit={handleCreate}
+            className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+          >
             <Input
               value={keyName}
               onChange={(event) => setKeyName(event.target.value)}
@@ -170,10 +181,20 @@ function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
               disabled={isCreating}
               aria-label={t("team:agentApiKeys.nameLabel")}
             />
+            <Input
+              value={machineName}
+              onChange={(event) => setMachineName(event.target.value)}
+              placeholder={t("team:agentApiKeys.machinePlaceholder")}
+              maxLength={MAX_EXECUTION_MACHINE_LENGTH}
+              disabled={isCreating}
+              aria-label={t("team:agentApiKeys.machineLabel")}
+              className="sm:max-w-36"
+            />
             <Button
               type="submit"
               size="sm"
               disabled={!keyName.trim() || isCreating}
+              className="shrink-0"
             >
               {t("team:agentApiKeys.createButton")}
             </Button>
@@ -198,48 +219,67 @@ function AgentApiKeysDialog({ workspaceId, agent, open, onOpenChange }: Props) {
               </p>
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border">
-                {apiKeys.map((apiKey) => (
-                  <li
-                    key={apiKey.id}
-                    className="flex items-center justify-between gap-3 px-3 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-foreground">
-                          {apiKey.name || t("team:agentApiKeys.unnamedKey")}
-                        </span>
-                        {apiKey.start ? (
-                          <code className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                            {apiKey.start}…
-                          </code>
-                        ) : null}
-                      </div>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {t("team:agentApiKeys.createdAt", {
-                          date: formatDateMedium(apiKey.createdAt),
-                        })}
-                        {apiKey.lastUsedAt
-                          ? ` · ${t("team:agentApiKeys.lastUsedAt", {
-                              date: formatDateMedium(apiKey.lastUsedAt),
-                            })}`
-                          : ""}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      disabled={isRevoking}
-                      aria-label={t("team:agentApiKeys.revokeAria", {
-                        name: apiKey.name || apiKey.id,
-                      })}
-                      onClick={() => void handleRevoke(apiKey.id)}
-                      className="text-muted-foreground hover:text-destructive"
+                {apiKeys.map((apiKey) => {
+                  const machineBadge = getMachineBadgeDisplay(
+                    apiKey.machineName,
+                  );
+                  return (
+                    <li
+                      key={apiKey.id}
+                      className="flex items-center justify-between gap-3 px-3 py-2.5"
                     >
-                      <Trash2Icon className="size-3.5" />
-                    </Button>
-                  </li>
-                ))}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {apiKey.name || t("team:agentApiKeys.unnamedKey")}
+                          </span>
+                          {machineBadge ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                              <span
+                                aria-hidden="true"
+                                className={cn(
+                                  "flex size-3.5 items-center justify-center rounded-[3px] text-[8px] font-bold",
+                                  machineBadge.toneClassName,
+                                )}
+                              >
+                                {machineBadge.text}
+                              </span>
+                              {machineBadge.name}
+                            </span>
+                          ) : null}
+                          {apiKey.start ? (
+                            <code className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              {apiKey.start}…
+                            </code>
+                          ) : null}
+                        </div>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {t("team:agentApiKeys.createdAt", {
+                            date: formatDateMedium(apiKey.createdAt),
+                          })}
+                          {apiKey.lastUsedAt
+                            ? ` · ${t("team:agentApiKeys.lastUsedAt", {
+                                date: formatDateMedium(apiKey.lastUsedAt),
+                              })}`
+                            : ""}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        disabled={isRevoking}
+                        aria-label={t("team:agentApiKeys.revokeAria", {
+                          name: apiKey.name || apiKey.id,
+                        })}
+                        onClick={() => void handleRevoke(apiKey.id)}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2Icon className="size-3.5" />
+                      </Button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

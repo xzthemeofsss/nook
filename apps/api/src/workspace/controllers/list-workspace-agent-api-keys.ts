@@ -1,6 +1,10 @@
 import { desc, eq } from "drizzle-orm";
 import db from "../../database";
 import { apikeyTable } from "../../database/schema";
+import {
+  extractApiKeyMachineName,
+  parseApiKeyMetadata,
+} from "../../utils/api-key-metadata";
 import { findWorkspaceAgent } from "./find-workspace-agent";
 
 async function listWorkspaceAgentApiKeys(request: {
@@ -20,6 +24,7 @@ async function listWorkspaceAgentApiKeys(request: {
       id: apikeyTable.id,
       name: apikeyTable.name,
       start: apikeyTable.start,
+      metadata: apikeyTable.metadata,
       enabled: apikeyTable.enabled,
       createdAt: apikeyTable.createdAt,
       lastRequest: apikeyTable.lastRequest,
@@ -34,6 +39,7 @@ async function listWorkspaceAgentApiKeys(request: {
       id: row.id,
       name: row.name,
       start: row.start,
+      machineName: extractApiKeyMachineName(parseApiKeyMetadata(row.metadata)),
       enabled: row.enabled ?? true,
       createdAt: row.createdAt,
       lastUsedAt: row.lastRequest,

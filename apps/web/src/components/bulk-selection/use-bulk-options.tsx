@@ -27,7 +27,8 @@ export function useBulkOptions(actions: BulkActions) {
       icon: getPriorityIcon(priority),
     }));
     const memberOptions: OptionMenuItem[] = members.map((member) => {
-      const memberIsAgent = isAgentRole(member.role);
+      const memberIsAgent =
+        isAgentRole(member.role) || Boolean(member.agentKind);
       return {
         value: member.id,
         label: member.name || t("common:people.someone"),
@@ -37,6 +38,7 @@ export function useBulkOptions(actions: BulkActions) {
             image={member.image}
             assigned
             isAgent={memberIsAgent}
+            agentKind={member.agentKind}
             className="size-4"
           />
         ),

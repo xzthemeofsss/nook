@@ -1,3 +1,4 @@
+import { MAX_EXECUTION_MACHINE_LENGTH } from "@kaneo/permissions";
 import { pagingNumber, z } from "../openapi";
 import { MAX_TASK_POSITION } from "./controllers/next-task-position";
 import { isTimeZone } from "./is-time-zone";
@@ -152,6 +153,11 @@ export const patchTaskBody = updateTaskBody
     startDate: z.string().nullable(),
     dueDate: z.string().nullable(),
     userId: z.string().nullable(),
+    executionMachine: z
+      .string()
+      .trim()
+      .max(MAX_EXECUTION_MACHINE_LENGTH)
+      .nullable(),
   })
   .partial()
   .refine(
@@ -190,6 +196,16 @@ export const updateStatusBody = z.object({ status: z.string() });
 export const updatePriorityBody = z.object({ priority });
 export const updateAssigneeBody = z.object({
   userId: z.string().nullable().openapi({ description: "Null unassigns." }),
+  executionMachine: z
+    .string()
+    .trim()
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .nullable()
+    .optional()
+    .openapi({
+      description:
+        "Optional machine or host name executing the task. Null clears it.",
+    }),
 });
 export const updateDueDateBody = z.object({
   dueDate: z.string().optional(),

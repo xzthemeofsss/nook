@@ -1,3 +1,4 @@
+import { MAX_EXECUTION_MACHINE_LENGTH } from "@kaneo/permissions";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { parseT3ThreadInput } from "@/components/project/t3-code-integration/t3-code-form-state";
@@ -45,6 +46,9 @@ export function LinkT3ThreadDialog({
   const { t } = useTranslation();
   const [threadInput, setThreadInput] = useState("");
   const [t3ThreadTitle, setT3ThreadTitle] = useState("");
+  const [machineName, setMachineName] = useState(
+    projectConnection?.environmentName ?? "",
+  );
   const [t3Status, setT3Status] = useState<T3ThreadStatus>("running");
   const [selectedAgentId, setSelectedAgentId] = useState(
     projectConnection?.defaultAgent?.nookAgentId ?? "",
@@ -59,6 +63,7 @@ export function LinkT3ThreadDialog({
   const reset = () => {
     setThreadInput("");
     setT3ThreadTitle("");
+    setMachineName(projectConnection?.environmentName ?? "");
     setT3Status("running");
     setSelectedAgentId(projectConnection?.defaultAgent?.nookAgentId ?? "");
     setSyncTaskStatus(projectConnection?.autoSyncStatus ?? true);
@@ -83,6 +88,7 @@ export function LinkT3ThreadDialog({
       t3ThreadId: parsed.t3ThreadId,
       ...(parsed.t3ThreadUrl ? { t3ThreadUrl: parsed.t3ThreadUrl } : {}),
       ...(parsed.environmentId ? { environmentId: parsed.environmentId } : {}),
+      ...(machineName.trim() ? { machineName: machineName.trim() } : {}),
       ...(t3ThreadTitle.trim() ? { t3ThreadTitle: t3ThreadTitle.trim() } : {}),
       t3Status,
       ...(preset
@@ -142,6 +148,19 @@ export function LinkT3ThreadDialog({
                 onChange={(event) => setT3ThreadTitle(event.target.value)}
                 placeholder={t("tasks:t3CodeLinks.threadTitlePlaceholder")}
                 maxLength={300}
+              />
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label htmlFor="t3-thread-machine">
+                {t("tasks:machine.label")}
+              </Label>
+              <Input
+                id="t3-thread-machine"
+                value={machineName}
+                onChange={(event) => setMachineName(event.target.value)}
+                placeholder={t("tasks:machine.placeholder")}
+                maxLength={MAX_EXECUTION_MACHINE_LENGTH}
               />
             </div>
 

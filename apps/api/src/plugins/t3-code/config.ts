@@ -132,6 +132,9 @@ export function normalizeT3CodeConfig(
     ...(trimOptional(input.environmentId)
       ? { environmentId: trimOptional(input.environmentId) }
       : {}),
+    ...(trimOptional(input.environmentName)
+      ? { environmentName: trimOptional(input.environmentName) }
+      : {}),
     ...(defaultAgent ? { defaultAgent } : {}),
     agentMappings: normalizeAgentMappings(input.agentMappings),
     statusMappings: normalizeStatusMappings(input.statusMappings),

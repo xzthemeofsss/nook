@@ -3,6 +3,7 @@ import type { DraggableAttributes } from "@dnd-kit/core";
 import { Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { resolveTaskExecutionMachine } from "@/lib/agent-kind";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
 import {
@@ -120,6 +121,9 @@ function TaskCardContent({
       (member) => member.userId === task.userId,
     );
   }, [workspaceUsers, task.userId]);
+  const assigneeAgentKind =
+    assignee?.user?.agentKind ?? task.assigneeAgentKind ?? null;
+  const executionMachine = resolveTaskExecutionMachine(task);
 
   const setFocusedTask = useBulkSelectionStore((state) => state.setFocusedTask);
   const { handleClick, handleKeyDown } = useTaskCardClick(task);
@@ -209,6 +213,7 @@ function TaskCardContent({
                   task={task}
                   workspaceId={workspaceId}
                   projectSlug={projectSlug}
+                  assigneeAgentKind={assigneeAgentKind}
                 />
                 {showAssignees && (
                   <AssigneeButton
@@ -216,7 +221,11 @@ function TaskCardContent({
                     workspaceId={workspaceId}
                     name={assignee?.user?.name ?? task.assigneeName}
                     image={assignee?.user?.image}
-                    isAgent={isAgentRole(assignee?.role)}
+                    isAgent={
+                      isAgentRole(assignee?.role) || Boolean(assigneeAgentKind)
+                    }
+                    agentKind={assigneeAgentKind}
+                    machineName={executionMachine}
                     avatarFallbackClassName={cn(
                       isTaskSelected && "bg-avatar-selected",
                       taskIsCompleted &&

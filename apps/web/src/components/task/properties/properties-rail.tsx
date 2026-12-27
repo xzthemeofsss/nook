@@ -1,7 +1,11 @@
 import { isAgentRole } from "@kaneo/permissions";
-import { Calendar, CalendarDays } from "lucide-react";
+import { Calendar, CalendarDays, Monitor } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
+import {
+  getMachineBadgeDisplay,
+  resolveTaskExecutionMachine,
+} from "@/lib/agent-kind";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
@@ -11,6 +15,7 @@ import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
 import TaskLabelsPopover from "../task-labels-popover";
+import { TaskMachinePopover } from "../task-machine-popover";
 import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
@@ -41,6 +46,14 @@ export function PropertiesRail({
     useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
+
+  const assigneeAgentKind =
+    assignee?.user?.agentKind ?? task.assigneeAgentKind ?? null;
+  const assigneeIsAgent =
+    isAgentRole(assignee?.role) || Boolean(assigneeAgentKind);
+  const executionMachine = resolveTaskExecutionMachine(task);
+  const machineBadge = getMachineBadgeDisplay(executionMachine);
+  const showMachineRow = assigneeIsAgent || Boolean(executionMachine);
 
   const projectValue = (
     <>
@@ -96,7 +109,10 @@ export function PropertiesRail({
                 name={assignee?.user?.name || task.assigneeName}
                 image={assignee?.user?.image}
                 assigned={Boolean(task.userId)}
-                isAgent={isAgentRole(assignee?.role)}
+                isAgent={assigneeIsAgent}
+                agentKind={assigneeAgentKind}
+                machineName={executionMachine}
+                badgeRingClassName="ring-background"
               />
               <span
                 className={cn(
@@ -111,6 +127,41 @@ export function PropertiesRail({
             </PropertyValue>
           </TaskAssigneePopover>
         </PropertyRow>
+
+        {showMachineRow && (
+          <PropertyRow label={t("tasks:machine.label")}>
+            <TaskMachinePopover
+              taskId={taskId}
+              projectId={projectId}
+              machineName={executionMachine}
+            >
+              <PropertyValue data-task-action="machine">
+                {machineBadge ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "flex size-3.5 shrink-0 items-center justify-center rounded-[4px] font-mono text-[9px] font-bold",
+                      machineBadge.toneClassName,
+                    )}
+                  >
+                    {machineBadge.text}
+                  </span>
+                ) : (
+                  <Monitor className="text-muted-foreground" />
+                )}
+                <span
+                  className={cn(
+                    "truncate font-mono text-xs",
+                    !executionMachine &&
+                      "font-sans text-[13px] text-muted-foreground",
+                  )}
+                >
+                  {executionMachine || t("tasks:machine.unset")}
+                </span>
+              </PropertyValue>
+            </TaskMachinePopover>
+          </PropertyRow>
+        )}
 
         <PropertyRow label={t("tasks:properties.labels")} align="start">
           <TaskLabelsPopover task={task} workspaceId={workspaceId}>

@@ -1,4 +1,4 @@
-import { isAgentRole } from "@kaneo/permissions";
+import { AGENT_KINDS, isAgentRole } from "@kaneo/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
 import { T3CodeIcon } from "@/components/icons/t3-code-icon";
+import { AGENT_KIND_META } from "@/lib/agent-kind";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -134,9 +136,15 @@ export default function TaskCardContextMenuContent({
       value: member.id,
       image: member.image ?? "",
       name: member.name,
-      isAgent: isAgentRole(member.role),
+      isAgent: isAgentRole(member.role) || Boolean(member.agentKind),
+      agentKind: member.agentKind ?? null,
     }));
   }, [projectMembers]);
+
+  const assigneeAgentKind = useMemo(() => {
+    const matched = projectMembers?.find((member) => member.id === task.userId);
+    return matched?.agentKind ?? task.assigneeAgentKind ?? null;
+  }, [projectMembers, task.assigneeAgentKind, task.userId]);
 
   const workspaceProjects = queryClient.getQueryData<
     Awaited<ReturnType<typeof getProjects>>
@@ -171,6 +179,7 @@ export default function TaskCardContextMenuContent({
     externalLinks: task.externalLinks,
     boundSessions: boundT3CodeLinks,
     defaultEnvironmentId: t3CodeConnection?.environmentId ?? null,
+    assigneeAgentKind,
     repository: resolveT3CodeRepository({
       github: cachedGithub,
       gitlab: cachedGitlab,
@@ -244,11 +253,26 @@ export default function TaskCardContextMenuContent({
           className="[&>svg]:mx-0"
           onClick={t3Code.launchPrimary}
         >
-          <T3CodeIcon className="size-3.5 text-muted-foreground" />
+          {t3Code.activeAgentKind === "t3" ? (
+            <T3CodeIcon className="size-3.5 text-muted-foreground" />
+          ) : (
+            <AgentKindIcon
+              kind={t3Code.activeAgentKind}
+              className={`size-3.5 ${AGENT_KIND_META[t3Code.activeAgentKind].entryIconClassName}`}
+            />
+          )}
           <span>
-            {t3Code.hasLinkedThread
-              ? t("tasks:t3Code.openThread")
-              : t("tasks:t3Code.run")}
+            {t3Code.activeAgentKind === "t3"
+              ? t3Code.hasLinkedThread
+                ? t("tasks:t3Code.openThread")
+                : t("tasks:t3Code.run")
+              : t3Code.hasBoundSession
+                ? t("tasks:agentEntry.openSession", {
+                    agent: AGENT_KIND_META[t3Code.activeAgentKind].label,
+                  })
+                : t("tasks:agentEntry.run", {
+                    agent: AGENT_KIND_META[t3Code.activeAgentKind].label,
+                  })}
           </span>
         </ContextMenuItem>
         {t3Code.hasLinkedThread && (
@@ -260,6 +284,39 @@ export default function TaskCardContextMenuContent({
             <span>{t("tasks:t3Code.newThread")}</span>
           </ContextMenuItem>
         )}
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <T3CodeIcon className="size-3.5 text-muted-foreground" />
+            <span>{t("tasks:agentEntry.runWithOther")}</span>
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent className="w-44">
+            {AGENT_KINDS.filter((kind) => kind !== t3Code.activeAgentKind).map(
+              (kind) => (
+                <ContextMenuItem
+                  key={kind}
+                  className="[&>svg]:mx-0"
+                  onClick={() => t3Code.launchForAgent(kind)}
+                >
+                  {kind === "t3" ? (
+                    <T3CodeIcon className="size-3.5 text-muted-foreground" />
+                  ) : (
+                    <AgentKindIcon
+                      kind={kind}
+                      className={`size-3.5 ${AGENT_KIND_META[kind].entryIconClassName}`}
+                    />
+                  )}
+                  <span>
+                    {kind === "t3"
+                      ? t("tasks:t3Code.run")
+                      : t("tasks:agentEntry.run", {
+                          agent: AGENT_KIND_META[kind].label,
+                        })}
+                  </span>
+                </ContextMenuItem>
+              ),
+            )}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
         <ContextMenuItem
           className="[&>svg]:mx-0"
           onClick={() => void t3Code.copyPrompt()}
@@ -385,6 +442,7 @@ export default function TaskCardContextMenuContent({
                       image={user.image}
                       assigned
                       isAgent
+                      agentKind={user.agentKind}
                       className="size-6"
                     />
                   ) : (

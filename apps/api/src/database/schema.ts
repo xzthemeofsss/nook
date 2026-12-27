@@ -14,6 +14,7 @@ import {
   unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { AgentKind } from "@kaneo/permissions";
 import type { WEBHOOK_CATEGORIES } from "../admin/webhooks/categories";
 import type { AuditWebhookPayload } from "../admin/webhooks/audit-webhook-payload";
 import type { GitHubImportState } from "../github-integration/import-state";
@@ -57,6 +58,7 @@ export const userTable = pgTable("user", {
     .notNull(),
   isAnonymous: boolean("is_anonymous").default(false),
   role: text("role"),
+  agentKind: text("agent_kind").$type<AgentKind>(),
   banned: boolean("banned").default(false),
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires", { mode: "date" }),
@@ -738,6 +740,7 @@ export const taskTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    executionMachine: text("execution_machine"),
     title: text("title").notNull(),
     description: text("description"),
     status: text("status").notNull().default("to-do"),
@@ -1911,6 +1914,7 @@ export const t3CodeTaskLinkTable = pgTable(
     ),
     t3ProjectId: text("t3_project_id"),
     environmentId: text("environment_id"),
+    machineName: text("machine_name"),
     t3ThreadId: text("t3_thread_id").notNull(),
     t3ThreadTitle: text("t3_thread_title"),
     t3ThreadUrl: text("t3_thread_url").notNull(),

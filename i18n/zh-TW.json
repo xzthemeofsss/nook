@@ -3013,7 +3013,9 @@
 			"webhookUrl": "Status Sync Webhook URL",
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
-			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook",
+			"environmentName": "Machine / Node Name",
+			"environmentNamePlaceholder": "Optional readable host name (e.g. zepplin, odo, pve, lucario)"
 		},
 		"shortcutsPage": {
 			"navLabel": "鍵盤快速鍵",
@@ -4177,6 +4179,21 @@
 			"unlinked": "T3 Code thread unlinked",
 			"unlinkError": "Failed to unlink T3 Code thread",
 			"updateError": "Failed to update T3 Code thread status"
+		},
+		"agentEntry": {
+			"commandCopied": "Copied {{agent}} command to clipboard",
+			"openingSession": "Opening {{agent}} session",
+			"openSession": "Open {{agent}} session",
+			"promptCopied": "Copied {{agent}} prompt to clipboard",
+			"run": "Run in {{agent}}",
+			"runWithOther": "Run with agent"
+		},
+		"machine": {
+			"clear": "Clear",
+			"label": "Machine",
+			"placeholder": "e.g. zepplin, odo, pve, lucario",
+			"unset": "Not set",
+			"updateError": "Failed to update execution machine"
 		}
 	},
 	"invitations": {
@@ -4407,7 +4424,9 @@
 			"generateApiKeyDescription": "建立後立即簽發金鑰，方便此 Agent 直接驗證存取 Nook。",
 			"submit": "建立 Agent",
 			"success": "Agent 已建立",
-			"error": "建立 Agent 失敗"
+			"error": "建立 Agent 失敗",
+			"kindCustom": "Custom",
+			"kindLabel": "Agent Type"
 		},
 		"renameAgentModal": {
 			"title": "重新命名 Agent",
@@ -4431,7 +4450,9 @@
 			"unnamedKey": "未命名金鑰",
 			"createdAt": "建立於 {{date}}",
 			"lastUsedAt": "最近使用 {{date}}",
-			"revokeAria": "撤銷 API Key {{name}}"
+			"revokeAria": "撤銷 API Key {{name}}",
+			"machineLabel": "Default machine (optional)",
+			"machinePlaceholder": "e.g. zepplin"
 		},
 		"invitations": {
 			"pendingBadge": "待處理",

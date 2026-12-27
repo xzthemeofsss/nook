@@ -317,4 +317,73 @@ describe("TaskT3CodeButton", () => {
     expect(button.className).not.toContain(" group-hover:opacity-100");
     expect(button.className).not.toContain("group-focus-within:");
   });
+
+  it("adapts entry label and copies a CLI command when assigned to a codex or pi agent", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    renderWithClient(
+      <TaskT3CodeButton
+        task={{ ...baseTask, assigneeAgentKind: "codex" }}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+        assigneeAgentKind="codex"
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "tasks:agentEntry.run" });
+    expect(button).toHaveAttribute("data-agent-entry-kind", "codex");
+    expect(button).toHaveTextContent("Codex");
+
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledTimes(1);
+    });
+    expect(writeText.mock.calls[0]?.[0]).toMatch(/^codex '/);
+  });
+
+  it("opens bound non-T3 agent session links directly when present", () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+
+    renderWithClient(
+      <TaskT3CodeButton
+        task={{
+          ...baseTask,
+          assigneeAgentKind: "pi",
+          externalLinks: [
+            {
+              id: "ext-pi-1",
+              taskId: baseTask.id,
+              integrationId: null,
+              resourceType: "pi_session",
+              externalId: "pi-1",
+              url: "com.earendil.pi-roam://session/1",
+              title: "Pi Session",
+              metadata: { agentKind: "pi" },
+            },
+          ],
+        }}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+        assigneeAgentKind="pi"
+      />,
+    );
+
+    const button = screen.getByRole("button", {
+      name: "tasks:agentEntry.openSession",
+    });
+    expect(button).toHaveAttribute("data-agent-entry-kind", "pi");
+    expect(button).toHaveAttribute("data-t3-bound", "true");
+    fireEvent.click(button);
+
+    expect(openSpy).toHaveBeenCalledWith(
+      "com.earendil.pi-roam://session/1",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    openSpy.mockRestore();
+  });
 });

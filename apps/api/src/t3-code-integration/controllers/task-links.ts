@@ -1,3 +1,4 @@
+import { isAgentRole, normalizeExecutionMachine } from "@kaneo/permissions";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { externalActor } from "../../activity/external-actor";
@@ -62,6 +63,38 @@ async function getWorkspaceAgentCandidates(
     .where(eq(workspaceUserTable.workspaceId, workspaceId));
 }
 
+function resolveLinkMachineName({
+  explicit,
+  apiKeyMachineName,
+  environmentId,
+  config,
+  existingMachineName,
+}: {
+  explicit?: string | null;
+  apiKeyMachineName?: string | null;
+  environmentId?: string | null;
+  config: T3CodeConfig | null;
+  existingMachineName?: string | null;
+}): string | null {
+  if (explicit !== undefined) {
+    return normalizeExecutionMachine(explicit);
+  }
+  const fromApiKey = normalizeExecutionMachine(apiKeyMachineName);
+  if (fromApiKey) return fromApiKey;
+  const fromExisting = normalizeExecutionMachine(existingMachineName);
+  if (fromExisting) return fromExisting;
+  const configEnvName = normalizeExecutionMachine(config?.environmentName);
+  if (
+    configEnvName &&
+    (!environmentId ||
+      !config?.environmentId ||
+      environmentId === config.environmentId)
+  ) {
+    return configEnvName;
+  }
+  return null;
+}
+
 async function applyTaskSyncInTransaction({
   tx,
   taskId,
@@ -76,6 +109,9 @@ async function applyTaskSyncInTransaction({
   shouldSyncStatus,
   shouldSyncAssignee,
   resolvedAgent,
+  machineName,
+  syncMachineIfAgentAssigned,
+  agentCandidateIds,
 }: {
   tx: Transaction;
   taskId: string;
@@ -90,6 +126,9 @@ async function applyTaskSyncInTransaction({
   shouldSyncStatus: boolean;
   shouldSyncAssignee: boolean;
   resolvedAgent: ResolvedWorkspaceAgent | null;
+  machineName: string | null;
+  syncMachineIfAgentAssigned: boolean;
+  agentCandidateIds: ReadonlySet<string>;
 }) {
   const [task] = await tx
     .select()
@@ -152,9 +191,20 @@ async function applyTaskSyncInTransaction({
   const needsAssigneeUpdate = Boolean(
     assignableAgent && task.userId !== assignableAgent.id,
   );
+  const effectiveAssigneeId = assignableAgent?.id ?? task.userId;
+  const shouldSyncMachine = Boolean(
+    machineName &&
+    (shouldSyncAssignee ||
+      (syncMachineIfAgentAssigned &&
+        effectiveAssigneeId &&
+        agentCandidateIds.has(effectiveAssigneeId))),
+  );
+  const needsMachineUpdate = Boolean(
+    shouldSyncMachine && task.executionMachine !== machineName,
+  );
 
   let updatedTask = task;
-  if (needsStatusUpdate || needsAssigneeUpdate) {
+  if (needsStatusUpdate || needsAssigneeUpdate || needsMachineUpdate) {
     const updateSet: Partial<typeof taskTable.$inferInsert> = {};
     if (needsStatusUpdate && targetColumn) {
       updateSet.status = targetColumn.slug;
@@ -162,6 +212,9 @@ async function applyTaskSyncInTransaction({
     }
     if (needsAssigneeUpdate && assignableAgent) {
       updateSet.userId = assignableAgent.id;
+    }
+    if (needsMachineUpdate) {
+      updateSet.executionMachine = machineName;
     }
 
     const [savedTask] = await tx
@@ -178,25 +231,27 @@ async function applyTaskSyncInTransaction({
 
     updatedTask = savedTask;
 
-    const actor = actorUserId
-      ? undefined
-      : externalActor(agentDisplayName ?? "T3 Code", null, "t3-code");
+    if (needsStatusUpdate || needsAssigneeUpdate) {
+      const actor = actorUserId
+        ? undefined
+        : externalActor(agentDisplayName ?? "T3 Code", null, "t3-code");
 
-    await recordTaskMutation(
-      tx,
-      task,
-      {
-        ...(needsStatusUpdate ? { status: updatedTask.status } : {}),
-        ...(needsAssigneeUpdate ? { userId: updatedTask.userId } : {}),
-      },
-      actorUserId,
-      {
-        ...(needsAssigneeUpdate && assignableAgent
-          ? { assigneeName: assignableAgent.name }
-          : {}),
-        ...(actor ? { externalActor: actor } : {}),
-      },
-    );
+      await recordTaskMutation(
+        tx,
+        task,
+        {
+          ...(needsStatusUpdate ? { status: updatedTask.status } : {}),
+          ...(needsAssigneeUpdate ? { userId: updatedTask.userId } : {}),
+        },
+        actorUserId,
+        {
+          ...(needsAssigneeUpdate && assignableAgent
+            ? { assigneeName: assignableAgent.name }
+            : {}),
+          ...(actor ? { externalActor: actor } : {}),
+        },
+      );
+    }
   }
 
   return {
@@ -274,10 +329,12 @@ export async function createOrUpdateTaskT3CodeLink({
   taskId,
   body,
   userId,
+  apiKeyMachineName,
 }: {
   taskId: string;
   body: CreateT3CodeTaskLinkInput;
   userId?: string;
+  apiKeyMachineName?: string | null;
 }) {
   const [taskContext] = await db
     .select({
@@ -329,6 +386,7 @@ export async function createOrUpdateTaskT3CodeLink({
       t3Status: t3CodeTaskLinkTable.t3Status,
       nookAgentId: t3CodeTaskLinkTable.nookAgentId,
       nookAgentName: t3CodeTaskLinkTable.nookAgentName,
+      machineName: t3CodeTaskLinkTable.machineName,
     })
     .from(t3CodeTaskLinkTable)
     .where(
@@ -338,6 +396,14 @@ export async function createOrUpdateTaskT3CodeLink({
       ),
     )
     .limit(1);
+
+  const resolvedMachineName = resolveLinkMachineName({
+    explicit: body.machineName,
+    apiKeyMachineName,
+    environmentId,
+    config: parsedConfig,
+    existingMachineName: existingLink?.machineName,
+  });
 
   const bodyNookAgentId = trimNullable(body.nookAgentId);
   const bodyNookAgentName = trimNullable(body.nookAgentName);
@@ -404,6 +470,11 @@ export async function createOrUpdateTaskT3CodeLink({
       taskContext.workspaceId,
       tx,
     );
+    const agentCandidateIds = new Set(
+      candidates
+        .filter((candidate) => isAgentRole(candidate.role))
+        .map((candidate) => candidate.id),
+    );
     const resolvedAgent = selectWorkspaceAgentAssignee({
       candidates,
       nookAgentId,
@@ -425,8 +496,15 @@ export async function createOrUpdateTaskT3CodeLink({
       resolvedAgent,
     });
 
+    const syncMachineIfAgentAssigned = Boolean(
+      resolvedMachineName &&
+      effectiveStatus !== "cancelled" &&
+      effectiveStatus !== "rolled_back" &&
+      (!existingLink || body.machineName !== undefined),
+    );
+
     const syncOutcome =
-      shouldSyncStatus || shouldSyncAssignee
+      shouldSyncStatus || shouldSyncAssignee || syncMachineIfAgentAssigned
         ? await applyTaskSyncInTransaction({
             tx,
             taskId,
@@ -442,6 +520,9 @@ export async function createOrUpdateTaskT3CodeLink({
             shouldSyncStatus,
             shouldSyncAssignee,
             resolvedAgent,
+            machineName: resolvedMachineName,
+            syncMachineIfAgentAssigned,
+            agentCandidateIds,
           })
         : undefined;
 
@@ -453,6 +534,7 @@ export async function createOrUpdateTaskT3CodeLink({
         integrationId: integration?.id ?? null,
         t3ProjectId,
         environmentId,
+        machineName: resolvedMachineName,
         t3ThreadId: body.t3ThreadId,
         t3ThreadTitle: trimNullable(body.t3ThreadTitle),
         t3ThreadUrl,
@@ -474,6 +556,7 @@ export async function createOrUpdateTaskT3CodeLink({
           integrationId: integration?.id ?? null,
           t3ProjectId,
           environmentId,
+          machineName: resolvedMachineName,
           t3ThreadTitle: trimNullable(body.t3ThreadTitle),
           t3ThreadUrl,
           t3Status: effectiveStatus,
@@ -523,11 +606,13 @@ export async function updateTaskT3CodeLink({
   linkId,
   body,
   userId,
+  apiKeyMachineName,
 }: {
   taskId: string;
   linkId: string;
   body: UpdateT3CodeTaskLinkInput;
   userId?: string;
+  apiKeyMachineName?: string | null;
 }) {
   const [existing] = await db
     .select({
@@ -630,12 +715,25 @@ export async function updateTaskT3CodeLink({
           : null
         : (existing.link.nookAgentName ?? matchedAgent?.nookAgentName ?? null);
 
+  const resolvedMachineName = resolveLinkMachineName({
+    explicit: body.machineName,
+    apiKeyMachineName,
+    environmentId: existing.link.environmentId,
+    config: parsedConfig,
+    existingMachineName: existing.link.machineName,
+  });
+
   const now = new Date();
 
   const { link, syncResult } = await db.transaction(async (tx) => {
     const candidates = await getWorkspaceAgentCandidates(
       existing.workspaceId,
       tx,
+    );
+    const agentCandidateIds = new Set(
+      candidates
+        .filter((candidate) => isAgentRole(candidate.role))
+        .map((candidate) => candidate.id),
     );
     const resolvedAgent = selectWorkspaceAgentAssignee({
       candidates,
@@ -663,8 +761,16 @@ export async function updateTaskT3CodeLink({
       resolvedAgent,
     });
 
+    const syncMachineIfAgentAssigned = Boolean(
+      resolvedMachineName &&
+      nextStatus !== "cancelled" &&
+      nextStatus !== "rolled_back" &&
+      (body.machineName !== undefined ||
+        resolvedMachineName !== existing.link.machineName),
+    );
+
     const syncOutcome =
-      shouldSyncStatus || shouldSyncAssignee
+      shouldSyncStatus || shouldSyncAssignee || syncMachineIfAgentAssigned
         ? await applyTaskSyncInTransaction({
             tx,
             taskId,
@@ -680,6 +786,9 @@ export async function updateTaskT3CodeLink({
             shouldSyncStatus,
             shouldSyncAssignee,
             resolvedAgent,
+            machineName: resolvedMachineName,
+            syncMachineIfAgentAssigned,
+            agentCandidateIds,
           })
         : undefined;
 
@@ -691,6 +800,10 @@ export async function updateTaskT3CodeLink({
           : {}),
         ...(body.t3ThreadUrl !== undefined
           ? { t3ThreadUrl: body.t3ThreadUrl.trim() }
+          : {}),
+        ...(body.machineName !== undefined ||
+        resolvedMachineName !== existing.link.machineName
+          ? { machineName: resolvedMachineName }
           : {}),
         ...(statusProvided ? { t3Status: nextStatus } : {}),
         ...(body.statusSummary !== undefined

@@ -1,4 +1,9 @@
-import { AGENT_ROLE_NAME, buildAgentEmail } from "@kaneo/permissions";
+import {
+  AGENT_ROLE_NAME,
+  type AgentKind,
+  buildAgentEmail,
+  normalizeAgentKind,
+} from "@kaneo/permissions";
 import { createId } from "@paralleldrive/cuid2";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
@@ -12,11 +17,13 @@ async function createWorkspaceAgent(request: {
   workspaceId: string;
   actorId: string;
   name: string;
+  agentKind?: AgentKind | null;
   projectAccess: ProjectAccessMode;
   projectIds: string[];
 }) {
   const { workspaceId, actorId, projectAccess, projectIds } = request;
   const name = request.name.trim();
+  const agentKind = normalizeAgentKind(request.agentKind);
   if (!name) {
     throw new HTTPException(400, { message: "Agent name is required" });
   }
@@ -46,6 +53,7 @@ async function createWorkspaceAgent(request: {
       email,
       emailVerified: true,
       role: "user",
+      agentKind,
       createdAt: now,
       updatedAt: now,
     });
@@ -70,6 +78,7 @@ async function createWorkspaceAgent(request: {
       name,
       email,
       image: null,
+      agentKind,
       role: AGENT_ROLE_NAME,
     };
   });

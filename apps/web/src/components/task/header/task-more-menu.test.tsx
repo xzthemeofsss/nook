@@ -89,11 +89,15 @@ const copyActions = {
 };
 
 const t3CodeActions = {
+  activeAgentKind: "t3" as const,
+  boundExternalSession: null,
   hasLinkedThread: false,
+  hasBoundSession: false,
   linkedThread: null,
   primaryTarget: null,
   newThreadTarget: null,
   launchPrimary: vi.fn(),
+  launchForAgent: vi.fn(),
   launchNewThread: vi.fn(),
   openInWeb: vi.fn(),
   copyPrompt: vi.fn(async () => true),

@@ -1,4 +1,5 @@
 import { isAgentRole } from "@kaneo/permissions";
+import { resolveTaskExecutionMachine } from "@/lib/agent-kind";
 import { useRestoreTaskFocus } from "@/components/project/task-view-keys/use-restore-task-focus";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -312,7 +313,14 @@ function TaskRow({
               isCompleted={taskIsCompleted}
               assigneeName={assignee?.user?.name ?? task.assigneeName}
               assigneeImage={assignee?.user?.image}
-              assigneeIsAgent={isAgentRole(assignee?.role)}
+              assigneeIsAgent={
+                isAgentRole(assignee?.role) ||
+                Boolean(assignee?.user?.agentKind ?? task.assigneeAgentKind)
+              }
+              assigneeAgentKind={
+                assignee?.user?.agentKind ?? task.assigneeAgentKind ?? null
+              }
+              executionMachine={resolveTaskExecutionMachine(task)}
             />
           </div>
         </ContextMenuTrigger>

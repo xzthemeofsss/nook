@@ -3168,7 +3168,9 @@
 			"webhookUrl": "Status Sync Webhook URL",
 			"webhookUrlCopied": "Webhook URL copied",
 			"workspaceRoot": "Local Directory",
-			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook"
+			"workspaceRootPlaceholder": "e.g. /Users/dev/projects/nook",
+			"environmentName": "Machine / Node Name",
+			"environmentNamePlaceholder": "Optional readable host name (e.g. zepplin, odo, pve, lucario)"
 		},
 		"shortcutsPage": {
 			"builtIn": "Built-in",
@@ -4451,6 +4453,21 @@
 			"unlinked": "T3 Code thread unlinked",
 			"unlinkError": "Failed to unlink T3 Code thread",
 			"updateError": "Failed to update T3 Code thread status"
+		},
+		"agentEntry": {
+			"commandCopied": "Copied {{agent}} command to clipboard",
+			"openingSession": "Opening {{agent}} session",
+			"openSession": "Open {{agent}} session",
+			"promptCopied": "Copied {{agent}} prompt to clipboard",
+			"run": "Run in {{agent}}",
+			"runWithOther": "Run with agent"
+		},
+		"machine": {
+			"clear": "Clear",
+			"label": "Machine",
+			"placeholder": "e.g. zepplin, odo, pve, lucario",
+			"unset": "Not set",
+			"updateError": "Failed to update execution machine"
 		}
 	},
 	"invitations": {
@@ -4765,7 +4782,9 @@
 			"title": "Create Agent",
 			"createdTitle": "Agent created: {{name}}",
 			"generateApiKeyDescription": "Issue a key immediately so this agent can authenticate with Nook.",
-			"generateApiKeyLabel": "Generate API key"
+			"generateApiKeyLabel": "Generate API key",
+			"kindCustom": "Custom",
+			"kindLabel": "Agent Type"
 		},
 		"agentApiKeys": {
 			"createButton": "Create key",
@@ -4783,7 +4802,9 @@
 			"revokeError": "Failed to revoke agent API key",
 			"revokeSuccess": "Agent API key revoked",
 			"title": "API keys · {{name}}",
-			"unnamedKey": "Unnamed key"
+			"unnamedKey": "Unnamed key",
+			"machineLabel": "Default machine (optional)",
+			"machinePlaceholder": "e.g. zepplin"
 		},
 		"renameAgentModal": {
 			"error": "Failed to rename agent",

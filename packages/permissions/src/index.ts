@@ -115,6 +115,16 @@ export const defaultRolePayloads: Record<
 };
 
 export {
+  AGENT_KINDS,
+  type AgentKind,
+  getMachineBadgeText,
+  isAgentKind,
+  MAX_EXECUTION_MACHINE_LENGTH,
+  normalizeAgentKind,
+  normalizeExecutionMachine,
+} from "./agent.js";
+
+export {
   WORKSPACE_CAPABILITY_NAMES,
   type WorkspaceCapability,
   workspaceCapabilities,

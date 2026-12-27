@@ -1266,6 +1266,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       c.get("workspaceId"),
       c.get("userId"),
       changes,
+      { apiKeyMachineName: c.get("apiKey")?.machineName ?? null },
     );
     return c.json(task, 200);
   })
@@ -1313,10 +1314,16 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(updateTaskAssigneeRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const { userId } = c.req.valid("json");
+    const { userId, executionMachine } = c.req.valid("json");
     const currentUserId = c.get("userId");
 
-    const task = await updateTaskAssignee({ id, userId, currentUserId });
+    const task = await updateTaskAssignee({
+      id,
+      userId,
+      executionMachine,
+      apiKeyMachineName: c.get("apiKey")?.machineName ?? null,
+      currentUserId,
+    });
 
     return c.json(task, 200);
   })

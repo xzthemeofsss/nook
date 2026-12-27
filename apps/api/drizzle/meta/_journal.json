@@ -589,6 +589,13 @@
       "when": 1798007711558,
       "tag": "0083_t3_code_task_link",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798302950574,
+      "tag": "0084_agent_kind_and_execution_machine",
+      "breakpoints": true
     }
   ]
 }

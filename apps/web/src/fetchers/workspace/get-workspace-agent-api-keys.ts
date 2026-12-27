@@ -5,6 +5,7 @@ export type WorkspaceAgentApiKey = {
   id: string;
   name: string | null;
   start: string | null;
+  machineName: string | null;
   enabled: boolean;
   createdAt: string;
   lastUsedAt: string | null;

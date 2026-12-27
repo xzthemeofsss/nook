@@ -2959,6 +2959,8 @@
 			"workspaceRootPlaceholder": "例如 /Users/dev/projects/nook",
 			"environmentId": "环境 ID",
 			"environmentIdPlaceholder": "可选，用于生成深层跳转链接",
+			"environmentName": "执行机器 / 节点名",
+			"environmentNamePlaceholder": "可选，可读机器名（如 zepplin、odo、pve、lucario）",
 			"advancedSettings": "高级设置（项目 ID、环境 ID、Webhook 同步地址与密钥）",
 			"webhookUrl": "状态同步 Webhook URL",
 			"copy": "复制",
@@ -4040,6 +4042,21 @@
 			"cardRunSuffix": "执行",
 			"cardSession": "会话"
 		},
+		"agentEntry": {
+			"run": "用 {{agent}} 执行",
+			"openSession": "打开 {{agent}} 会话",
+			"openingSession": "正在打开 {{agent}} 会话",
+			"commandCopied": "已复制 {{agent}} 启动命令",
+			"promptCopied": "已复制 {{agent}} 执行指令",
+			"runWithOther": "使用其他 Agent 执行"
+		},
+		"machine": {
+			"label": "执行机器",
+			"placeholder": "如 zepplin、odo、pve、lucario",
+			"unset": "未设置",
+			"clear": "清除",
+			"updateError": "更新执行机器失败"
+		},
 		"actions": {
 			"duplicate": "创建副本",
 			"archive": "归档",
@@ -4477,8 +4494,10 @@
 			"title": "创建 Agent",
 			"createdTitle": "Agent 已创建：{{name}}",
 			"description": "在此工作区中创建专属 Agent（默认赋予 Agent 角色），可直接向其指派任务。",
+			"kindLabel": "Agent 种类",
+			"kindCustom": "自定义",
 			"nameLabel": "名称",
-			"namePlaceholder": "例如：T3 Code Agent",
+			"namePlaceholder": "例如：T3、Alma、Codex、Pi",
 			"generateApiKeyLabel": "同时生成 API Key",
 			"generateApiKeyDescription": "创建后立即签发一个密钥，方便该 Agent 直接鉴权访问 Nook。",
 			"submit": "创建 Agent",
@@ -4486,17 +4505,19 @@
 			"error": "创建 Agent 失败"
 		},
 		"renameAgentModal": {
-			"title": "重命名 Agent",
+			"title": "编辑 Agent",
 			"submit": "保存",
-			"success": "Agent 名称已更新",
-			"error": "重命名 Agent 失败"
+			"success": "Agent 信息已更新",
+			"error": "更新 Agent 失败"
 		},
 		"agentApiKeys": {
 			"title": "API Key · {{name}}",
 			"description": "创建或吊销以此工作区 Agent 身份鉴权的 API Key。",
 			"createdNotice": "请立即复制此 API Key，关闭后将无法再次查看明文。",
 			"nameLabel": "密钥名称",
-			"namePlaceholder": "例如：odo t3 code",
+			"namePlaceholder": "例如：zepplin 定时巡检",
+			"machineLabel": "默认执行机器（可选）",
+			"machinePlaceholder": "例如：zepplin",
 			"createButton": "生成密钥",
 			"createSuccess": "Agent API Key 已生成",
 			"createError": "生成 Agent API Key 失败",

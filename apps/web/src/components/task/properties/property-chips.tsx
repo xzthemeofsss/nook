@@ -1,8 +1,12 @@
 import { isAgentRole } from "@kaneo/permissions";
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight, Calendar, Monitor } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import { ProjectIcon } from "@/components/project-icon/project-icon";
+import {
+  getMachineBadgeDisplay,
+  resolveTaskExecutionMachine,
+} from "@/lib/agent-kind";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { formatDateShort } from "@/lib/format";
@@ -12,6 +16,7 @@ import { TaskCustomFieldChips } from "../custom-fields/task-custom-field-chips";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
 import TaskLabelsPopover from "../task-labels-popover";
+import { TaskMachinePopover } from "../task-machine-popover";
 import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
@@ -47,6 +52,14 @@ export function PropertyChips({
     useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
+
+  const assigneeAgentKind =
+    assignee?.user?.agentKind ?? task.assigneeAgentKind ?? null;
+  const assigneeIsAgent =
+    isAgentRole(assignee?.role) || Boolean(assigneeAgentKind);
+  const executionMachine = resolveTaskExecutionMachine(task);
+  const machineBadge = getMachineBadgeDisplay(executionMachine);
+  const showMachineChip = assigneeIsAgent || Boolean(executionMachine);
 
   const projectContent = (
     <>
@@ -90,7 +103,10 @@ export function PropertyChips({
               name={assignee?.user?.name || task.assigneeName}
               image={assignee?.user?.image}
               assigned={Boolean(task.userId)}
-              isAgent={isAgentRole(assignee?.role)}
+              isAgent={assigneeIsAgent}
+              agentKind={assigneeAgentKind}
+              machineName={executionMachine}
+              badgeRingClassName="ring-background"
             />
             <span
               className={cn(
@@ -104,6 +120,43 @@ export function PropertyChips({
             </span>
           </button>
         </TaskAssigneePopover>
+        {showMachineChip && (
+          <TaskMachinePopover
+            taskId={taskId}
+            projectId={projectId}
+            machineName={executionMachine}
+          >
+            <button
+              type="button"
+              data-task-action="machine"
+              className={cn(chip, "pl-1.5")}
+            >
+              {machineBadge ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-3.5 shrink-0 items-center justify-center rounded-[4px] font-mono text-[9px] font-bold",
+                    machineBadge.toneClassName,
+                  )}
+                >
+                  {machineBadge.text}
+                </span>
+              ) : (
+                <Monitor className="text-muted-foreground" />
+              )}
+              <span
+                className={cn(
+                  "max-w-28 truncate",
+                  executionMachine
+                    ? "font-mono text-xs"
+                    : "text-muted-foreground",
+                )}
+              >
+                {executionMachine || t("tasks:machine.unset")}
+              </span>
+            </button>
+          </TaskMachinePopover>
+        )}
         <div className={cn(chip, "gap-0.5 px-1 hover:bg-accent/30")}>
           <TaskStartDatePopover task={task}>
             <button type="button" className={dateButton}>

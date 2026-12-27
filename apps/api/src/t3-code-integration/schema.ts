@@ -1,3 +1,4 @@
+import { MAX_EXECUTION_MACHINE_LENGTH } from "@kaneo/permissions";
 import {
   t3AgentMappingSchema,
   t3DefaultAgentSchema,
@@ -36,6 +37,11 @@ export const createT3CodeIntegrationBody = z.object({
   t3ProjectTitle: z.string().trim().max(200).optional(),
   workspaceRoot: z.string().trim().max(500).optional(),
   environmentId: z.string().trim().max(200).optional(),
+  environmentName: z
+    .string()
+    .trim()
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .optional(),
   defaultAgent: t3DefaultAgentSchema.nullable().optional(),
   agentMappings: z.array(t3AgentMappingSchema).max(50).optional(),
   statusMappings: t3StatusMappingsSchema.optional(),
@@ -49,6 +55,12 @@ export const updateT3CodeIntegrationBody = z.object({
   t3ProjectTitle: z.string().trim().max(200).nullable().optional(),
   workspaceRoot: z.string().trim().max(500).nullable().optional(),
   environmentId: z.string().trim().max(200).nullable().optional(),
+  environmentName: z
+    .string()
+    .trim()
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .nullable()
+    .optional(),
   defaultAgent: t3DefaultAgentSchema.nullable().optional(),
   agentMappings: z.array(t3AgentMappingSchema).max(50).optional(),
   statusMappings: t3StatusMappingsSchema.optional(),
@@ -63,6 +75,12 @@ export const createT3CodeTaskLinkBody = z.object({
   t3ThreadUrl: t3ThreadUrlSchema.optional(),
   t3ProjectId: z.string().trim().max(200).optional(),
   environmentId: z.string().trim().max(200).optional(),
+  machineName: z
+    .string()
+    .trim()
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .nullable()
+    .optional(),
   t3Status: t3ThreadStatusSchema.default("idle"),
   settled: z.boolean().optional(),
   statusSummary: z.string().trim().max(500).optional(),
@@ -81,6 +99,12 @@ export const updateT3CodeTaskLinkBody = z
   .object({
     t3ThreadTitle: z.string().trim().max(300).nullable().optional(),
     t3ThreadUrl: t3ThreadUrlSchema.optional(),
+    machineName: z
+      .string()
+      .trim()
+      .max(MAX_EXECUTION_MACHINE_LENGTH)
+      .nullable()
+      .optional(),
     t3Status: t3ThreadStatusSchema.optional(),
     settled: z.boolean().optional(),
     statusSummary: z.string().trim().max(500).nullable().optional(),
@@ -105,6 +129,12 @@ export const t3CodeWebhookPayloadSchema = z.object({
   t3ThreadUrl: t3ThreadUrlSchema.optional(),
   t3ProjectId: z.string().trim().max(200).optional(),
   environmentId: z.string().trim().max(200).optional(),
+  machineName: z
+    .string()
+    .trim()
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .nullable()
+    .optional(),
   t3Status: t3ThreadStatusSchema,
   settled: z.boolean().optional(),
   statusSummary: z.string().trim().max(500).nullable().optional(),

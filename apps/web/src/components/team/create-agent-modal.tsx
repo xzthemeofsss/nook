@@ -1,14 +1,22 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import {
+  AGENT_KINDS,
+  type AgentKind,
+  MAX_EXECUTION_MACHINE_LENGTH,
+} from "@kaneo/permissions";
 import { Bot, CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
+import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
 import useCreateWorkspaceAgent from "@/hooks/mutations/workspace/use-create-workspace-agent";
 import useCreateWorkspaceAgentApiKey from "@/hooks/mutations/workspace/use-create-workspace-agent-api-key";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetMyProjectAccess from "@/hooks/queries/workspace-users/use-get-my-project-access";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { AGENT_KIND_META } from "@/lib/agent-kind";
+import { cn } from "@/lib/cn";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
 import { Button } from "../ui/button";
@@ -65,6 +73,8 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
   const isMyAccessPending = myAccess.isPending;
   const managerLimited =
     myAccess.isError || myAccess.data?.projectAccess === "selected";
+  const [agentKind, setAgentKind] = useState<AgentKind | null>(null);
+  const [initialMachineName, setInitialMachineName] = useState("");
   const [chosenAccess, setProjectAccess] = useState<ProjectAccessValue | null>(
     null,
   );
@@ -91,6 +101,19 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
     },
   });
 
+  const handleSelectKind = (nextKind: AgentKind | null) => {
+    const currentName = form.getValues("name").trim();
+    const previousPresetLabel = agentKind
+      ? AGENT_KIND_META[agentKind].label
+      : "";
+    setAgentKind(nextKind);
+    if (nextKind && (!currentName || currentName === previousPresetLabel)) {
+      form.setValue("name", AGENT_KIND_META[nextKind].label, {
+        shouldValidate: true,
+      });
+    }
+  };
+
   const onSubmit = async ({ name }: CreateAgentFormValues) => {
     if (!workspaceId || !canCreate) {
       toast.error(t("team:createAgentModal.error"));
@@ -110,20 +133,27 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
       const agent = await createAgent({
         workspaceId,
         name,
+        ...(agentKind ? { agentKind } : {}),
         ...access,
       });
       toast.success(t("team:createAgentModal.success"), { icon: Bot });
 
       if (canIssueKey && generateApiKey && agent?.id) {
         try {
+          const trimmedMachine = initialMachineName.trim();
           const createdKey = await createAgentApiKey({
             workspaceId,
             userId: agent.id,
-            name: agent.name,
+            name: trimmedMachine
+              ? `${agent.name} (${trimmedMachine})`
+              : agent.name,
+            ...(trimmedMachine ? { machineName: trimmedMachine } : {}),
           });
           setCreatedAgentKey({ name: agent.name, key: createdKey.key });
           setCopied(false);
           form.reset();
+          setAgentKind(null);
+          setInitialMachineName("");
           setProjectAccess(null);
           return;
         } catch (keyError) {
@@ -157,6 +187,8 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
   const resetAfterClose = (isOpen: boolean) => {
     if (isOpen) return;
     form.reset();
+    setAgentKind(null);
+    setInitialMachineName("");
     setProjectAccess(null);
     setGenerateApiKey(true);
     setCreatedAgentKey(null);
@@ -232,6 +264,64 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="contents">
               <DialogPanel className="space-y-3.5 px-5 py-3 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[13px] sm:text-[13px]">
+                    {t("team:createAgentModal.kindLabel")}
+                  </Label>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {AGENT_KINDS.map((kind) => {
+                      const meta = AGENT_KIND_META[kind];
+                      const selected = agentKind === kind;
+                      return (
+                        <button
+                          key={kind}
+                          type="button"
+                          aria-pressed={selected}
+                          disabled={form.formState.isSubmitting}
+                          onClick={() => handleSelectKind(kind)}
+                          className={cn(
+                            "flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-xs font-medium transition-colors",
+                            selected
+                              ? "border-primary bg-primary/8 text-foreground"
+                              : "border-border/75 bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "flex size-6 items-center justify-center rounded-full",
+                              meta.avatarClassName,
+                            )}
+                          >
+                            <AgentKindIcon
+                              kind={kind}
+                              className={
+                                kind === "t3" ? "h-[10px] w-[15px]" : "size-3.5"
+                              }
+                            />
+                          </span>
+                          <span>{meta.label}</span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      aria-pressed={agentKind === null}
+                      disabled={form.formState.isSubmitting}
+                      onClick={() => handleSelectKind(null)}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-xs font-medium transition-colors",
+                        agentKind === null
+                          ? "border-primary bg-primary/8 text-foreground"
+                          : "border-border/75 bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                      )}
+                    >
+                      <span className="flex size-6 items-center justify-center rounded-full border border-violet-500/30 bg-violet-500/15 text-violet-700 dark:text-violet-300">
+                        <Bot className="size-3.5" aria-hidden="true" />
+                      </span>
+                      <span>{t("team:createAgentModal.kindCustom")}</span>
+                    </button>
+                  </div>
+                </div>
                 <FormField
                   control={form.control}
                   name="name"
@@ -255,24 +345,48 @@ function CreateAgentModal({ workspaceId, open, onClose }: Props) {
                   )}
                 />
                 {canIssueKey ? (
-                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border/75 bg-secondary/35 px-3 py-2">
-                    <div className="space-y-0.5">
-                      <Label
-                        htmlFor="create-agent-generate-api-key"
-                        className="text-[13px] font-medium sm:text-[13px]"
-                      >
-                        {t("team:createAgentModal.generateApiKeyLabel")}
-                      </Label>
-                      <p className="text-xs text-muted-foreground">
-                        {t("team:createAgentModal.generateApiKeyDescription")}
-                      </p>
+                  <div className="space-y-2 rounded-lg border border-border/75 bg-secondary/35 px-3 py-2">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="space-y-0.5">
+                        <Label
+                          htmlFor="create-agent-generate-api-key"
+                          className="text-[13px] font-medium sm:text-[13px]"
+                        >
+                          {t("team:createAgentModal.generateApiKeyLabel")}
+                        </Label>
+                        <p className="text-xs text-muted-foreground">
+                          {t("team:createAgentModal.generateApiKeyDescription")}
+                        </p>
+                      </div>
+                      <Switch
+                        id="create-agent-generate-api-key"
+                        checked={generateApiKey}
+                        onCheckedChange={setGenerateApiKey}
+                        disabled={form.formState.isSubmitting}
+                      />
                     </div>
-                    <Switch
-                      id="create-agent-generate-api-key"
-                      checked={generateApiKey}
-                      onCheckedChange={setGenerateApiKey}
-                      disabled={form.formState.isSubmitting}
-                    />
+                    {generateApiKey ? (
+                      <div className="space-y-1 pt-1">
+                        <Label
+                          htmlFor="create-agent-key-machine"
+                          className="text-xs text-muted-foreground"
+                        >
+                          {t("team:agentApiKeys.machineLabel")}
+                        </Label>
+                        <Input
+                          id="create-agent-key-machine"
+                          value={initialMachineName}
+                          onChange={(event) =>
+                            setInitialMachineName(event.target.value)
+                          }
+                          placeholder={t(
+                            "team:agentApiKeys.machinePlaceholder",
+                          )}
+                          maxLength={MAX_EXECUTION_MACHINE_LENGTH}
+                          disabled={form.formState.isSubmitting}
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
                 <ProjectAccessFields

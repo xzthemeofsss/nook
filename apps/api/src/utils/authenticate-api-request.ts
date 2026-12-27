@@ -3,6 +3,7 @@ import { APIError } from "better-auth/api";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { apiKeyRejection } from "./api-key-rejection";
+import { extractApiKeyMachineName } from "./api-key-metadata";
 import { getUserSession } from "./get-user-session";
 import { type ApiKeyRateLimit, rateLimitHeaders } from "./rate-limit-headers";
 import { resolveSingleUserSession } from "./single-user-session";
@@ -83,6 +84,7 @@ function setApiKeyContext(c: Context, { key, rateLimit }: VerifiedApiKey) {
     userId: key.userId,
     enabled: key.enabled,
     permissions: key.permissions,
+    machineName: extractApiKeyMachineName(key.metadata),
   });
   setRateLimitHeaders(c, rateLimit);
   attachUserToScope(key.userId);
