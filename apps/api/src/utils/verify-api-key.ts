@@ -2,8 +2,16 @@ import { createHash } from "node:crypto";
 import { and, eq, exists, gt, isNull, or, sql } from "drizzle-orm";
 import db, { schema } from "../database";
 import { parseApiKeyMetadata } from "./api-key-metadata";
-import { evaluateApiKeyUsage } from "./api-key-usage";
+import { type ApiKeyUsageRow, evaluateApiKeyUsage } from "./api-key-usage";
+import { isCloud } from "./is-cloud";
 import { notBannedCondition } from "./user-ban";
+
+export function effectiveApiKeyUsageRow<T extends ApiKeyUsageRow>(
+  apiKey: T,
+  cloud: boolean = isCloud(),
+): T {
+  return cloud ? apiKey : { ...apiKey, rateLimitEnabled: false };
+}
 
 async function hashApiKey(key: string): Promise<string> {
   const hash = createHash("sha256").update(key).digest();
@@ -75,7 +83,11 @@ async function checkApiKey(hashedKey: string) {
     .limit(1);
   if (!apiKey) return null;
 
-  const usage = evaluateApiKeyUsage(apiKey, new Date(), false);
+  const usage = evaluateApiKeyUsage(
+    effectiveApiKeyUsageRow(apiKey),
+    new Date(),
+    false,
+  );
   if (usage.status !== "valid") return usage;
   return {
     status: "valid" as const,
@@ -114,7 +126,11 @@ export async function verifyApiKey(
 
     // Locking the key serializes quota/refill and window accounting across API
     // instances. Neither a stale lookup nor a rejected request can restore quota.
-    const usage = evaluateApiKeyUsage(apiKey, now, true);
+    const usage = evaluateApiKeyUsage(
+      effectiveApiKeyUsageRow(apiKey),
+      now,
+      true,
+    );
     if (usage.status !== "valid") return usage;
 
     const { remaining, lastRefillAt, requestCount, rateLimit } = usage;
@@ -145,7 +161,7 @@ export async function verifyApiKey(
         refillInterval: apiKey.refillInterval,
         refillAmount: apiKey.refillAmount,
         lastRefillAt,
-        rateLimitEnabled: apiKey.rateLimitEnabled,
+        rateLimitEnabled: isCloud() ? apiKey.rateLimitEnabled : false,
         rateLimitTimeWindow: apiKey.rateLimitTimeWindow,
         rateLimitMax: apiKey.rateLimitMax,
         requestCount,

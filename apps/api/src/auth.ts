@@ -713,7 +713,7 @@ export const auth = betterAuth({
       enableSessionForAPIKeys: true,
       apiKeyHeaders: "x-api-key",
       rateLimit: {
-        enabled: true,
+        enabled: isCloud(),
         maxRequests: 100,
         timeWindow: 60 * 1000,
       },
