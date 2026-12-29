@@ -52,7 +52,15 @@ export const listTasksQuery = z.object({
   relatedPage: pagingNumber(1, 1_000_000).optional(),
   limit: pagingNumber(1, 100).optional(),
   sortBy: z
-    .enum(["createdAt", "priority", "dueDate", "position", "title", "number"])
+    .enum([
+      "createdAt",
+      "priority",
+      "dueDate",
+      "completedAt",
+      "position",
+      "title",
+      "number",
+    ])
     .optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
   dueBefore: z.string().optional(),

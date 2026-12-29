@@ -205,6 +205,7 @@ async function createTask({
           columnId: column?.id ?? null,
           startDate: startDate || null,
           dueDate: dueDate || null,
+          completedAt: column?.isFinal ? new Date() : null,
           description: description || "",
           priority: resolvedPriority,
           recurrence: recurrence ?? null,

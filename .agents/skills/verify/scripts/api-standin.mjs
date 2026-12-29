@@ -19,6 +19,7 @@ const PORT = Number.parseInt(process.env.NOOK_API_PORT || "14337", 10);
 const WEB_ORIGIN = process.env.NOOK_WEB_ORIGIN || "http://127.0.0.1:15173";
 const STATE_PATH =
   process.env.NOOK_STANDIN_STATE || "/tmp/nook-verify-standin-state.json";
+const ASSETS_DIR = path.join(path.dirname(STATE_PATH), "standin-assets");
 const COMMIT_SHA = process.env.NOOK_COMMIT_SHA || "unknown";
 
 function defaultState() {
@@ -34,6 +35,7 @@ function defaultState() {
     timeEntries: [],
     labels: [],
     notifications: [],
+    assets: [],
   };
 }
 
@@ -72,6 +74,15 @@ function nowIso() {
 
 function uid(prefix) {
   return `${prefix}_${crypto.randomBytes(6).toString("hex")}`;
+}
+
+function readRawBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (chunk) => chunks.push(chunk));
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
 }
 
 function readJsonBody(req) {
@@ -120,7 +131,11 @@ function getSessionFromReq(req) {
 
 function setCors(req, res) {
   const origin = req.headers.origin;
-  const allowed = origin === WEB_ORIGIN ? origin : WEB_ORIGIN;
+  const isLoopbackSamePort =
+    typeof origin === "string" &&
+    /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin) &&
+    origin.split(":").pop() === WEB_ORIGIN.split(":").pop();
+  const allowed = origin === WEB_ORIGIN || isLoopbackSamePort ? origin : WEB_ORIGIN;
   res.setHeader("Access-Control-Allow-Origin", allowed);
   res.setHeader("Access-Control-Allow-Credentials", "true");
   res.setHeader(
@@ -220,6 +235,7 @@ function serializeBoardTask(task) {
     priority: task.priority || "no-priority",
     startDate: task.startDate ?? null,
     dueDate: task.dueDate ?? null,
+    completedAt: task.completedAt ?? null,
     recurrence: null,
     position: task.position ?? 0,
     createdAt: task.createdAt,
@@ -306,6 +322,12 @@ function buildProjectSummary(project) {
   };
 }
 
+function isFinalStandinStatus(cols, status) {
+  const matched = cols.find((c) => c.slug === status);
+  if (matched) return Boolean(matched.isFinal);
+  return status === "done" || status === "canceled";
+}
+
 function createTaskRecord(projectId, body) {
   const existing = state.tasks.filter((t) => t.projectId === projectId);
   const nextNumber =
@@ -313,6 +335,7 @@ function createTaskRecord(projectId, body) {
   const cols = projectColumns(projectId);
   const requestedStatus = body.status || cols[0]?.slug || "to-do";
   const matchedCol = cols.find((c) => c.slug === requestedStatus) || cols[0];
+  const createdAt = nowIso();
   const task = {
     id: body.creationId || uid("task"),
     projectId,
@@ -325,9 +348,10 @@ function createTaskRecord(projectId, body) {
     priority: body.priority || "no-priority",
     startDate: body.startDate ?? null,
     dueDate: body.dueDate ?? null,
+    completedAt: isFinalStandinStatus(cols, matchedCol.slug) ? createdAt : null,
     userId: body.userId ?? null,
-    createdAt: nowIso(),
-    updatedAt: nowIso(),
+    createdAt,
+    updatedAt: createdAt,
   };
   state.tasks.push(task);
   if (body.parentTaskId) {
@@ -705,8 +729,18 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const task = state.tasks.find((t) => t.id === match[1]);
       if (!task) return sendJson(req, res, 404, { message: "Task not found" });
-      task.status = String(body.status || task.status);
-      task.updatedAt = nowIso();
+      const cols = projectColumns(task.projectId);
+      const nextStatus = String(body.status || task.status);
+      const nextCol = cols.find((c) => c.slug === nextStatus);
+      const now = nowIso();
+      if (nextStatus !== "archived") {
+        task.completedAt = isFinalStandinStatus(cols, nextStatus)
+          ? (task.completedAt ?? now)
+          : null;
+      }
+      task.status = nextStatus;
+      task.columnId = nextCol?.id ?? null;
+      task.updatedAt = now;
       saveState(state);
       return sendJson(req, res, 200, task);
     }
@@ -908,6 +942,58 @@ const server = http.createServer(async (req, res) => {
       const wsId = pathname.split("/")[3];
       const ws = state.workspaces.find((w) => w.id === wsId);
       if (ws) return sendJson(req, res, 200, ws);
+    }
+    if (
+      method === "POST" &&
+      (/^\/api\/task\/draft-upload\/[^/]+\/direct$/.test(pathname) ||
+        /^\/api\/task\/image-upload\/[^/]+\/direct$/.test(pathname))
+    ) {
+      const raw = await readRawBody(req);
+      const request = new Request(`http://127.0.0.1:${PORT}${pathname}`, {
+        method,
+        headers: {
+          "content-type": req.headers["content-type"] || "application/octet-stream",
+        },
+        body: raw,
+      });
+      const form = await request.formData();
+      const file = form.get("file");
+      if (!(file instanceof File)) {
+        return sendJson(req, res, 400, { message: "Missing file field" });
+      }
+      const assetId = uid("ast");
+      const bytes = Buffer.from(await file.arrayBuffer());
+      fs.mkdirSync(ASSETS_DIR, { recursive: true });
+      fs.writeFileSync(path.join(ASSETS_DIR, assetId), bytes);
+      if (!Array.isArray(state.assets)) state.assets = [];
+      state.assets.push({
+        id: assetId,
+        filename: file.name || "file",
+        mimeType: file.type || "application/octet-stream",
+        size: bytes.byteLength,
+      });
+      saveState(state);
+      return sendJson(req, res, 200, {
+        id: assetId,
+        url: `http://127.0.0.1:${PORT}/api/asset/${assetId}`,
+      });
+    }
+    if (method === "GET" && /^\/api\/asset\/[^/]+$/.test(pathname)) {
+      const assetId = pathname.split("/")[3];
+      const meta = (state.assets || []).find((a) => a.id === assetId);
+      const filePath = path.join(ASSETS_DIR, assetId);
+      if (!meta || !fs.existsSync(filePath)) {
+        return sendJson(req, res, 404, { message: "Asset not found" });
+      }
+      const bytes = fs.readFileSync(filePath);
+      setCors(req, res);
+      res.writeHead(200, {
+        "Content-Type": meta.mimeType || "application/octet-stream",
+        "Content-Length": String(bytes.byteLength),
+        "Cache-Control": "private, max-age=31536000, immutable",
+      });
+      res.end(bytes);
+      return;
     }
     if (method === "GET" && pathname.startsWith("/api/invitation")) {
       return sendJson(req, res, 200, []);

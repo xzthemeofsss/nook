@@ -1,3 +1,4 @@
+import { resolveTaskTransitionCompletedAt } from "./resolve-completed-at";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
@@ -5,6 +6,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
   assetTable,
+  columnTable,
   projectTable,
   taskTable,
   userTable,
@@ -156,8 +158,11 @@ async function bulkUpdateTasks({
         const before = await tx
           .select({
             id: taskTable.id,
+            projectId: taskTable.projectId,
             status: taskTable.status,
             columnId: taskTable.columnId,
+            completedBeforeArchive: taskTable.completedBeforeArchive,
+            completedAt: taskTable.completedAt,
           })
           .from(taskTable)
           .where(
@@ -183,19 +188,48 @@ async function bulkUpdateTasks({
           title: string;
           userId: string | null;
         }> = [];
+        const now = new Date();
         for (const projectId of projectIds) {
+          const projectColumns = await tx
+            .select({
+              id: columnTable.id,
+              slug: columnTable.slug,
+              isFinal: columnTable.isFinal,
+            })
+            .from(columnTable)
+            .where(eq(columnTable.projectId, projectId));
+          const destinationColumnId = destinations.get(projectId) ?? null;
           const projectTaskIds = tasks
             .filter((task) => task.projectId === projectId)
             .map((task) => task.id);
+          const completionUpdates = projectTaskIds.map((taskId) => {
+            const prior = beforeById.get(taskId);
+            const completedAt = prior
+              ? resolveTaskTransitionCompletedAt({
+                  columns: projectColumns,
+                  before: prior,
+                  next: { status: value, columnId: destinationColumnId },
+                  now,
+                })
+              : null;
+            return {
+              id: taskId,
+              completed_at: completedAt ? completedAt.toISOString() : null,
+            };
+          });
           const changed = await tx
             .update(taskTable)
             .set({
               status: value,
-              columnId: destinations.get(projectId) ?? null,
+              columnId: destinationColumnId,
+              completedAt: sql`(changes.completed_at at time zone 'utc')`,
             })
+            .from(
+              sql`jsonb_to_recordset(${JSON.stringify(completionUpdates)}::jsonb) as changes(id text, completed_at timestamptz)`,
+            )
             .where(
               and(
-                sql`${taskTable.id} = ANY(${sql.param(projectTaskIds)}::text[])`,
+                sql`${taskTable.id} = changes.id`,
                 eq(taskTable.projectId, projectId),
               ),
             )

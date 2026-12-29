@@ -14,6 +14,7 @@ import type { z } from "../../openapi";
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import type { patchTaskBody } from "../schema";
 import { lockTaskUpdateAccess } from "./lock-task-update-access";
+import { resolveNextCompletedAt } from "./resolve-completed-at";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import {
   publishTaskMutation,
@@ -42,6 +43,7 @@ export async function patchTask(
         ? undefined
         : normalizeExecutionMachine(executionMachine),
     columnId: undefined as string | null | undefined,
+    completedAt: undefined as Date | null | undefined,
   };
 
   const datesOnly = Object.keys(input).every(
@@ -98,6 +100,10 @@ export async function patchTask(
         before,
         changes.status,
       );
+      changes.completedAt = await resolveNextCompletedAt(tx, before, {
+        status: changes.status,
+        columnId: changes.columnId,
+      });
     }
     if (changes.userId && changes.userId !== before.userId) {
       await assertAssignableUser(changes.userId, workspaceId, project.id, tx);

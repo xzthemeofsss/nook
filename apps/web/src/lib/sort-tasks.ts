@@ -2,11 +2,12 @@ import type Task from "@/types/task";
 
 export type SortField =
   | "position"
-  | "createdAt"
+  | "number"
   | "priority"
+  | "completedAt"
+  | "createdAt"
   | "dueDate"
-  | "title"
-  | "number";
+  | "title";
 
 export type SortDirection = "asc" | "desc";
 
@@ -27,46 +28,81 @@ function getPriorityValue(priority: string | null): number {
   return priorityOrder[priority] ?? 0;
 }
 
+function parseTimestamp(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+function compareNullableTimestamp(
+  aValue: string | null | undefined,
+  bValue: string | null | undefined,
+  direction: SortDirection,
+): number {
+  const aTime = parseTimestamp(aValue);
+  const bTime = parseTimestamp(bValue);
+  if (aTime === null && bTime === null) return 0;
+  if (aTime === null) return 1;
+  if (bTime === null) return -1;
+  return direction === "asc" ? aTime - bTime : bTime - aTime;
+}
+
+function compareTieBreaker(a: Task, b: Task): number {
+  const numberDiff = (b.number ?? 0) - (a.number ?? 0);
+  if (numberDiff !== 0) return numberDiff;
+  return a.id.localeCompare(b.id);
+}
+
 export function sortTasks(tasks: Task[], config: SortConfig): Task[] {
-  if (config.field === "position") {
+  const { field, direction } = config;
+  if (field === "position") {
     return tasks;
   }
 
-  const sorted = [...tasks].sort((a, b) => {
-    let comparison = 0;
+  return [...tasks].sort((a, b) => {
+    let primary = 0;
 
-    switch (config.field) {
+    switch (field) {
       case "priority": {
-        comparison =
+        const diff =
           getPriorityValue(a.priority) - getPriorityValue(b.priority);
+        primary = direction === "asc" ? diff : -diff;
         break;
       }
       case "dueDate": {
-        const aDate = a.dueDate ? new Date(a.dueDate).getTime() : 0;
-        const bDate = b.dueDate ? new Date(b.dueDate).getTime() : 0;
-        if (!a.dueDate && !b.dueDate) comparison = 0;
-        else if (!a.dueDate) comparison = 1;
-        else if (!b.dueDate) comparison = -1;
-        else comparison = aDate - bDate;
+        primary = compareNullableTimestamp(a.dueDate, b.dueDate, direction);
+        break;
+      }
+      case "completedAt": {
+        primary = compareNullableTimestamp(
+          a.completedAt,
+          b.completedAt,
+          direction,
+        );
         break;
       }
       case "createdAt": {
-        comparison =
+        const diff =
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        primary = direction === "asc" ? diff : -diff;
         break;
       }
       case "title": {
-        comparison = a.title.localeCompare(b.title);
+        const diff = a.title.localeCompare(b.title);
+        primary = direction === "asc" ? diff : -diff;
         break;
       }
       case "number": {
-        comparison = (a.number ?? 0) - (b.number ?? 0);
+        const diff = (a.number ?? 0) - (b.number ?? 0);
+        primary = direction === "asc" ? diff : -diff;
         break;
+      }
+      default: {
+        const _exhaustive: never = field;
+        return _exhaustive;
       }
     }
 
-    return config.direction === "asc" ? comparison : -comparison;
+    return primary !== 0 ? primary : compareTieBreaker(a, b);
   });
-
-  return sorted;
 }

@@ -13,6 +13,10 @@ import {
   matchesReorderSnapshot,
   type ReorderSnapshot,
 } from "./reorder-snapshot";
+import {
+  resolveTaskTransitionCompletedAt,
+  type WorkflowColumnState,
+} from "./resolve-completed-at";
 import { publishTaskMutation } from "./task-mutation-effects";
 
 type Reorder = { id: string; position: number; status?: string };
@@ -42,20 +46,22 @@ export default async function reorderTasks(
     const columns = new Map<string, string | null>(
       VIRTUAL_STATUSES.map((status) => [status, null]),
     );
+    let projectColumns: WorkflowColumnState[] = [];
     if (statuses.length > 0) {
       // A slug-only move must identify exactly one physical or virtual destination.
-      const destinations = await tx
-        .select({ id: columnTable.id, slug: columnTable.slug })
+      projectColumns = await tx
+        .select({
+          id: columnTable.id,
+          slug: columnTable.slug,
+          isFinal: columnTable.isFinal,
+        })
         .from(columnTable)
-        .where(
-          and(
-            eq(columnTable.projectId, projectId),
-            inArray(columnTable.slug, statuses),
-          ),
-        )
+        .where(eq(columnTable.projectId, projectId))
         .orderBy(columnTable.id)
         .for("share");
-      for (const { id, slug } of destinations) {
+      const statusSet = new Set(statuses);
+      for (const { id, slug } of projectColumns) {
+        if (!statusSet.has(slug)) continue;
         if (columns.has(slug))
           throw new HTTPException(409, {
             message: "The requested status matches more than one destination",
@@ -77,6 +83,9 @@ export default async function reorderTasks(
         id: taskTable.id,
         status: taskTable.status,
         position: taskTable.position,
+        columnId: taskTable.columnId,
+        completedBeforeArchive: taskTable.completedBeforeArchive,
+        completedAt: taskTable.completedAt,
       })
       .from(taskTable)
       .where(
@@ -111,13 +120,37 @@ export default async function reorderTasks(
       throw new HTTPException(404, {
         message: "Tasks must belong to the requested project",
       });
-    const values = tasks.map((task) => ({
-      id: task.id,
-      position: task.position,
-      status: task.status ?? null,
-      column_id:
-        task.status === undefined ? null : (columns.get(task.status) ?? null),
-    }));
+    const beforeMap = new Map(before.map((task) => [task.id, task]));
+    const now = new Date();
+    const values = tasks.map((task) => {
+      const nextColumnId =
+        task.status === undefined ? null : (columns.get(task.status) ?? null);
+      if (task.status === undefined) {
+        return {
+          id: task.id,
+          position: task.position,
+          status: null,
+          column_id: null,
+          update_completed_at: false,
+          completed_at: null,
+        };
+      }
+      const prior = beforeMap.get(task.id)!;
+      const nextCompletedAt = resolveTaskTransitionCompletedAt({
+        columns: projectColumns,
+        before: prior,
+        next: { status: task.status, columnId: nextColumnId },
+        now,
+      });
+      return {
+        id: task.id,
+        position: task.position,
+        status: task.status,
+        column_id: nextColumnId,
+        update_completed_at: true,
+        completed_at: nextCompletedAt ? nextCompletedAt.toISOString() : null,
+      };
+    });
     // One JSON parameter keeps large boards below PostgreSQL's bind limit.
     const after = await tx
       .update(taskTable)
@@ -125,9 +158,10 @@ export default async function reorderTasks(
         position: sql`changes.position`,
         status: sql`coalesce(changes.status, ${taskTable.status})`,
         columnId: sql`case when changes.status is null then ${taskTable.columnId} else changes.column_id end`,
+        completedAt: sql`case when changes.update_completed_at then (changes.completed_at at time zone 'utc') else ${taskTable.completedAt} end`,
       })
       .from(
-        sql`jsonb_to_recordset(${JSON.stringify(values)}::jsonb) as changes(id text, position integer, status text, column_id text)`,
+        sql`jsonb_to_recordset(${JSON.stringify(values)}::jsonb) as changes(id text, position integer, status text, column_id text, update_completed_at boolean, completed_at timestamptz)`,
       )
       .where(
         and(
@@ -147,7 +181,6 @@ export default async function reorderTasks(
       throw new HTTPException(409, {
         message: "Task changed projects; retry the move",
       });
-    const beforeMap = new Map(before.map((task) => [task.id, task]));
     const statusActivities = after.flatMap((updated) => {
       const prior = beforeMap.get(updated.id)!;
       return prior.status !== updated.status

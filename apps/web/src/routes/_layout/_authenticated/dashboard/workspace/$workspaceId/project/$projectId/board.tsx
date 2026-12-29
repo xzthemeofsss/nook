@@ -11,6 +11,7 @@ import { BoardRefreshError } from "@/components/project/board-refresh-error";
 import { ManageColumnsDialog } from "@/components/project/columns/manage-columns-dialog";
 import { ManageColumnsDisplaySection } from "@/components/project/columns/manage-columns-display-section";
 import { DisplaySection } from "@/components/project/display/display-section";
+import { SortMenu } from "@/components/project/display/sort-menu";
 import { TaskDisplayOptions } from "@/components/project/display/task-display-options";
 import { ActiveFiltersBar } from "@/components/project/task-filters/active-filters-bar";
 import { ProjectToolbar } from "@/components/project/toolbar/project-toolbar";
@@ -177,6 +178,7 @@ function RouteComponent() {
       toolbar={
         <ProjectToolbar
           view={view}
+          sortMenu={<SortMenu sort={sort} onSortChange={setSort} />}
           display={
             <>
               <DisplaySection>

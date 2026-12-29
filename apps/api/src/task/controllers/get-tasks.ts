@@ -50,6 +50,7 @@ export type GetTasksOptions = {
     | "createdAt"
     | "priority"
     | "dueDate"
+    | "completedAt"
     | "position"
     | "title"
     | "number";
@@ -73,6 +74,8 @@ function sortValue(sortBy: GetTasksOptions["sortBy"]): SQLWrapper {
       return priorityCaseExpr;
     case "dueDate":
       return taskTable.dueDate;
+    case "completedAt":
+      return taskTable.completedAt;
     case "title":
       return taskTable.title;
     case "number":
@@ -85,7 +88,13 @@ function buildOrderBy(
   sortBy: GetTasksOptions["sortBy"],
   sortOrder: GetTasksOptions["sortOrder"],
 ): SQL {
-  return (sortOrder === "desc" ? desc : asc)(sortValue(sortBy));
+  const column = sortValue(sortBy);
+  if (sortBy === "dueDate" || sortBy === "completedAt") {
+    return sortOrder === "desc"
+      ? sql`${column} desc nulls last`
+      : sql`${column} asc nulls last`;
+  }
+  return (sortOrder === "desc" ? desc : asc)(column);
 }
 
 function boardRevision(
@@ -213,6 +222,7 @@ async function getTasksPage(
     priority: taskTable.priority,
     startDate: taskTable.startDate,
     dueDate: taskTable.dueDate,
+    completedAt: taskTable.completedAt,
     recurrence: taskTable.recurrence,
     position: taskTable.position,
     createdAt: taskTable.createdAt,

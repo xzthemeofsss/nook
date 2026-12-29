@@ -12,12 +12,14 @@ import type { ProjectTaskView } from "./use-project-task-view";
 type ProjectToolbarProps = {
   view: ProjectTaskView;
   display: ReactNode;
+  sortMenu?: ReactNode;
   actions?: ReactNode;
 };
 
 export function ProjectToolbar({
   view,
   display,
+  sortMenu,
   actions,
 }: ProjectToolbarProps) {
   const { t } = useTranslation();
@@ -37,6 +39,7 @@ export function ProjectToolbar({
         subjects={view.subjects}
         activeCount={view.filters.activeFilterCount}
       />
+      {sortMenu}
       <DisplayMenu>
         <DisplaySection>
           <div className="flex items-center justify-between gap-3">

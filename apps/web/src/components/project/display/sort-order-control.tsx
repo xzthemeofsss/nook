@@ -25,11 +25,14 @@ export function SortOrderControl({
   const isManual = sort.field === "position";
   const fieldLabels: Record<SortField, string> = {
     position: t("tasks:sort.fields.position"),
-    createdAt: t("tasks:sort.fields.createdAt"),
+    number: t("tasks:sort.fields.number"),
     priority: t("tasks:sort.fields.priority"),
+    completedAt: t("tasks:sort.fields.completedAt", {
+      defaultValue: "Completion date",
+    }),
+    createdAt: t("tasks:sort.fields.createdAt"),
     dueDate: t("tasks:sort.fields.dueDate"),
     title: t("tasks:sort.fields.title"),
-    number: t("tasks:sort.fields.number"),
   };
   const directionLabel =
     sort.direction === "asc"

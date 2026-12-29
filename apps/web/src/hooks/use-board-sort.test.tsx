@@ -56,6 +56,22 @@ describe("useBoardSort", () => {
     });
   });
 
+  it("restores persisted completedAt sort from storage", async () => {
+    window.localStorage.setItem(
+      storageKey,
+      JSON.stringify({ field: "completedAt", direction: "desc" }),
+    );
+
+    const { result } = renderHook(() => useBoardSort("project-1"));
+
+    await waitFor(() => {
+      expect(result.current.sort).toEqual({
+        field: "completedAt",
+        direction: "desc",
+      });
+    });
+  });
+
   it("falls back to the default sort when the stored field is invalid", async () => {
     window.localStorage.setItem(
       storageKey,

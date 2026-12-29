@@ -44,6 +44,7 @@ type Task = {
   priority: string | null;
   startDate: string | null;
   dueDate: string | null;
+  completedAt?: string | null;
   recurrence?: TaskRecurrence | null;
   position: number | null;
   createdAt: string;

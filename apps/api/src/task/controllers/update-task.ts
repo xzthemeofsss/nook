@@ -12,6 +12,7 @@ import {
   getProjectWorkspaceId,
 } from "../../utils/assert-assignable-user";
 import { boardDescription, descriptionDeferred } from "../description-pages";
+import { resolveNextCompletedAt } from "./resolve-completed-at";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { assertTaskPosition } from "./next-task-position";
 
@@ -104,6 +105,8 @@ async function updateTask({
           description === undefined ? sql<null>`null` : taskTable.description,
         status: taskTable.status,
         columnId: taskTable.columnId,
+        completedBeforeArchive: taskTable.completedBeforeArchive,
+        completedAt: taskTable.completedAt,
         position: taskTable.position,
         projectId: taskTable.projectId,
       })
@@ -120,6 +123,10 @@ async function updateTask({
       });
     existingTask = locked;
     const columnId = await resolveTaskEditColumn(tx, locked, status);
+    const completedAt = await resolveNextCompletedAt(tx, locked, {
+      status,
+      columnId,
+    });
 
     const [task] = await tx
       .update(taskTable)
@@ -127,6 +134,7 @@ async function updateTask({
         title,
         status,
         columnId,
+        completedAt,
         startDate: startDate || null,
         dueDate: dueDate || null,
         projectId,

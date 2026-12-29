@@ -33,7 +33,14 @@ it("clears the subtask override and disables reset when following the project de
       clearFilters: vi.fn(),
     },
   } as unknown as ProjectTaskView;
-  const { rerender } = render(<ProjectToolbar view={view} display={null} />);
+  const { rerender } = render(
+    <ProjectToolbar
+      view={view}
+      sortMenu={<button type="button">Sort menu</button>}
+      display={null}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Sort menu" })).toBeVisible();
   const reset = screen.getByRole("button", {
     name: "tasks:display.useProjectDefault",
   });
