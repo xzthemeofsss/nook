@@ -381,7 +381,7 @@ export function WorkspaceSwitcher() {
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    className="size-7 rounded-[7px] border-border/80 bg-card text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.04)] hover:bg-accent before:rounded-[7px] dark:border-canvas-border dark:bg-card sm:size-7"
+                    className="size-7 rounded-[7px] border-border/80 bg-card text-foreground shadow-[0_1px_1px_rgba(0,0,0,0.04)] hover:bg-accent dark:border-canvas-border dark:bg-card sm:size-7"
                     aria-label={createLabel}
                     onClick={() => setCreateOpen(true)}
                   >
