@@ -14039,7 +14039,16 @@
 								"uploadsOnlyOnSavedTasks": {
 									"type": "string"
 								},
+								"uploading": {
+									"type": "string"
+								},
 								"uploadingFile": {
+									"type": "string"
+								},
+								"retryUpload": {
+									"type": "string"
+								},
+								"removeAttachment": {
 									"type": "string"
 								},
 								"imageUploaded": {
@@ -14313,7 +14322,10 @@
 							},
 							"required": [
 								"uploadsOnlyOnSavedTasks",
+								"uploading",
 								"uploadingFile",
+								"retryUpload",
+								"removeAttachment",
 								"imageUploaded",
 								"fileAttached",
 								"failedToUploadFile",
@@ -14967,7 +14979,13 @@
 										"large": {
 											"type": "string"
 										},
+										"largeShort": {
+											"type": "string"
+										},
 										"medium": {
+											"type": "string"
+										},
+										"mediumShort": {
 											"type": "string"
 										},
 										"reset": {
@@ -14978,15 +14996,21 @@
 										},
 										"small": {
 											"type": "string"
+										},
+										"smallShort": {
+											"type": "string"
 										}
 									},
 									"required": [
 										"delete",
 										"large",
+										"largeShort",
 										"medium",
+										"mediumShort",
 										"reset",
 										"resizeHandle",
-										"small"
+										"small",
+										"smallShort"
 									]
 								},
 								"saved": {
@@ -15922,6 +15946,9 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"title": {
+							"type": "string"
+						},
 						"direction": {
 							"type": "string"
 						},
@@ -15941,6 +15968,9 @@
 								"createdAt": {
 									"type": "string"
 								},
+								"completedAt": {
+									"type": "string"
+								},
 								"priority": {
 									"type": "string"
 								},
@@ -15957,6 +15987,7 @@
 							"required": [
 								"position",
 								"createdAt",
+								"completedAt",
 								"priority",
 								"dueDate",
 								"title",
@@ -15964,7 +15995,13 @@
 							]
 						}
 					},
-					"required": ["direction", "ascending", "descending", "fields"]
+					"required": [
+						"title",
+						"direction",
+						"ascending",
+						"descending",
+						"fields"
+					]
 				},
 				"boardFilters": {
 					"type": "object",

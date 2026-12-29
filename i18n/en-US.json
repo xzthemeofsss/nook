@@ -3434,7 +3434,10 @@
 			"submitShortcut": "Submit comment",
 			"editor": {
 				"uploadsOnlyOnSavedTasks": "File uploads are only available on saved tasks.",
+				"uploading": "Uploading...",
 				"uploadingFile": "Uploading file...",
+				"retryUpload": "Retry upload",
+				"removeAttachment": "Remove attachment",
 				"imageUploaded": "Image uploaded",
 				"fileAttached": "File attached",
 				"failedToUploadFile": "Failed to upload file",
@@ -3667,10 +3670,13 @@
 				"image": {
 					"delete": "Delete image",
 					"large": "Large",
+					"largeShort": "L",
 					"medium": "Medium",
+					"mediumShort": "M",
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
-					"small": "Small"
+					"small": "Small",
+					"smallShort": "S"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",
@@ -3885,12 +3891,14 @@
 			"moveAllChanged": "The backlog or destination changed. Review the backlog and try again."
 		},
 		"sort": {
+			"title": "Sort",
 			"direction": "Direction",
 			"ascending": "Ascending",
 			"descending": "Descending",
 			"fields": {
 				"position": "Manual (position)",
 				"createdAt": "Created date",
+				"completedAt": "Completion date",
 				"priority": "Priority",
 				"dueDate": "Due date",
 				"title": "Title",

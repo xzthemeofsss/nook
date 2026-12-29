@@ -3453,7 +3453,10 @@
 					"renderFailed": "Mermaid ダイアグラムを描画できませんでした"
 				},
 				"searchImage": "image photo picture screenshot upload",
-				"slashImage": "Image"
+				"slashImage": "Image",
+				"removeAttachment": "Remove attachment",
+				"retryUpload": "Retry upload",
+				"uploading": "Uploading..."
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
@@ -3629,7 +3632,10 @@
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
 					"small": "Small",
-					"delete": "Delete image"
+					"delete": "Delete image",
+					"largeShort": "L",
+					"mediumShort": "M",
+					"smallShort": "S"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",
@@ -3813,8 +3819,10 @@
 				"priority": "優先度",
 				"dueDate": "期限",
 				"title": "タイトル",
-				"number": "タスク番号"
-			}
+				"number": "タスク番号",
+				"completedAt": "Completion date"
+			},
+			"title": "Sort"
 		},
 		"boardFilters": {
 			"selectedCount": "{{count}} 件選択中",

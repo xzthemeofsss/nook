@@ -1416,7 +1416,10 @@
 				"uploadingFile": "Przesyłanie pliku...",
 				"uploadsOnlyOnSavedTasks": "Przesyłanie plików jest dostępne tylko dla zapisanych zadań.",
 				"searchImage": "image photo picture screenshot upload",
-				"slashImage": "Image"
+				"slashImage": "Image",
+				"removeAttachment": "Remove attachment",
+				"retryUpload": "Retry upload",
+				"uploading": "Uploading..."
 			},
 			"editPlaceholder": "Edytuj komentarz...",
 			"failedToAdd": "Nie udało się dodać komentarza",
@@ -4260,7 +4263,10 @@
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
 					"small": "Small",
-					"delete": "Delete image"
+					"delete": "Delete image",
+					"largeShort": "L",
+					"mediumShort": "M",
+					"smallShort": "S"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",
@@ -4497,8 +4503,10 @@
 				"number": "Numer zadania",
 				"position": "Ręcznie (pozycja)",
 				"priority": "Priorytet",
-				"title": "Tytuł"
-			}
+				"title": "Tytuł",
+				"completedAt": "Completion date"
+			},
+			"title": "Sort"
 		},
 		"status": {
 			"archived": "Zarchiwizowane",

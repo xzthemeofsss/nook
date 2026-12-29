@@ -3507,7 +3507,10 @@
 					"renderFailed": "Mermaid diyagramı oluşturulamadı"
 				},
 				"searchImage": "image photo picture screenshot upload",
-				"slashImage": "Image"
+				"slashImage": "Image",
+				"removeAttachment": "Remove attachment",
+				"retryUpload": "Retry upload",
+				"uploading": "Uploading..."
 			},
 			"importedFrom": "{{source}} üzerinden içe aktarıldı",
 			"importedBy": "{{name}} tarafından içe aktarıldı",
@@ -3683,7 +3686,10 @@
 					"reset": "Boyutu sıfırla",
 					"resizeHandle": "Görseli yeniden boyutlandır",
 					"small": "Küçük",
-					"delete": "Delete image"
+					"delete": "Delete image",
+					"largeShort": "L",
+					"mediumShort": "M",
+					"smallShort": "S"
 				},
 				"saved": "Kaydedildi",
 				"saving": "Kaydediliyor…",
@@ -3871,8 +3877,10 @@
 				"priority": "Öncelik",
 				"dueDate": "Bitiş tarihi",
 				"title": "Başlık",
-				"number": "Talep numarası"
-			}
+				"number": "Talep numarası",
+				"completedAt": "Completion date"
+			},
+			"title": "Sort"
 		},
 		"boardFilters": {
 			"selectedCount": "{{count}} seçili",

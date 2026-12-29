@@ -3621,7 +3621,10 @@
 					"renderFailed": "Не удалось отобразить диаграмму Mermaid"
 				},
 				"searchImage": "image photo picture screenshot upload",
-				"slashImage": "Image"
+				"slashImage": "Image",
+				"removeAttachment": "Remove attachment",
+				"retryUpload": "Retry upload",
+				"uploading": "Uploading..."
 			},
 			"importedFrom": "Импортировано из {{source}}",
 			"importedBy": "Импортировано пользователем {{name}}",
@@ -3799,7 +3802,10 @@
 					"reset": "Сбросить размер",
 					"resizeHandle": "Изменить размер изображения",
 					"small": "Маленький",
-					"delete": "Delete image"
+					"delete": "Delete image",
+					"largeShort": "L",
+					"mediumShort": "M",
+					"smallShort": "S"
 				},
 				"saved": "Сохранено",
 				"saving": "Сохранение…",
@@ -3999,8 +4005,10 @@
 				"priority": "Приоритет",
 				"dueDate": "Срок выполнения",
 				"title": "Название",
-				"number": "Номер задачи"
-			}
+				"number": "Номер задачи",
+				"completedAt": "Completion date"
+			},
+			"title": "Sort"
 		},
 		"boardFilters": {
 			"selectedCount_one": "{{count}} выбран",

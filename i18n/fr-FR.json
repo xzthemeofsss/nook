@@ -3561,7 +3561,10 @@
 					"renderFailed": "Impossible d'afficher le diagramme Mermaid"
 				},
 				"searchImage": "image photo picture screenshot upload",
-				"slashImage": "Image"
+				"slashImage": "Image",
+				"removeAttachment": "Remove attachment",
+				"retryUpload": "Retry upload",
+				"uploading": "Uploading..."
 			},
 			"importedFrom": "Importé depuis {{source}}",
 			"importedBy": "Importé par {{name}}",
@@ -3737,7 +3740,10 @@
 					"reset": "Réinitialiser la taille",
 					"resizeHandle": "Redimensionner l'image",
 					"small": "Petite",
-					"delete": "Delete image"
+					"delete": "Delete image",
+					"largeShort": "L",
+					"mediumShort": "M",
+					"smallShort": "S"
 				},
 				"saved": "Enregistré",
 				"saving": "Enregistrement…",
@@ -3929,8 +3935,10 @@
 				"priority": "Priorité",
 				"dueDate": "Date d'échéance",
 				"title": "Titre",
-				"number": "Numéro de tâche"
-			}
+				"number": "Numéro de tâche",
+				"completedAt": "Completion date"
+			},
+			"title": "Sort"
 		},
 		"boardFilters": {
 			"selectedCount": "{{count}} sélectionné",

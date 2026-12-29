@@ -3509,7 +3509,10 @@
 					"renderFailed": "Mermaid-diagrammet kunne ikke vises"
 				},
 				"searchImage": "image photo picture screenshot upload",
-				"slashImage": "Image"
+				"slashImage": "Image",
+				"removeAttachment": "Remove attachment",
+				"retryUpload": "Retry upload",
+				"uploading": "Uploading..."
 			},
 			"importedFrom": "Importeret fra {{source}}",
 			"importedBy": "Importeret af {{name}}",
@@ -3670,7 +3673,10 @@
 					"reset": "Nulstil størrelse",
 					"resizeHandle": "Tilpas billedets størrelse",
 					"small": "Lille",
-					"delete": "Delete image"
+					"delete": "Delete image",
+					"largeShort": "L",
+					"mediumShort": "M",
+					"smallShort": "S"
 				},
 				"saved": "Gemt",
 				"saving": "Gemmer…",
@@ -3858,8 +3864,10 @@
 				"priority": "Prioritet",
 				"dueDate": "Forfaldsdato",
 				"title": "Titel",
-				"number": "Opgavenummer"
-			}
+				"number": "Opgavenummer",
+				"completedAt": "Completion date"
+			},
+			"title": "Sort"
 		},
 		"boardFilters": {
 			"noValuesUsedYet": "Ingen værdier brugt endnu",
