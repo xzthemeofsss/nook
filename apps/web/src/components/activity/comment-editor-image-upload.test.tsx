@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   act,
   cleanup,
@@ -478,6 +479,169 @@ describe("CommentEditor image upload insertion", () => {
       });
     } finally {
       clickSpy.mockRestore();
+    }
+  });
+});
+
+describe("CommentEditor strip attachment layout", () => {
+  it("stages pasted images in the 64x64 strip without injecting inline images, emits combined markdown, and clears on value reset", async () => {
+    const createdUrls: string[] = [];
+    const revokedUrls: string[] = [];
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockImplementation(() => {
+        const url = `blob:strip-preview-${createdUrls.length + 1}`;
+        createdUrls.push(url);
+        return url;
+      });
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation((url) => {
+        revokedUrls.push(url);
+      });
+
+    const resolveUpload = deferredUpload();
+    const emitted: string[] = [];
+
+    function ControlledStripEditor() {
+      const [value, setValue] = useState("");
+      return (
+        <div>
+          <CommentEditor
+            value={value}
+            onChange={(next) => {
+              emitted.push(next);
+              setValue(next);
+            }}
+            taskId="task-1"
+            attachmentLayout="strip"
+          />
+          <button type="button" onClick={() => setValue("")}>
+            reset-editor
+          </button>
+          <output data-testid="controlled-value">{value}</output>
+        </div>
+      );
+    }
+
+    try {
+      const { container } = render(<ControlledStripEditor />);
+      await waitFor(() => expect(latestEditor()).toBeDefined());
+      const editor = latestEditor();
+
+      act(() => {
+        editor.commands.insertContent("See attached");
+      });
+      expect(screen.getByTestId("controlled-value").textContent).toBe(
+        "See attached",
+      );
+
+      pasteFile(editor);
+
+      // Immediately shows a 64x64 tile in the strip while uploading and never touches ProseMirror.
+      const strip = container.querySelector(
+        '[data-slot="composer-attachment-strip"]',
+      );
+      expect(strip).not.toBeNull();
+      const tile = strip?.querySelector<HTMLElement>("[data-attachment-id]");
+      expect(tile?.className).toContain("h-16");
+      expect(tile?.className).toContain("w-16");
+      expect(tile?.dataset.attachmentStatus).toBe("uploading");
+      expect(editor.view.dom.querySelector("img")).toBeNull();
+      expect(
+        container.querySelectorAll(".kaneo-upload-placeholder").length,
+      ).toBe(0);
+
+      await act(async () => {
+        resolveUpload();
+      });
+
+      expect(screen.getByTestId("controlled-value").textContent).toBe(
+        "See attached\n\n![paste](/api/asset/asset-9)",
+      );
+      expect(emitted.at(-1)).toBe(
+        "See attached\n\n![paste](/api/asset/asset-9)",
+      );
+      // Controlled value update must NOT inject the image markdown into ProseMirror.
+      expect(editor.view.dom.querySelector("img")).toBeNull();
+      expect(editor.getText()).toBe("See attached");
+
+      // Local blob preview stays mounted after upload completion (zero flicker).
+      const stripImg = strip?.querySelector<HTMLImageElement>("img");
+      expect(stripImg?.getAttribute("src")).toBe("blob:strip-preview-1");
+      expect(revokedUrls).toEqual([]);
+
+      // Resetting controlled value to "" clears both prose and strip and revokes blob URLs.
+      fireEvent.click(screen.getByRole("button", { name: "reset-editor" }));
+
+      await waitFor(() =>
+        expect(
+          container.querySelector('[data-slot="composer-attachment-strip"]'),
+        ).toBeNull(),
+      );
+      expect(editor.getText()).toBe("");
+      expect(revokedUrls).toEqual(createdUrls);
+    } finally {
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
+    }
+  });
+
+  it("supports removing an attachment and retrying a failed upload in strip mode", async () => {
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:retry-preview");
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
+
+    uploadMock
+      .mockRejectedValueOnce(new Error("Upload failed"))
+      .mockResolvedValueOnce(asset);
+
+    const onChange = vi.fn();
+
+    try {
+      const { container } = render(
+        <CommentEditor
+          value=""
+          onChange={onChange}
+          taskId="task-1"
+          attachmentLayout="strip"
+        />,
+      );
+      await waitFor(() => expect(latestEditor()).toBeDefined());
+      const editor = latestEditor();
+
+      pasteFile(editor);
+
+      const retryButton = await screen.findByRole("button", {
+        name: "activity:comment.editor.retryUpload",
+      });
+      expect(retryButton).toHaveAttribute("title", "Upload failed");
+      expect(toastError).toHaveBeenCalledWith("Upload failed");
+
+      fireEvent.click(retryButton);
+
+      await waitFor(() =>
+        expect(onChange).toHaveBeenLastCalledWith(
+          "![paste](/api/asset/asset-9)",
+        ),
+      );
+
+      const removeButton = screen.getByRole("button", {
+        name: "activity:comment.editor.removeAttachment",
+      });
+      fireEvent.click(removeButton);
+
+      expect(
+        container.querySelector('[data-slot="composer-attachment-strip"]'),
+      ).toBeNull();
+      expect(onChange).toHaveBeenLastCalledWith("");
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:retry-preview");
+    } finally {
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
     }
   });
 });

@@ -10,6 +10,13 @@ import { selectionStartAnchor } from "@/components/editor/selection-start-anchor
 import { TableToolbar } from "@/components/editor/table-toolbar";
 import { createEditorExtensions } from "@/components/editor/extensions";
 import {
+  type ComposerAttachmentItem,
+  combineComposerMarkdown,
+  getAttachmentAltText,
+  isComposerImageFile,
+} from "@/components/editor/composer-attachment-markdown";
+import { ComposerAttachmentStrip } from "@/components/editor/composer-attachment-strip";
+import {
   insertUploadedAsset as insertEditorAsset,
   type InsertUploadedAssetOptions,
 } from "@/components/editor/insert-uploaded-asset";
@@ -85,6 +92,8 @@ type CommentEditorProps = {
   uploadAsset?: (
     file: File,
   ) => Promise<Awaited<ReturnType<typeof uploadTaskImage>>>;
+  attachmentLayout?: "inline" | "strip";
+  attachmentStripClassName?: string;
   showQuickAttachButton?: boolean;
   onAttachActionChange?: (attach: (() => void) | null) => void;
 };
@@ -159,6 +168,8 @@ export default function CommentEditor({
   uploadSurface = "comment",
   ensureTaskId,
   uploadAsset,
+  attachmentLayout = "inline",
+  attachmentStripClassName,
   showQuickAttachButton = true,
   onAttachActionChange,
 }: CommentEditorProps) {
@@ -176,9 +187,18 @@ export default function CommentEditor({
   const isSyncingRef = useRef(false);
   const hasHydratedRef = useRef(false);
   const latestValueRef = useRef(normalizeCommentMarkdown(value || ""));
+  const lastEmittedValueRef = useRef<string | null>(null);
   const lastEditorRef = useRef<Editor | null>(null);
   const activeObjectUrlsRef = useRef<Set<string>>(new Set());
   const isMountedRef = useRef(false);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const attachmentLayoutRef = useRef(attachmentLayout);
+  attachmentLayoutRef.current = attachmentLayout;
+  const [stripAttachments, setStripAttachments] = useState<
+    ComposerAttachmentItem[]
+  >([]);
+  const stripAttachmentsRef = useRef<ComposerAttachmentItem[]>([]);
   useEffect(() => {
     isMountedRef.current = true;
     const objectUrls = activeObjectUrlsRef.current;
@@ -287,6 +307,157 @@ export default function CommentEditor({
     [t],
   );
 
+  const revokeObjectUrl = useCallback((url?: string) => {
+    if (!url) return;
+    if (activeObjectUrlsRef.current.delete(url)) {
+      URL.revokeObjectURL(url);
+    }
+  }, []);
+
+  const commitStripAttachments = useCallback(
+    (
+      updater: (current: ComposerAttachmentItem[]) => ComposerAttachmentItem[],
+      shouldEmit = false,
+    ) => {
+      const next = updater(stripAttachmentsRef.current);
+      stripAttachmentsRef.current = next;
+      setStripAttachments(next);
+      if (shouldEmit) {
+        const combined = combineComposerMarkdown(latestValueRef.current, next);
+        lastEmittedValueRef.current = combined;
+        onChangeRef.current?.(combined);
+      }
+      return next;
+    },
+    [],
+  );
+
+  const clearStripAttachments = useCallback(() => {
+    const existing = stripAttachmentsRef.current;
+    if (existing.length === 0) return;
+    for (const item of existing) {
+      revokeObjectUrl(item.previewUrl);
+    }
+    stripAttachmentsRef.current = [];
+    setStripAttachments([]);
+  }, [revokeObjectUrl]);
+
+  const runStripUpload = useCallback(
+    async (itemId: string, file: File) => {
+      const initialTaskId = taskIdRef.current;
+
+      try {
+        const resolvedTaskId =
+          initialTaskId ?? (await ensureTaskIdRef.current?.());
+
+        if (!resolvedTaskId && !uploadAssetRef.current) {
+          throw new Error(t("activity:comment.editor.uploadsOnlyOnSavedTasks"));
+        }
+
+        const uploadedAsset = uploadAssetRef.current
+          ? await uploadAssetRef.current(file)
+          : await uploadTaskImage({
+              taskId: resolvedTaskId!,
+              surface: uploadSurfaceRef.current,
+              file,
+            });
+
+        const taskChanged =
+          initialTaskId === undefined
+            ? taskIdRef.current !== undefined &&
+              taskIdRef.current !== resolvedTaskId
+            : taskIdRef.current !== initialTaskId;
+        if (!isMountedRef.current || taskChanged) {
+          return;
+        }
+
+        if (!stripAttachmentsRef.current.some((item) => item.id === itemId)) {
+          return;
+        }
+
+        const assetId =
+          "id" in uploadedAsset && typeof uploadedAsset.id === "string"
+            ? uploadedAsset.id
+            : undefined;
+
+        commitStripAttachments(
+          (current) =>
+            current.map((item) =>
+              item.id === itemId
+                ? {
+                    ...item,
+                    filename: uploadedAsset.filename || item.filename,
+                    alt: uploadedAsset.alt || item.alt,
+                    mimeType: uploadedAsset.mimeType || item.mimeType,
+                    size: uploadedAsset.size ?? item.size,
+                    mediaKind:
+                      uploadedAsset.kind === "image" ? "image" : "attachment",
+                    status: {
+                      kind: "ready",
+                      url: uploadedAsset.url,
+                      assetId,
+                    },
+                  }
+                : item,
+            ),
+          true,
+        );
+
+        const message =
+          uploadedAsset.kind === "image"
+            ? t("activity:comment.editor.imageUploaded")
+            : t("activity:comment.editor.fileAttached");
+        setUploadStatus((current) =>
+          `${current} ${message} ${file.name}`.trimStart(),
+        );
+      } catch (error) {
+        if (!isMountedRef.current) return;
+        const message =
+          error instanceof Error
+            ? error.message
+            : t("activity:comment.editor.failedToUploadFile");
+        if (stripAttachmentsRef.current.some((item) => item.id === itemId)) {
+          commitStripAttachments((current) =>
+            current.map((item) =>
+              item.id === itemId
+                ? { ...item, status: { kind: "failed", message } }
+                : item,
+            ),
+          );
+        }
+        toast.error(message);
+      }
+    },
+    [commitStripAttachments, t],
+  );
+
+  const handleRemoveStripAttachment = useCallback(
+    (id: string) => {
+      const target = stripAttachmentsRef.current.find((item) => item.id === id);
+      if (!target) return;
+      revokeObjectUrl(target.previewUrl);
+      commitStripAttachments(
+        (current) => current.filter((item) => item.id !== id),
+        true,
+      );
+    },
+    [commitStripAttachments, revokeObjectUrl],
+  );
+
+  const handleRetryStripAttachment = useCallback(
+    (id: string) => {
+      const target = stripAttachmentsRef.current.find((item) => item.id === id);
+      if (!target || !target.file || target.status.kind !== "failed") return;
+      commitStripAttachments((current) =>
+        current.map((item) =>
+          item.id === id ? { ...item, status: { kind: "uploading" } } : item,
+        ),
+      );
+      void runStripUpload(id, target.file);
+    },
+    [commitStripAttachments, runStripUpload],
+  );
+
   const handleAssetFileUpload = useCallback(
     async (file: File, targetEditor?: Editor | null, range?: SlashRange) => {
       const activeEditor = targetEditor || lastEditorRef.current;
@@ -297,6 +468,30 @@ export default function CommentEditor({
         (!initialTaskId && !ensureTaskIdRef.current && !uploadAssetRef.current)
       ) {
         toast.error(t("activity:comment.editor.uploadsOnlyOnSavedTasks"));
+        return;
+      }
+
+      if (attachmentLayoutRef.current === "strip") {
+        const itemId = createUploadPlaceholderId();
+        const previewUrl = createUploadPreviewUrl(file);
+        if (previewUrl) {
+          activeObjectUrlsRef.current.add(previewUrl);
+        }
+        const filename = file.name || "file";
+        const newItem: ComposerAttachmentItem = {
+          id: itemId,
+          file,
+          filename,
+          alt: getAttachmentAltText(filename),
+          mimeType: file.type || "application/octet-stream",
+          size: file.size,
+          mediaKind: isComposerImageFile(file) ? "image" : "attachment",
+          previewUrl,
+          status: { kind: "uploading" },
+        };
+        setUploadStatus("");
+        commitStripAttachments((current) => [...current, newItem]);
+        await runStripUpload(itemId, file);
         return;
       }
 
@@ -415,7 +610,7 @@ export default function CommentEditor({
         releasePreviewUrl();
       }
     },
-    [insertUploadedAsset, t],
+    [commitStripAttachments, insertUploadedAsset, runStripUpload, t],
   );
 
   const canUploadFiles = Boolean(taskId || ensureTaskId || uploadAsset);
@@ -826,10 +1021,22 @@ export default function CommentEditor({
         },
       },
       onUpdate: ({ editor: activeEditor }) => {
-        if (readOnly || disabled || !onChange || isSyncingRef.current) return;
+        if (readOnlyRef.current || disabledRef.current || isSyncingRef.current)
+          return;
         const markdown = normalizeCommentMarkdown(activeEditor.getMarkdown());
         latestValueRef.current = markdown;
-        onChange(markdown);
+        if (!onChangeRef.current) return;
+        if (attachmentLayoutRef.current === "strip") {
+          const combined = combineComposerMarkdown(
+            markdown,
+            stripAttachmentsRef.current,
+          );
+          lastEmittedValueRef.current = combined;
+          onChangeRef.current(combined);
+        } else {
+          lastEmittedValueRef.current = markdown;
+          onChangeRef.current(markdown);
+        }
       },
     },
     [handleAssetFileUpload, resolvedPlaceholder, toShikiLanguage],
@@ -979,9 +1186,18 @@ export default function CommentEditor({
         ? latestValueRef.current
         : normalizeCommentMarkdown(value);
     if (!hasHydratedRef.current) {
+      const contentToHydrate =
+        attachmentLayoutRef.current === "strip" &&
+        lastEmittedValueRef.current !== null &&
+        incoming === lastEmittedValueRef.current
+          ? latestValueRef.current
+          : incoming;
       isSyncingRef.current = true;
-      latestValueRef.current = incoming;
-      editor.commands.setContent(incoming, {
+      latestValueRef.current = contentToHydrate;
+      if (lastEmittedValueRef.current === null) {
+        lastEmittedValueRef.current = incoming;
+      }
+      editor.commands.setContent(contentToHydrate, {
         emitUpdate: false,
         contentType: "markdown",
       });
@@ -992,17 +1208,32 @@ export default function CommentEditor({
       return;
     }
 
-    if (incoming === latestValueRef.current) return;
+    if (
+      attachmentLayoutRef.current === "strip" &&
+      incoming === lastEmittedValueRef.current
+    ) {
+      return;
+    }
+
+    if (attachmentLayoutRef.current === "strip" && incoming === "") {
+      clearStripAttachments();
+    }
+
+    if (incoming === latestValueRef.current) {
+      lastEmittedValueRef.current = incoming;
+      return;
+    }
     isSyncingRef.current = true;
     editor.commands.setContent(incoming, {
       emitUpdate: false,
       contentType: "markdown",
     });
     latestValueRef.current = incoming;
+    lastEmittedValueRef.current = incoming;
     queueMicrotask(() => {
       isSyncingRef.current = false;
     });
-  }, [editor, value]);
+  }, [clearStripAttachments, editor, value]);
 
   const [isEditingLink, setIsEditingLink] = useState(false);
 
@@ -1402,6 +1633,12 @@ export default function CommentEditor({
 
             const pendingInsert = pendingImageInsertRef.current;
             pendingImageInsertRef.current = null;
+            if (attachmentLayoutRef.current === "strip") {
+              for (const file of files) {
+                void handleAssetFileUpload(file, pendingInsert?.editor);
+              }
+              return;
+            }
             void (async () => {
               for (const [index, file] of files.entries()) {
                 await handleAssetFileUpload(
@@ -1812,6 +2049,15 @@ export default function CommentEditor({
             </form>
           )}
         </div>
+      )}
+      {attachmentLayout === "strip" && !readOnly && (
+        <ComposerAttachmentStrip
+          items={stripAttachments}
+          onRemove={handleRemoveStripAttachment}
+          onRetry={handleRetryStripAttachment}
+          onPreview={(src, alt) => setPreviewImage({ src, alt })}
+          className={attachmentStripClassName}
+        />
       )}
       <EditorContent
         editor={editor}

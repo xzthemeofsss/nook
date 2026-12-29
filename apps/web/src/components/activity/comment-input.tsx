@@ -68,6 +68,8 @@ export default function CommentInput({ taskId, projectId }: CommentInputProps) {
           taskId={taskId}
           projectId={projectId}
           uploadSurface="comment"
+          attachmentLayout="strip"
+          attachmentStripClassName="px-3 pt-2.5"
           showQuickAttachButton={false}
           onAttachActionChange={handleAttachActionChange}
           className="[&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[3rem] [&_.kaneo-comment-editor-content_.ProseMirror]:max-h-none [&_.kaneo-comment-editor-content_.ProseMirror]:overflow-visible [&_.kaneo-comment-editor-content_.ProseMirror]:px-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pt-3 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-1.5"

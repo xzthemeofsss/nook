@@ -53,6 +53,13 @@ let projectColumns:
   | { id: string; slug: string; name: string; isFinal: boolean }[]
   | undefined;
 let uploadAsset: ((file: File) => Promise<unknown>) | undefined;
+let descriptionEditorProps:
+  | {
+      attachmentLayout?: "inline" | "strip";
+      showQuickAttachButton?: boolean;
+      onAttachActionChange?: (attach: (() => void) | null) => void;
+    }
+  | undefined;
 const stageUpload = vi.fn();
 const renderDescription = vi.fn();
 let customFieldDefs: unknown[] | undefined;
@@ -120,8 +127,16 @@ vi.mock("@/components/task/task-description-editor", () => ({
     taskId?: string;
     uploadAsset: (file: File) => Promise<unknown>;
     onChange: (value: string) => void;
+    attachmentLayout?: "inline" | "strip";
+    showQuickAttachButton?: boolean;
+    onAttachActionChange?: (attach: (() => void) | null) => void;
   }) => {
     uploadAsset = props.uploadAsset;
+    descriptionEditorProps = {
+      attachmentLayout: props.attachmentLayout,
+      showQuickAttachButton: props.showQuickAttachButton,
+      onAttachActionChange: props.onAttachActionChange,
+    };
     renderDescription();
     return (
       <textarea
@@ -1448,6 +1463,29 @@ describe("CreateTaskModal context isolation", () => {
         draftAssetIds: [],
       }),
     );
+  });
+
+  it("wires strip attachment layout and footer attach action to TaskDescriptionEditor", () => {
+    render(<CreateTaskModal open projectId="project-1" onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+
+    expect(descriptionEditorProps?.attachmentLayout).toBe("strip");
+    expect(descriptionEditorProps?.showQuickAttachButton).toBe(false);
+
+    const attachButton = screen.getByRole("button", {
+      name: "tasks:detail.editor.attachFile",
+    });
+    expect(attachButton).toBeDisabled();
+
+    const triggerAttach = vi.fn();
+    act(() => {
+      descriptionEditorProps?.onAttachActionChange?.(triggerAttach);
+    });
+
+    expect(attachButton).not.toBeDisabled();
+    fireEvent.click(attachButton);
+    expect(triggerAttach).toHaveBeenCalledOnce();
   });
 
   it("closing after an upload creates no published task or deletion side effect", async () => {

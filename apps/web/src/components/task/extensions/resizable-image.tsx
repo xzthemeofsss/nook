@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Trash2 } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 
@@ -19,9 +19,27 @@ const MIN_WIDTH = 80;
 const RESIZE_STEP = 16;
 
 const SIZE_PRESETS = [
-  { key: "small", label: "tasks:detail.editor.image.small", fraction: 0.25 },
-  { key: "medium", label: "tasks:detail.editor.image.medium", fraction: 0.5 },
-  { key: "large", label: "tasks:detail.editor.image.large", fraction: 1 },
+  {
+    key: "small",
+    label: "tasks:detail.editor.image.small",
+    shortLabel: "tasks:detail.editor.image.smallShort",
+    shortDefault: "S",
+    fraction: 0.25,
+  },
+  {
+    key: "medium",
+    label: "tasks:detail.editor.image.medium",
+    shortLabel: "tasks:detail.editor.image.mediumShort",
+    shortDefault: "M",
+    fraction: 0.5,
+  },
+  {
+    key: "large",
+    label: "tasks:detail.editor.image.large",
+    shortLabel: "tasks:detail.editor.image.largeShort",
+    shortDefault: "L",
+    fraction: 1,
+  },
 ] as const;
 
 function ResizableImageNodeView({
@@ -131,19 +149,23 @@ function ResizableImageNodeView({
             <button
               key={preset.key}
               type="button"
+              aria-label={t(preset.label)}
+              title={t(preset.label)}
               onClick={() =>
                 updateAttributes({ width: clamp(maxWidth() * preset.fraction) })
               }
             >
-              {t(preset.label)}
+              {t(preset.shortLabel, { defaultValue: preset.shortDefault })}
             </button>
           ))}
           <button
             type="button"
             disabled={!width}
+            aria-label={t("tasks:detail.editor.image.reset")}
+            title={t("tasks:detail.editor.image.reset")}
             onClick={() => updateAttributes({ width: null })}
           >
-            {t("tasks:detail.editor.image.reset")}
+            <RotateCcw className="size-3" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -152,7 +174,7 @@ function ResizableImageNodeView({
             title={t("tasks:detail.editor.image.delete")}
             onClick={() => deleteNode()}
           >
-            <Trash2 className="size-3" />
+            <X className="size-3" aria-hidden="true" />
           </button>
         </span>
       )}

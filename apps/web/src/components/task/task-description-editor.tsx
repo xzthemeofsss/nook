@@ -12,6 +12,9 @@ type TaskDescriptionEditorProps = {
   uploadAsset?: (
     file: File,
   ) => Promise<Awaited<ReturnType<typeof uploadTaskImage>>>;
+  attachmentLayout?: "inline" | "strip";
+  showQuickAttachButton?: boolean;
+  onAttachActionChange?: (attach: (() => void) | null) => void;
 };
 
 export default function TaskDescriptionEditor({
@@ -22,6 +25,9 @@ export default function TaskDescriptionEditor({
   projectId,
   ensureTaskId,
   uploadAsset,
+  attachmentLayout,
+  showQuickAttachButton,
+  onAttachActionChange,
 }: TaskDescriptionEditorProps) {
   const { t } = useTranslation();
 
@@ -34,6 +40,9 @@ export default function TaskDescriptionEditor({
       projectId={projectId}
       ensureTaskId={ensureTaskId}
       uploadAsset={uploadAsset}
+      attachmentLayout={attachmentLayout}
+      showQuickAttachButton={showQuickAttachButton}
+      onAttachActionChange={onAttachActionChange}
       uploadSurface="description"
       className="[&_.kaneo-comment-editor-content_.ProseMirror]:min-h-[11rem] [&_.kaneo-comment-editor-content_.ProseMirror]:max-h-none [&_.kaneo-comment-editor-content_.ProseMirror]:overflow-visible [&_.kaneo-comment-editor-content_.ProseMirror]:px-0 [&_.kaneo-comment-editor-content_.ProseMirror]:pt-1 [&_.kaneo-comment-editor-content_.ProseMirror]:pb-2"
     />

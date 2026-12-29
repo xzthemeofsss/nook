@@ -5,6 +5,7 @@ import {
   CircleAlert,
   Check,
   FolderKanban,
+  Paperclip,
   Plus,
   Search,
   Tag,
@@ -358,7 +359,15 @@ function CreateTaskModalContent({
   const [isPreparingDraft, setIsPreparingDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editorVersion, setEditorVersion] = useState(0);
+  const [attachAction, setAttachAction] = useState<(() => void) | null>(null);
   const didSubmitRef = useRef(false);
+
+  const handleAttachActionChange = useCallback(
+    (nextAttachAction: (() => void) | null) => {
+      setAttachAction(() => nextAttachAction);
+    },
+    [],
+  );
 
   const { mutateAsync: createTask } = useCreateTask();
 
@@ -884,6 +893,9 @@ function CreateTaskModalContent({
                 )}
                 projectId={resolvedProjectId || undefined}
                 uploadAsset={stageAsset}
+                attachmentLayout="strip"
+                showQuickAttachButton={false}
+                onAttachActionChange={handleAttachActionChange}
               />
             </div>
 
@@ -1365,60 +1377,75 @@ function CreateTaskModalContent({
               {t("common:modals.createTask.statusChangedError")}
             </p>
           )}
-          <DialogFooter className="flex-shrink-0 items-center justify-end gap-2 border-t border-border/75 bg-popover px-4 py-2.5">
-            {showMissingRequired && missingRequired.length > 0 && (
-              <p
-                role="alert"
-                className="mr-auto flex items-center gap-1.5 text-destructive-foreground text-xs"
+          <DialogFooter className="flex-shrink-0 flex-row items-center justify-between sm:justify-between gap-2 border-t border-border/75 bg-popover px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => attachAction?.()}
+                disabled={!attachAction || isSubmitting}
+                aria-label={t("tasks:detail.editor.attachFile")}
+                className="rounded-full text-muted-foreground hover:text-foreground"
               >
-                <CircleAlert aria-hidden="true" className="size-3.5" />
-                {t("tasks:customFields.missingRequired", {
-                  count: missingRequired.length,
-                })}
-              </p>
-            )}
-            <div className="flex items-center gap-2 pe-1">
-              <Switch
-                id={createMoreId}
-                checked={createMore}
-                onCheckedChange={setCreateMore}
-              />
-              <label
-                htmlFor={createMoreId}
-                className="cursor-pointer text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {t("common:modals.createTask.createMore")}
-              </label>
+                <Paperclip className="size-3.5" />
+              </Button>
+              {showMissingRequired && missingRequired.length > 0 && (
+                <p
+                  role="alert"
+                  className="flex items-center gap-1.5 text-destructive-foreground text-xs"
+                >
+                  <CircleAlert aria-hidden="true" className="size-3.5" />
+                  {t("tasks:customFields.missingRequired", {
+                    count: missingRequired.length,
+                  })}
+                </p>
+              )}
             </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 pe-1">
+                <Switch
+                  id={createMoreId}
+                  checked={createMore}
+                  onCheckedChange={setCreateMore}
+                />
+                <label
+                  htmlFor={createMoreId}
+                  className="cursor-pointer text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {t("common:modals.createTask.createMore")}
+                </label>
+              </div>
 
-            <Button
-              type="button"
-              onClick={() => handleOpenChange(false)}
-              variant="ghost"
-              size="sm"
-              className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t("common:actions.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                !title.trim() ||
-                !resolvedProjectId ||
-                assigneeUnconfirmed ||
-                isSubmitting ||
-                awaitingColumns ||
-                requiresStatusSelection ||
-                isPreparingDraft
-              }
-              aria-busy={isPreparingDraft || isSubmitting}
-              size="sm"
-              className="h-7 rounded-full px-3.5 text-xs font-medium disabled:opacity-50"
-            >
-              {isPreparingDraft
-                ? t("activity:comment.editor.uploadingFile")
-                : t("common:modals.createTask.createButton")}
-            </Button>
+              <Button
+                type="button"
+                onClick={() => handleOpenChange(false)}
+                variant="ghost"
+                size="sm"
+                className="h-7 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
+              >
+                {t("common:actions.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                disabled={
+                  !title.trim() ||
+                  !resolvedProjectId ||
+                  assigneeUnconfirmed ||
+                  isSubmitting ||
+                  awaitingColumns ||
+                  requiresStatusSelection ||
+                  isPreparingDraft
+                }
+                aria-busy={isPreparingDraft || isSubmitting}
+                size="sm"
+                className="h-7 rounded-full px-3.5 text-xs font-medium disabled:opacity-50"
+              >
+                {isPreparingDraft
+                  ? t("activity:comment.editor.uploadingFile")
+                  : t("common:modals.createTask.createButton")}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>
