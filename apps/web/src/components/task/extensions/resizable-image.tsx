@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 
@@ -27,6 +28,7 @@ function ResizableImageNodeView({
   editor,
   node,
   updateAttributes,
+  deleteNode,
 }: NodeViewProps) {
   const { t } = useTranslation();
   const imageRef = useRef<HTMLImageElement>(null);
@@ -119,9 +121,11 @@ function ResizableImageNodeView({
       />
 
       {isEditable && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- prevents control clicks from bubbling to the image preview handler
         <span
           className="kaneo-resizable-image-controls"
           contentEditable={false}
+          onClick={(event) => event.stopPropagation()}
         >
           {SIZE_PRESETS.map((preset) => (
             <button
@@ -141,6 +145,15 @@ function ResizableImageNodeView({
           >
             {t("tasks:detail.editor.image.reset")}
           </button>
+          <button
+            type="button"
+            data-action="delete"
+            aria-label={t("tasks:detail.editor.image.delete")}
+            title={t("tasks:detail.editor.image.delete")}
+            onClick={() => deleteNode()}
+          >
+            <Trash2 className="size-3" />
+          </button>
         </span>
       )}
 
@@ -152,6 +165,7 @@ function ResizableImageNodeView({
             "kaneo-resizable-image-handle",
             isResizing && "kaneo-resizable-image-handle-active",
           )}
+          onClick={(event) => event.stopPropagation()}
           onPointerDown={handleResizeStart}
           onKeyDown={handleResizeKeyDown}
         />

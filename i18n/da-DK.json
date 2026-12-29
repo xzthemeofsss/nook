@@ -3507,7 +3507,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid-diagrammet kunne ikke vises"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "Importeret fra {{source}}",
 			"importedBy": "Importeret af {{name}}",
@@ -3601,7 +3603,8 @@
 						"blockquote": "Citat",
 						"code-block": "Kodeblok",
 						"table": "Tabel",
-						"file": "Fil"
+						"file": "Fil",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3666,7 +3669,8 @@
 					"medium": "Mellem",
 					"reset": "Nulstil størrelse",
 					"resizeHandle": "Tilpas billedets størrelse",
-					"small": "Lille"
+					"small": "Lille",
+					"delete": "Delete image"
 				},
 				"saved": "Gemt",
 				"saving": "Gemmer…",

@@ -3445,6 +3445,7 @@
 				"slashQuote": "引用",
 				"slashCodeBlock": "代码块",
 				"slashTable": "表格",
+				"slashImage": "图片",
 				"slashFile": "文件",
 				"searchParagraph": "文本 段落 普通",
 				"searchHeading": "标题 heading h2",
@@ -3454,6 +3455,7 @@
 				"searchQuote": "引用 块引用",
 				"searchCodeBlock": "代码 片段",
 				"searchTable": "表格 网格",
+				"searchImage": "图片 照片 截图 上传 image photo",
 				"searchFile": "文件 附件 图片 照片 图片 上传",
 				"embedErrorInvalidUrl": "请输入有效的 URL",
 				"embedErrorYoutubeOnly": "只能嵌入 YouTube 链接。",
@@ -3614,6 +3616,7 @@
 						"blockquote": "引用",
 						"code-block": "代码块",
 						"table": "表格",
+						"image": "图片",
 						"file": "文件"
 					}
 				},
@@ -3675,6 +3678,7 @@
 					"renderFailed": "Mermaid 图渲染失败"
 				},
 				"image": {
+					"delete": "删除图片",
 					"large": "大",
 					"medium": "中",
 					"reset": "恢复原始大小",

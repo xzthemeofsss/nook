@@ -7,16 +7,35 @@ import {
 } from "@/lib/editor-url-utils";
 import { pasteMarkdown } from "@/lib/paste-markdown";
 
+export function extractClipboardFiles(
+  clipboardData: DataTransfer | null,
+): File[] {
+  if (!clipboardData) return [];
+
+  const directFiles = Array.from(clipboardData.files ?? []);
+  if (directFiles.length > 0) return directFiles;
+
+  const itemFiles: File[] = [];
+  for (const item of Array.from(clipboardData.items ?? [])) {
+    if (item.kind !== "file") continue;
+    const file = item.getAsFile();
+    if (file) itemFiles.push(file);
+  }
+  return itemFiles;
+}
+
 export function pasteEditorContent(
   view: EditorView,
   event: ClipboardEvent,
   upload: (file: File) => void,
   offerEmbed: (url: string, from: number) => void,
 ): boolean {
-  const file = event.clipboardData?.files[0];
-  if (file) {
+  const files = extractClipboardFiles(event.clipboardData);
+  if (files.length > 0) {
     event.preventDefault();
-    upload(file);
+    for (const file of files) {
+      upload(file);
+    }
     return true;
   }
 

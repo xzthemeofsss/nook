@@ -3505,7 +3505,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid डायग्राम प्रस्तुत नहीं किया जा सका"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
@@ -3614,7 +3616,8 @@
 						"blockquote": "उद्धरण",
 						"code-block": "कोड ब्लॉक",
 						"table": "तालिका",
-						"file": "फ़ाइल"
+						"file": "फ़ाइल",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3679,7 +3682,8 @@
 					"medium": "Medium",
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
-					"small": "Small"
+					"small": "Small",
+					"delete": "Delete image"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",

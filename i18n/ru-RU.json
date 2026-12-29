@@ -3619,7 +3619,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "Не удалось отобразить диаграмму Mermaid"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "Импортировано из {{source}}",
 			"importedBy": "Импортировано пользователем {{name}}",
@@ -3730,7 +3732,8 @@
 						"blockquote": "Цитата",
 						"code-block": "Блок кода",
 						"table": "Таблица",
-						"file": "Файл"
+						"file": "Файл",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3795,7 +3798,8 @@
 					"medium": "Средний",
 					"reset": "Сбросить размер",
 					"resizeHandle": "Изменить размер изображения",
-					"small": "Маленький"
+					"small": "Маленький",
+					"delete": "Delete image"
 				},
 				"saved": "Сохранено",
 				"saving": "Сохранение…",

@@ -3451,7 +3451,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "無法繪製 Mermaid 圖表"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "匯入自 {{source}}",
 			"importedBy": "由 {{name}} 匯入",
@@ -3560,7 +3562,8 @@
 						"blockquote": "引用",
 						"code-block": "程式碼區塊",
 						"table": "表格",
-						"file": "檔案"
+						"file": "檔案",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3625,7 +3628,8 @@
 					"medium": "中",
 					"reset": "重設大小",
 					"resizeHandle": "調整圖片大小",
-					"small": "小"
+					"small": "小",
+					"delete": "Delete image"
 				},
 				"saved": "已儲存",
 				"saving": "儲存中…",

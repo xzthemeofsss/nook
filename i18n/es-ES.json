@@ -3559,7 +3559,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "No se pudo renderizar el diagrama de Mermaid"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "Importado desde {{source}}",
 			"importedBy": "Importado por {{name}}",
@@ -3668,7 +3670,8 @@
 						"blockquote": "Cita",
 						"code-block": "Bloque de código",
 						"table": "Tabla",
-						"file": "Fichero"
+						"file": "Fichero",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3733,7 +3736,8 @@
 					"medium": "Mediana",
 					"reset": "Restablecer tamaño",
 					"resizeHandle": "Cambiar el tamaño de la imagen",
-					"small": "Pequeña"
+					"small": "Pequeña",
+					"delete": "Delete image"
 				},
 				"saved": "Guardado",
 				"saving": "Guardando…",

@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -39,6 +46,9 @@ it("updates resize controls when editing permission changes without replacing th
   expect(
     screen.queryByRole("button", { name: "tasks:detail.editor.image.small" }),
   ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "tasks:detail.editor.image.delete" }),
+  ).toBeNull();
   expect(screen.getByRole("img", { name: "Diagram" })).toHaveAttribute(
     "width",
     "320",
@@ -51,4 +61,46 @@ it("updates resize controls when editing permission changes without replacing th
   expect(
     screen.getByRole("button", { name: "tasks:detail.editor.image.small" }),
   ).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "tasks:detail.editor.image.delete" }),
+  ).toBeTruthy();
+});
+
+it("deletes the image node with the delete button and stops click propagation on controls", async () => {
+  const instance = new Editor({
+    extensions: [StarterKit, ResizableImage],
+    content:
+      '<img src="https://example.com/image.png" alt="Diagram" width="320">',
+  });
+  editor = instance;
+  const parentClick = vi.fn();
+  instance.view.dom.addEventListener("click", parentClick);
+  render(<EditorContent editor={instance} />);
+
+  try {
+    const smallButton = await screen.findByRole("button", {
+      name: "tasks:detail.editor.image.small",
+    });
+    fireEvent.click(smallButton);
+    expect(parentClick).not.toHaveBeenCalled();
+
+    const resizeHandle = screen.getByRole("button", {
+      name: "tasks:detail.editor.image.resizeHandle",
+    });
+    fireEvent.click(resizeHandle);
+    expect(parentClick).not.toHaveBeenCalled();
+
+    const deleteButton = screen.getByRole("button", {
+      name: "tasks:detail.editor.image.delete",
+    });
+    fireEvent.click(deleteButton);
+    expect(parentClick).not.toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(screen.queryByRole("img", { name: "Diagram" })).toBeNull(),
+    );
+    expect(instance.getHTML()).not.toContain("https://example.com/image.png");
+  } finally {
+    instance.view.dom.removeEventListener("click", parentClick);
+  }
 });

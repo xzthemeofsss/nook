@@ -3451,7 +3451,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid 다이어그램을 렌더링할 수 없습니다"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
@@ -3560,7 +3562,8 @@
 						"blockquote": "인용",
 						"code-block": "코드 블록",
 						"table": "표",
-						"file": "파일"
+						"file": "파일",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3625,7 +3628,8 @@
 					"medium": "Medium",
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
-					"small": "Small"
+					"small": "Small",
+					"delete": "Delete image"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",

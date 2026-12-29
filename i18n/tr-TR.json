@@ -3505,7 +3505,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid diyagramı oluşturulamadı"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "{{source}} üzerinden içe aktarıldı",
 			"importedBy": "{{name}} tarafından içe aktarıldı",
@@ -3614,7 +3616,8 @@
 						"blockquote": "Alıntı",
 						"code-block": "Kod bloğu",
 						"table": "Tablo",
-						"file": "Dosya"
+						"file": "Dosya",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3679,7 +3682,8 @@
 					"medium": "Orta",
 					"reset": "Boyutu sıfırla",
 					"resizeHandle": "Görseli yeniden boyutlandır",
-					"small": "Küçük"
+					"small": "Küçük",
+					"delete": "Delete image"
 				},
 				"saved": "Kaydedildi",
 				"saving": "Kaydediliyor…",

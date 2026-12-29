@@ -9,12 +9,22 @@ import { BubbleLinkEditor } from "@/components/editor/bubble-link-editor";
 import { selectionStartAnchor } from "@/components/editor/selection-start-anchor";
 import { TableToolbar } from "@/components/editor/table-toolbar";
 import { createEditorExtensions } from "@/components/editor/extensions";
-import { insertUploadedAsset as insertEditorAsset } from "@/components/editor/insert-uploaded-asset";
+import {
+  insertUploadedAsset as insertEditorAsset,
+  type InsertUploadedAssetOptions,
+} from "@/components/editor/insert-uploaded-asset";
+import {
+  addUploadPlaceholder,
+  createUploadPlaceholderId,
+  createUploadPreviewUrl,
+  findUploadPlaceholderPos,
+  removeUploadPlaceholder,
+} from "@/components/editor/upload-placeholder";
 import { useEditorHighlighter } from "@/components/editor/use-editor-highlighter";
 import { useSlashMenuFlip } from "@/components/editor/use-slash-menu-flip";
 import { useMentionExtensions } from "@/components/editor/use-mention-extensions";
+import { ResizableImage } from "@/components/task/extensions/resizable-image";
 import type { Editor } from "@tiptap/core";
-import Image from "@tiptap/extension-image";
 import { TextSelection } from "@tiptap/pm/state";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -167,11 +177,17 @@ export default function CommentEditor({
   const hasHydratedRef = useRef(false);
   const latestValueRef = useRef(normalizeCommentMarkdown(value || ""));
   const lastEditorRef = useRef<Editor | null>(null);
+  const activeObjectUrlsRef = useRef<Set<string>>(new Set());
   const isMountedRef = useRef(false);
   useEffect(() => {
     isMountedRef.current = true;
+    const objectUrls = activeObjectUrlsRef.current;
     return () => {
       isMountedRef.current = false;
+      for (const url of objectUrls) {
+        URL.revokeObjectURL(url);
+      }
+      objectUrls.clear();
     };
   }, []);
   const taskIdRef = useRef(taskId);
@@ -259,13 +275,13 @@ export default function CommentEditor({
     (
       editor: Editor,
       asset: Awaited<ReturnType<typeof uploadTaskImage>>,
-      range?: SlashRange,
+      options?: InsertUploadedAssetOptions,
     ) => {
       insertEditorAsset(
         editor,
         asset,
         t("activity:comment.editor.failedToUploadFile"),
-        range,
+        options,
       );
     },
     [t],
@@ -275,20 +291,64 @@ export default function CommentEditor({
     async (file: File, targetEditor?: Editor | null, range?: SlashRange) => {
       const activeEditor = targetEditor || lastEditorRef.current;
       const initialTaskId = taskIdRef.current;
-      const resolvedTaskId =
-        initialTaskId ?? (await ensureTaskIdRef.current?.());
 
-      if (!activeEditor || (!resolvedTaskId && !uploadAssetRef.current)) {
+      if (
+        !activeEditor ||
+        (!initialTaskId && !ensureTaskIdRef.current && !uploadAssetRef.current)
+      ) {
         toast.error(t("activity:comment.editor.uploadsOnlyOnSavedTasks"));
         return;
       }
 
-      setUploadStatus("");
-      const loadingToast = toast.loading(
-        t("activity:comment.editor.uploadingFile"),
-      );
+      const placeholderId = createUploadPlaceholderId();
+      const previewUrl = createUploadPreviewUrl(file);
+      if (previewUrl) {
+        activeObjectUrlsRef.current.add(previewUrl);
+      }
+      const releasePreviewUrl = () => {
+        if (!previewUrl) return;
+        if (activeObjectUrlsRef.current.delete(previewUrl)) {
+          URL.revokeObjectURL(previewUrl);
+        }
+      };
+      const clearPlaceholder = (target: Editor | null) => {
+        if (!target || target.isDestroyed) return;
+        if (findUploadPlaceholderPos(target.state, placeholderId) !== null) {
+          removeUploadPlaceholder(target, placeholderId);
+        }
+      };
+
+      if (!activeEditor.isDestroyed) {
+        const pos = range ? range.from : activeEditor.state.selection.to;
+        addUploadPlaceholder(activeEditor, {
+          id: placeholderId,
+          pos,
+          filename: file.name || "file",
+          previewUrl,
+        });
+      }
+
+      let loadingToast: ReturnType<typeof toast.loading> | undefined;
+      let loadingToastStarted = false;
 
       try {
+        const resolvedTaskId =
+          initialTaskId ?? (await ensureTaskIdRef.current?.());
+
+        if (!resolvedTaskId && !uploadAssetRef.current) {
+          clearPlaceholder(
+            !activeEditor.isDestroyed ? activeEditor : lastEditorRef.current,
+          );
+          toast.error(t("activity:comment.editor.uploadsOnlyOnSavedTasks"));
+          return;
+        }
+
+        setUploadStatus("");
+        loadingToastStarted = true;
+        loadingToast = toast.loading(
+          t("activity:comment.editor.uploadingFile"),
+        );
+
         const uploadedAsset = uploadAssetRef.current
           ? await uploadAssetRef.current(file)
           : await uploadTaskImage({
@@ -308,16 +368,28 @@ export default function CommentEditor({
               taskIdRef.current !== resolvedTaskId
             : taskIdRef.current !== initialTaskId;
         if (!isMountedRef.current || taskChanged) {
-          toast.dismiss(loadingToast);
+          clearPlaceholder(currentEditor);
+          if (loadingToastStarted) toast.dismiss(loadingToast);
           return;
         }
         if (!currentEditor || currentEditor.isDestroyed) {
           throw new Error(t("activity:comment.editor.failedToUploadFile"));
         }
 
+        const placeholderPos = findUploadPlaceholderPos(
+          currentEditor.state,
+          placeholderId,
+        );
+        if (placeholderPos !== null) {
+          removeUploadPlaceholder(currentEditor, placeholderId);
+        }
+
         // Only report success when the image actually landed in the document;
         // insertUploadedAsset throws otherwise and the catch below reports it.
-        insertUploadedAsset(currentEditor, uploadedAsset, range);
+        insertUploadedAsset(currentEditor, uploadedAsset, {
+          range,
+          pos: placeholderPos ?? undefined,
+        });
 
         toast.dismiss(loadingToast);
         const message =
@@ -329,12 +401,18 @@ export default function CommentEditor({
           `${current} ${message} ${file.name}`.trimStart(),
         );
       } catch (error) {
-        toast.dismiss(loadingToast);
+        const editorToClean = !activeEditor.isDestroyed
+          ? activeEditor
+          : lastEditorRef.current;
+        clearPlaceholder(editorToClean);
+        if (loadingToastStarted) toast.dismiss(loadingToast);
         toast.error(
           error instanceof Error
             ? error.message
             : t("activity:comment.editor.failedToUploadFile"),
         );
+      } finally {
+        releasePreviewUrl();
       }
     },
     [insertUploadedAsset, t],
@@ -343,11 +421,14 @@ export default function CommentEditor({
   const canUploadFiles = Boolean(taskId || ensureTaskId || uploadAsset);
 
   const openImagePicker = useCallback(
-    (activeEditor?: Editor | null, range?: SlashRange) => {
+    (activeEditor?: Editor | null, range?: SlashRange, accept = "") => {
       pendingImageInsertRef.current = activeEditor
         ? { editor: activeEditor, range }
         : null;
-      imageInputRef.current?.click();
+      if (imageInputRef.current) {
+        imageInputRef.current.accept = accept;
+        imageInputRef.current.click();
+      }
     },
     [],
   );
@@ -482,13 +563,23 @@ export default function CommentEditor({
         run: richTextCommands.find((command) => command.id === "table")!.run,
       },
       {
+        id: "image",
+        label: t("activity:comment.editor.slashImage"),
+        group: "insert",
+        search: t("activity:comment.editor.searchImage"),
+        run: (activeEditor, range) => {
+          activeEditor.chain().focus().deleteRange(range).run();
+          openImagePicker(activeEditor, undefined, "image/*");
+        },
+      },
+      {
         id: "file",
         label: t("activity:comment.editor.slashFile"),
         group: "insert",
         search: t("activity:comment.editor.searchFile"),
         run: (activeEditor, range) => {
           activeEditor.chain().focus().deleteRange(range).run();
-          openImagePicker(activeEditor);
+          openImagePicker(activeEditor, undefined, "");
         },
       },
     ],
@@ -521,7 +612,7 @@ export default function CommentEditor({
         placeholder: resolvedPlaceholder,
         highlighter: () => shikiHighlighterRef.current,
         resolveLanguage: toShikiLanguage,
-        image: Image,
+        image: ResizableImage,
         mermaidErrorKey: "activity:comment.editor.mermaid.renderFailed",
         extra: mentionExtensions,
       }),
@@ -1302,20 +1393,24 @@ export default function CommentEditor({
         <input
           ref={imageInputRef}
           type="file"
+          multiple
           className="sr-only"
           onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
+            const files = Array.from(event.target.files ?? []);
+            event.target.value = "";
+            if (files.length === 0) return;
 
             const pendingInsert = pendingImageInsertRef.current;
             pendingImageInsertRef.current = null;
-            void handleAssetFileUpload(
-              file,
-              pendingInsert?.editor,
-              pendingInsert?.range,
-            );
-
-            event.target.value = "";
+            void (async () => {
+              for (const [index, file] of files.entries()) {
+                await handleAssetFileUpload(
+                  file,
+                  pendingInsert?.editor,
+                  index === 0 ? pendingInsert?.range : undefined,
+                );
+              }
+            })();
           }}
         />
       )}

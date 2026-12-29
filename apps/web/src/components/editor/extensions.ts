@@ -9,6 +9,7 @@ import { ShikiCodeBlock } from "@/components/task/extensions/shiki-code-block";
 import { TaskItemWithCheckbox } from "@/components/task/extensions/task-item-with-checkbox";
 import { EditorKeymap } from "./editor-keymap";
 import { detectCodeLanguage } from "./detect-code-language";
+import { UploadPlaceholder } from "./upload-placeholder";
 
 export function createEditorExtensions({
   placeholder,
@@ -39,6 +40,7 @@ export function createEditorExtensions({
       mermaidErrorKey
         ? MermaidBlock.configure({ errorKey: mermaidErrorKey })
         : MermaidBlock,
+      UploadPlaceholder,
     ],
     extra,
     nodes: {

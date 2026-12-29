@@ -955,11 +955,13 @@ input:-webkit-autofill:active {
     background: color-mix(in srgb, var(--accent) 22%, transparent);
     object-fit: contain;
     overflow: hidden;
+    cursor: zoom-in;
   }
 
   .kaneo-create-task-modal .kaneo-comment-editor-prose img.kaneo-editor-image {
+    width: auto;
+    max-width: 100%;
     max-height: min(50vh, 28rem);
-    width: 100%;
   }
 
   .kaneo-resizable-image {
@@ -985,13 +987,17 @@ input:-webkit-autofill:active {
     position: absolute;
     top: 1.25rem;
     left: 0.5rem;
+    z-index: 2;
     display: flex;
+    align-items: center;
     gap: 0.25rem;
+    width: max-content;
     padding: 0.25rem;
     border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
     border-radius: calc(var(--radius) - 2px);
     background: var(--popover);
     box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 12%, transparent);
+    white-space: nowrap;
     opacity: 0;
     pointer-events: none;
     transition: opacity 120ms ease;
@@ -1021,6 +1027,97 @@ input:-webkit-autofill:active {
   .kaneo-resizable-image-controls button:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+
+  .kaneo-resizable-image-controls button[data-action="delete"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.125rem 0.25rem;
+    color: var(--muted-foreground);
+  }
+
+  .kaneo-resizable-image-controls
+    button[data-action="delete"]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--destructive) 14%, transparent);
+    color: var(--destructive);
+  }
+
+  @keyframes kaneo-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .kaneo-upload-placeholder {
+    display: inline-flex;
+    align-items: center;
+    max-width: min(100%, 44rem);
+    margin: 0.5rem 0;
+    user-select: none;
+  }
+
+  .kaneo-upload-placeholder.is-image {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+    border-radius: calc(var(--radius) - 2px);
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .kaneo-upload-placeholder-preview {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 18rem;
+    object-fit: contain;
+    opacity: 0.62;
+  }
+
+  .kaneo-upload-placeholder-badge {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: calc(100% - 1rem);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--popover) 92%, transparent);
+    color: var(--foreground);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+
+  .kaneo-upload-placeholder.is-file {
+    gap: 0.45rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+    border-radius: calc(var(--radius) - 2px);
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+    line-height: 1.2rem;
+  }
+
+  .kaneo-upload-placeholder-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kaneo-upload-placeholder-spinner {
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1.5px solid
+      color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+    border-top-color: var(--foreground);
+    border-radius: 9999px;
+    animation: kaneo-spin 0.75s linear infinite;
   }
 
   .kaneo-resizable-image-handle {
@@ -1403,18 +1500,28 @@ input:-webkit-autofill:active {
   .kaneo-editor-drop-indicator {
     pointer-events: none;
     position: absolute;
-    left: 0.75rem;
-    right: 0.75rem;
-    top: 0.75rem;
-    height: 2px;
+    inset: 0.25rem;
     z-index: 85;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--ring) 78%, var(--primary));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--background) 88%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed color-mix(in srgb, var(--ring) 65%, var(--border));
+    border-radius: calc(var(--radius) - 1px);
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
   .kaneo-editor-drop-indicator span {
-    display: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: 9999px;
+    background: var(--popover);
+    color: var(--foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.1rem;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--foreground) 12%, transparent);
   }
 
   .kaneo-comment-editor-shell-readonly {

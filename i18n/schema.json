@@ -14090,6 +14090,9 @@
 								"slashTable": {
 									"type": "string"
 								},
+								"slashImage": {
+									"type": "string"
+								},
 								"slashFile": {
 									"type": "string"
 								},
@@ -14115,6 +14118,9 @@
 									"type": "string"
 								},
 								"searchTable": {
+									"type": "string"
+								},
+								"searchImage": {
 									"type": "string"
 								},
 								"searchFile": {
@@ -14324,6 +14330,7 @@
 								"slashQuote",
 								"slashCodeBlock",
 								"slashTable",
+								"slashImage",
 								"slashFile",
 								"searchParagraph",
 								"searchHeading",
@@ -14333,6 +14340,7 @@
 								"searchQuote",
 								"searchCodeBlock",
 								"searchTable",
+								"searchImage",
 								"searchFile",
 								"embedErrorInvalidUrl",
 								"embedErrorYoutubeOnly",
@@ -14704,6 +14712,9 @@
 												"table": {
 													"type": "string"
 												},
+												"image": {
+													"type": "string"
+												},
 												"file": {
 													"type": "string"
 												}
@@ -14717,6 +14728,7 @@
 												"blockquote",
 												"code-block",
 												"table",
+												"image",
 												"file"
 											]
 										}
@@ -14949,6 +14961,9 @@
 									"type": "object",
 									"additionalProperties": false,
 									"properties": {
+										"delete": {
+											"type": "string"
+										},
 										"large": {
 											"type": "string"
 										},
@@ -14966,6 +14981,7 @@
 										}
 									},
 									"required": [
+										"delete",
 										"large",
 										"medium",
 										"reset",

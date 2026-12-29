@@ -3451,7 +3451,9 @@
 				},
 				"mermaid": {
 					"renderFailed": "Mermaid ダイアグラムを描画できませんでした"
-				}
+				},
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
@@ -3560,7 +3562,8 @@
 						"blockquote": "引用",
 						"code-block": "コードブロック",
 						"table": "表",
-						"file": "ファイル"
+						"file": "ファイル",
+						"image": "Image"
 					}
 				},
 				"languages": {
@@ -3625,7 +3628,8 @@
 					"medium": "Medium",
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
-					"small": "Small"
+					"small": "Small",
+					"delete": "Delete image"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",

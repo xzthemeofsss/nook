@@ -10,7 +10,17 @@ import { BubbleLinkEditor } from "@/components/editor/bubble-link-editor";
 import { selectionStartAnchor } from "@/components/editor/selection-start-anchor";
 import { TableToolbar } from "@/components/editor/table-toolbar";
 import { createEditorExtensions } from "@/components/editor/extensions";
-import { insertUploadedAsset as insertEditorAsset } from "@/components/editor/insert-uploaded-asset";
+import {
+  insertUploadedAsset as insertEditorAsset,
+  type InsertUploadedAssetOptions,
+} from "@/components/editor/insert-uploaded-asset";
+import {
+  addUploadPlaceholder,
+  createUploadPlaceholderId,
+  createUploadPreviewUrl,
+  findUploadPlaceholderPos,
+  removeUploadPlaceholder,
+} from "@/components/editor/upload-placeholder";
 import { useEditorHighlighter } from "@/components/editor/use-editor-highlighter";
 import { useMentionExtensions } from "@/components/editor/use-mention-extensions";
 import type { Editor } from "@tiptap/core";
@@ -203,11 +213,17 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   const updateTaskRef = useRef(updateTaskDescription);
   const activeTaskIdRef = useRef<string | null>(null);
   const lastEditorRef = useRef<Editor | null>(null);
+  const activeObjectUrlsRef = useRef<Set<string>>(new Set());
   const isMountedRef = useRef(false);
   useEffect(() => {
     isMountedRef.current = true;
+    const objectUrls = activeObjectUrlsRef.current;
     return () => {
       isMountedRef.current = false;
+      for (const url of objectUrls) {
+        URL.revokeObjectURL(url);
+      }
+      objectUrls.clear();
     };
   }, []);
   const pendingImageInsertRef = useRef<{
@@ -284,13 +300,13 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
     (
       editor: Editor,
       asset: Awaited<ReturnType<typeof uploadTaskImage>>,
-      range?: SlashRange,
+      options?: InsertUploadedAssetOptions,
     ) => {
       insertEditorAsset(
         editor,
         asset,
         t("tasks:detail.editor.upload.failed"),
-        range,
+        options,
       );
     },
     [t],
@@ -307,6 +323,34 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       }
 
       const uploadTaskId = taskIdRef.current;
+      const placeholderId = createUploadPlaceholderId();
+      const previewUrl = createUploadPreviewUrl(file);
+      if (previewUrl) {
+        activeObjectUrlsRef.current.add(previewUrl);
+      }
+      const releasePreviewUrl = () => {
+        if (!previewUrl) return;
+        if (activeObjectUrlsRef.current.delete(previewUrl)) {
+          URL.revokeObjectURL(previewUrl);
+        }
+      };
+      const clearPlaceholder = (target: Editor | null) => {
+        if (!target || target.isDestroyed) return;
+        if (findUploadPlaceholderPos(target.state, placeholderId) !== null) {
+          removeUploadPlaceholder(target, placeholderId);
+        }
+      };
+
+      if (!activeEditor.isDestroyed) {
+        const pos = range ? range.from : activeEditor.state.selection.to;
+        addUploadPlaceholder(activeEditor, {
+          id: placeholderId,
+          pos,
+          filename: file.name || "file",
+          previewUrl,
+        });
+      }
+
       const loadingToast = toast.loading(
         t("tasks:detail.editor.upload.loading"),
       );
@@ -324,6 +368,7 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
           ? activeEditor
           : lastEditorRef.current;
         if (!isMountedRef.current || taskIdRef.current !== uploadTaskId) {
+          clearPlaceholder(currentEditor);
           toast.dismiss(loadingToast);
           return;
         }
@@ -331,9 +376,20 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
           throw new Error(t("tasks:detail.editor.upload.failed"));
         }
 
+        const placeholderPos = findUploadPlaceholderPos(
+          currentEditor.state,
+          placeholderId,
+        );
+        if (placeholderPos !== null) {
+          removeUploadPlaceholder(currentEditor, placeholderId);
+        }
+
         // insertUploadedAsset throws on failure and the catch below reports
         // it, so reaching the toast means the image is in the document.
-        insertUploadedAsset(currentEditor, uploadedAsset, range);
+        insertUploadedAsset(currentEditor, uploadedAsset, {
+          range,
+          pos: placeholderPos ?? undefined,
+        });
 
         toast.dismiss(loadingToast);
         toast.success(
@@ -343,24 +399,33 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
           { icon: ImageUpIcon },
         );
       } catch (error) {
+        const editorToClean = !activeEditor.isDestroyed
+          ? activeEditor
+          : lastEditorRef.current;
+        clearPlaceholder(editorToClean);
         toast.dismiss(loadingToast);
         toast.error(
           error instanceof Error
             ? error.message
             : t("tasks:detail.editor.upload.failed"),
         );
+      } finally {
+        releasePreviewUrl();
       }
     },
     [insertUploadedAsset, t],
   );
 
   const openImagePicker = useCallback(
-    (activeEditor?: Editor | null, range?: SlashRange) => {
+    (activeEditor?: Editor | null, range?: SlashRange, accept = "") => {
       if (!canEditRef.current) return;
       pendingImageInsertRef.current = activeEditor
         ? { editor: activeEditor, range, taskId: taskIdRef.current }
         : null;
-      imageInputRef.current?.click();
+      if (imageInputRef.current) {
+        imageInputRef.current.accept = accept;
+        imageInputRef.current.click();
+      }
     },
     [],
   );
@@ -423,13 +488,23 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         }),
       })),
       {
+        id: "image",
+        label: t("tasks:detail.editor.slash.commands.image"),
+        group: "insert" as const,
+        search: "image photo picture screenshot upload",
+        run: (activeEditor: Editor, range: SlashRange) => {
+          activeEditor.chain().focus().deleteRange(range).run();
+          openImagePicker(activeEditor, undefined, "image/*");
+        },
+      },
+      {
         id: "file",
         label: t("tasks:detail.editor.slash.commands.file"),
         group: "insert" as const,
         search: "file attachment image photo picture upload",
         run: (activeEditor: Editor, range: SlashRange) => {
           activeEditor.chain().focus().deleteRange(range).run();
-          openImagePicker(activeEditor);
+          openImagePicker(activeEditor, undefined, "");
         },
       },
     ],
@@ -1224,11 +1299,12 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       <input
         ref={imageInputRef}
         type="file"
+        multiple
         className="sr-only"
         onChange={(event) => {
-          const file = event.target.files?.[0];
+          const files = Array.from(event.target.files ?? []);
           event.target.value = "";
-          if (!file) return;
+          if (files.length === 0) return;
 
           const pendingInsert = pendingImageInsertRef.current;
           pendingImageInsertRef.current = null;
@@ -1236,11 +1312,15 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
             return;
           }
 
-          void handleAssetFileUpload(
-            file,
-            pendingInsert.editor,
-            pendingInsert.range,
-          );
+          void (async () => {
+            for (const [index, file] of files.entries()) {
+              await handleAssetFileUpload(
+                file,
+                pendingInsert.editor,
+                index === 0 ? pendingInsert.range : undefined,
+              );
+            }
+          })();
         }}
       />
       {editor && hoveredCodeBlock && (

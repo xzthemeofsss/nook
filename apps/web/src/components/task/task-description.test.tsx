@@ -491,4 +491,121 @@ describe("TaskDescription", () => {
     expect(popup.className).toContain("w-auto");
     expect(popup.className).not.toContain("w-full");
   });
+
+  it("shows upload placeholders on multi-file paste, preserves order, and emits zero TextSelection warnings", async () => {
+    const taskId = "multi-paste-placeholder-task";
+    mocks.editor = null;
+    mocks.save.mockClear();
+    mocks.tasks.set(taskId, { id: taskId, description: "Intro" });
+
+    const coordsAtPos = vi
+      .spyOn(EditorView.prototype, "coordsAtPos")
+      .mockReturnValue({ left: 0, right: 0, top: 0, bottom: 0 });
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const createdUrls: string[] = [];
+    const revokedUrls: string[] = [];
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockImplementation(() => {
+        const url = `blob:desc-preview-${createdUrls.length + 1}`;
+        createdUrls.push(url);
+        return url;
+      });
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation((url) => {
+        revokedUrls.push(url);
+      });
+
+    const resolvers: Array<() => void> = [];
+    const uploadMock = vi.mocked(uploadTaskImage);
+    uploadMock.mockReset();
+    uploadMock.mockImplementation(
+      ({ file }) =>
+        new Promise((resolve) => {
+          resolvers.push(() =>
+            resolve({
+              url: `/api/asset/${file.name}`,
+              alt: file.name,
+              filename: file.name,
+              kind: "image" as const,
+              mimeType: file.type,
+              size: file.size,
+            }),
+          );
+        }),
+    );
+
+    try {
+      const { container, unmount } = render(
+        <TaskDescription taskId={taskId} />,
+      );
+      await waitFor(() => expect(mocks.editor?.isDestroyed).toBe(false));
+      await new Promise(requestAnimationFrame);
+      const editor = mocks.editor!;
+      editor.commands.setTextSelection(6);
+
+      const files = ["one.png", "two.png"].map(
+        (name) => new File(["bytes"], name, { type: "image/png" }),
+      );
+      fireEvent.paste(editor.view.dom, {
+        clipboardData: { files, getData: () => "" },
+      });
+
+      expect(uploadMock).toHaveBeenCalledTimes(2);
+      expect(
+        container.querySelectorAll(".kaneo-upload-placeholder.is-image").length,
+      ).toBe(2);
+      expect(editor.getMarkdown()).not.toContain("blob:");
+
+      await act(async () => {
+        resolvers[0]?.();
+      });
+      await act(async () => {
+        resolvers[1]?.();
+      });
+
+      expect(
+        container.querySelectorAll(".kaneo-upload-placeholder").length,
+      ).toBe(0);
+      expect(revokedUrls).toEqual(createdUrls);
+
+      const html = editor.getHTML();
+      const firstIndex = html.indexOf("/api/asset/one.png");
+      const secondIndex = html.indexOf("/api/asset/two.png");
+      expect(firstIndex).toBeGreaterThan(-1);
+      expect(secondIndex).toBeGreaterThan(firstIndex);
+      expect(warnSpy).not.toHaveBeenCalledWith(
+        expect.stringContaining("TextSelection endpoint"),
+      );
+
+      // Verify /image slash command targets image/* on the multiple file input.
+      const fileInput =
+        container.querySelector<HTMLInputElement>('input[type="file"]');
+      expect(fileInput?.multiple).toBe(true);
+      const clickSpy = vi
+        .spyOn(fileInput!, "click")
+        .mockImplementation(() => {});
+      try {
+        act(() => {
+          editor.commands.insertContent("/image");
+        });
+        const imageCommand = await screen.findByRole("button", {
+          name: "tasks:detail.editor.slash.commands.image",
+        });
+        fireEvent.mouseDown(imageCommand);
+        expect(clickSpy).toHaveBeenCalledOnce();
+        expect(fileInput?.accept).toBe("image/*");
+      } finally {
+        clickSpy.mockRestore();
+      }
+
+      unmount();
+    } finally {
+      coordsAtPos.mockRestore();
+      warnSpy.mockRestore();
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
+    }
+  });
 });

@@ -344,4 +344,140 @@ describe("CommentEditor image upload insertion", () => {
       "activity:comment.editor.failedToUploadFile",
     );
   });
+
+  it("shows inline upload placeholders for multi-file paste, preserves order, renders resizable controls, and emits zero TextSelection warnings", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const createdUrls: string[] = [];
+    const revokedUrls: string[] = [];
+    const createObjectURL = vi
+      .spyOn(URL, "createObjectURL")
+      .mockImplementation(() => {
+        const url = `blob:comment-preview-${createdUrls.length + 1}`;
+        createdUrls.push(url);
+        return url;
+      });
+    const revokeObjectURL = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation((url) => {
+        revokedUrls.push(url);
+      });
+
+    const resolvers: Array<() => void> = [];
+    uploadMock.mockImplementation(
+      ({ file }) =>
+        new Promise((resolve) => {
+          resolvers.push(() =>
+            resolve({
+              ...asset,
+              url: `/api/asset/${file.name}`,
+              alt: file.name,
+              filename: file.name,
+            }),
+          );
+        }),
+    );
+
+    try {
+      const { container } = render(
+        <CommentEditor value="" onChange={() => {}} taskId="task-1" />,
+      );
+      await waitFor(() => expect(latestEditor()).toBeDefined());
+      const editor = latestEditor();
+
+      const files = ["first.png", "second.png"].map(
+        (name) => new File(["bytes"], name, { type: "image/png" }),
+      );
+      fireEvent.paste(editor.view.dom, {
+        clipboardData: { files, getData: () => "" },
+      });
+
+      expect(uploadMock).toHaveBeenCalledTimes(2);
+      expect(
+        container.querySelectorAll(".kaneo-upload-placeholder.is-image").length,
+      ).toBe(2);
+      expect(editor.getMarkdown()).not.toContain("blob:");
+
+      await act(async () => {
+        resolvers[0]?.();
+      });
+      await act(async () => {
+        resolvers[1]?.();
+      });
+
+      expect(
+        container.querySelectorAll(".kaneo-upload-placeholder").length,
+      ).toBe(0);
+      expect(revokedUrls).toEqual(createdUrls);
+
+      const html = editor.getHTML();
+      const firstIndex = html.indexOf("/api/asset/first.png");
+      const secondIndex = html.indexOf("/api/asset/second.png");
+      expect(firstIndex).toBeGreaterThan(-1);
+      expect(secondIndex).toBeGreaterThan(firstIndex);
+
+      // ResizableImage controls including delete button are active in CommentEditor.
+      expect(
+        await screen.findAllByRole("button", {
+          name: "tasks:detail.editor.image.delete",
+        }),
+      ).toHaveLength(2);
+
+      expect(warnSpy).not.toHaveBeenCalledWith(
+        expect.stringContaining("TextSelection endpoint"),
+      );
+    } finally {
+      warnSpy.mockRestore();
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
+    }
+  });
+
+  it("supports multi-file selection and sets image accept via /image slash command", async () => {
+    uploadMock.mockImplementation(async ({ file }) => ({
+      ...asset,
+      url: `/api/asset/${file.name}`,
+      alt: file.name,
+      filename: file.name,
+    }));
+
+    const { container } = render(
+      <CommentEditor value="" onChange={() => {}} taskId="task-1" />,
+    );
+    await waitFor(() => expect(latestEditor()).toBeDefined());
+    const editor = latestEditor();
+
+    const fileInput =
+      container.querySelector<HTMLInputElement>('input[type="file"]');
+    expect(fileInput).not.toBeNull();
+    expect(fileInput?.multiple).toBe(true);
+
+    const clickSpy = vi.spyOn(fileInput!, "click").mockImplementation(() => {});
+    try {
+      act(() => {
+        editor.commands.insertContent("/image");
+      });
+
+      const imageItem = await screen.findByRole("button", {
+        name: "activity:comment.editor.slashImage",
+      });
+      fireEvent.mouseDown(imageItem);
+
+      expect(clickSpy).toHaveBeenCalledOnce();
+      expect(fileInput?.accept).toBe("image/*");
+
+      const selectedFiles = ["a.png", "b.png"].map(
+        (name) => new File(["img"], name, { type: "image/png" }),
+      );
+      fireEvent.change(fileInput!, { target: { files: selectedFiles } });
+
+      await waitFor(() => expect(uploadMock).toHaveBeenCalledTimes(2));
+      await waitFor(() => {
+        const html = editor.getHTML();
+        expect(html).toContain("/api/asset/a.png");
+        expect(html).toContain("/api/asset/b.png");
+      });
+    } finally {
+      clickSpy.mockRestore();
+    }
+  });
 });

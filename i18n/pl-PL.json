@@ -1414,7 +1414,9 @@
 					"deleteTable": "Usuń tabelę"
 				},
 				"uploadingFile": "Przesyłanie pliku...",
-				"uploadsOnlyOnSavedTasks": "Przesyłanie plików jest dostępne tylko dla zapisanych zadań."
+				"uploadsOnlyOnSavedTasks": "Przesyłanie plików jest dostępne tylko dla zapisanych zadań.",
+				"searchImage": "image photo picture screenshot upload",
+				"slashImage": "Image"
 			},
 			"editPlaceholder": "Edytuj komentarz...",
 			"failedToAdd": "Nie udało się dodać komentarza",
@@ -4236,7 +4238,8 @@
 						"ordered-list": "Lista numerowana",
 						"paragraph": "Tekst",
 						"table": "Tabela",
-						"task-list": "Lista zadań"
+						"task-list": "Lista zadań",
+						"image": "Image"
 					},
 					"empty": "Brak poleceń",
 					"groups": {
@@ -4256,7 +4259,8 @@
 					"medium": "Medium",
 					"reset": "Reset size",
 					"resizeHandle": "Resize image",
-					"small": "Small"
+					"small": "Small",
+					"delete": "Delete image"
 				},
 				"saved": "Saved",
 				"saving": "Saving…",

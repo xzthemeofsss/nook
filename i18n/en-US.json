@@ -3451,6 +3451,7 @@
 				"slashQuote": "Quote",
 				"slashCodeBlock": "Code block",
 				"slashTable": "Table",
+				"slashImage": "Image",
 				"slashFile": "File",
 				"searchParagraph": "text paragraph normal",
 				"searchHeading": "heading title h2",
@@ -3460,6 +3461,7 @@
 				"searchQuote": "quote blockquote",
 				"searchCodeBlock": "code snippet",
 				"searchTable": "table grid",
+				"searchImage": "image photo picture screenshot upload",
 				"searchFile": "file attachment image photo picture upload",
 				"embedErrorInvalidUrl": "Enter a valid URL",
 				"embedErrorYoutubeOnly": "Only YouTube links can be embedded.",
@@ -3601,6 +3603,7 @@
 						"blockquote": "Quote",
 						"code-block": "Code block",
 						"table": "Table",
+						"image": "Image",
 						"file": "File"
 					}
 				},
@@ -3662,6 +3665,7 @@
 					"renderFailed": "Mermaid diagram couldn't be rendered"
 				},
 				"image": {
+					"delete": "Delete image",
 					"large": "Large",
 					"medium": "Medium",
 					"reset": "Reset size",
