@@ -56,6 +56,10 @@ import {
   finalizeStagedTaskAsset,
 } from "./controllers/stage-task-asset";
 import {
+  uploadDraftAssetDirect,
+  uploadTaskAssetDirect,
+} from "./controllers/upload-task-asset-direct";
+import {
   requireBulkTaskEntitlement,
   requireBulkTaskPermission,
   requireTaskAssigneePermission,
@@ -255,6 +259,31 @@ const finalizeStagedUploadRoute = createRoute({
     403: errorResponse("Missing task:create permission"),
     404: errorResponse("Project not found"),
     409: errorResponse("Upload already attached"),
+    503: errorResponse("Storage unavailable"),
+  },
+});
+
+const uploadDraftAssetDirectRoute = createRoute({
+  method: "post",
+  operationId: "uploadDraftAssetDirect",
+  path: "/draft-upload/{projectId}/direct",
+  tags: ["Tasks"],
+  summary: "Upload a staged task attachment directly",
+  description:
+    "Upload a staged task attachment in a single multipart/form-data request. Provide the file in the `file` field.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ task: ["create"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: projectIdParam,
+  },
+  responses: {
+    200: jsonResponse("Staged attachment", finalizedAssetSchema),
+    400: errorResponse("Invalid upload"),
+    403: errorResponse("Missing task:create permission"),
+    404: errorResponse("Project not found"),
     503: errorResponse("Storage unavailable"),
   },
 });
@@ -890,6 +919,33 @@ const finalizeTaskImageUploadRoute = createRoute({
   },
 });
 
+const uploadTaskAssetDirectRoute = createRoute({
+  method: "post",
+  operationId: "uploadTaskAssetDirect",
+  path: "/image-upload/{id}/direct",
+  tags: ["Tasks"],
+  summary: "Upload a task attachment directly",
+  description:
+    "Upload a task image or attachment in a single multipart/form-data request. Provide the file in the `file` field and an optional `surface` field (`description` or `comment`).",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+  },
+  responses: {
+    200: jsonResponse("The stored asset", finalizedAssetSchema),
+    400: errorResponse("Invalid upload"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+    503: errorResponse("Storage unavailable"),
+  },
+});
+
 const updateTaskDescriptionRoute = createRoute({
   method: "put",
   operationId: "updateTaskDescription",
@@ -1051,6 +1107,31 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       process.env.KANEO_API_URL || new URL(c.req.url).origin,
     );
     return c.json({ id: asset.id, url: `${base}/asset/${asset.id}` }, 200);
+  })
+  .openapi(uploadDraftAssetDirectRoute, async (c) => {
+    const { projectId } = c.req.valid("param");
+    const userId = c.get("userId");
+    const formBody = await c.req.parseBody().catch(() => {
+      throw new HTTPException(400, {
+        message: "Request body must be valid multipart/form-data",
+      });
+    });
+    const file = formBody.file;
+    if (!(file instanceof File)) {
+      throw new HTTPException(400, {
+        message: "A file upload is required.",
+      });
+    }
+    const apiBaseUrl = normalizeApiServerUrl(
+      process.env.KANEO_API_URL || new URL(c.req.url).origin,
+    );
+    const asset = await uploadDraftAssetDirect({
+      projectId,
+      userId,
+      file,
+      apiBaseUrl,
+    });
+    return c.json(asset, 200);
   })
   .openapi(reorderTasksRoute, async (c) => {
     const { projectId, tasks, expectedTasks } = c.req.valid("json");
@@ -1550,6 +1631,42 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       },
       200,
     );
+  })
+  .openapi(uploadTaskAssetDirectRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const userId = c.get("userId");
+    const formBody = await c.req.parseBody().catch(() => {
+      throw new HTTPException(400, {
+        message: "Request body must be valid multipart/form-data",
+      });
+    });
+    const file = formBody.file;
+    if (!(file instanceof File)) {
+      throw new HTTPException(400, {
+        message: "A file upload is required.",
+      });
+    }
+    const rawSurface = formBody.surface;
+    let surface: "description" | "comment" = "description";
+    if (rawSurface !== undefined && rawSurface !== "") {
+      if (rawSurface !== "description" && rawSurface !== "comment") {
+        throw new HTTPException(400, {
+          message: 'Surface must be "description" or "comment".',
+        });
+      }
+      surface = rawSurface;
+    }
+    const apiBaseUrl = normalizeApiServerUrl(
+      process.env.KANEO_API_URL || new URL(c.req.url).origin,
+    );
+    const asset = await uploadTaskAssetDirect({
+      taskId: id,
+      userId,
+      surface,
+      file,
+      apiBaseUrl,
+    });
+    return c.json(asset, 200);
   })
   .openapi(updateTaskDescriptionRoute, async (c) => {
     const { id } = c.req.valid("param");

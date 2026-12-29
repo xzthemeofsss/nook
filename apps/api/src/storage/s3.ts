@@ -55,7 +55,7 @@ type StorageConfig = {
   presignTtlSeconds: number;
 };
 
-type TaskImageUploadContext = {
+export type TaskImageUploadContext = {
   workspaceId: string;
   projectId: string;
   taskId: string;
@@ -369,6 +369,33 @@ export function validateProjectBackgroundUploadInput(
       `Upload exceeds the maximum upload size of ${Math.floor(maxImageUploadBytes / (1024 * 1024))}MB.`,
     );
   }
+}
+
+export async function putTaskAssetObject(
+  context: TaskImageUploadContext & { body: Uint8Array; size: number },
+): Promise<{ key: string; size: number; contentType: string }> {
+  validateTaskAssetUploadInput(context.contentType, context.size);
+  const config = getStorageConfig();
+  const client = getClient(config);
+  const rawKey = buildObjectKey(context);
+  const key = applyKeyPrefix(config.keyPrefix, rawKey);
+
+  await client.send(
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: key,
+      Body: context.body,
+      ContentType: context.contentType,
+      ContentLength: context.size,
+    }),
+    { abortSignal: AbortSignal.timeout(30_000) },
+  );
+
+  return {
+    key,
+    size: context.size,
+    contentType: context.contentType,
+  };
 }
 
 export async function createTaskImageUploadUrl(

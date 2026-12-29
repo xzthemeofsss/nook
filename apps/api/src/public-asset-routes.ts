@@ -110,6 +110,43 @@ export function registerPublicAssetRoutes(
 
       try {
         const object = await getPrivateObject(asset.objectKey);
+        const cacheControl = isPublicAsset(asset)
+          ? "public, max-age=31536000, immutable"
+          : "private, max-age=31536000, immutable";
+        const etag = object.etag || "";
+        const ifNoneMatch = c.req.header("If-None-Match");
+
+        if (etag && ifNoneMatch) {
+          const matches = ifNoneMatch
+            .split(",")
+            .map((tag) => tag.trim())
+            .some(
+              (tag) =>
+                tag === "*" ||
+                tag === etag ||
+                tag === `W/${etag}` ||
+                (tag.startsWith("W/") && tag.slice(2) === etag),
+            );
+
+          if (matches) {
+            if (
+              object.body &&
+              typeof object.body === "object" &&
+              "cancel" in object.body &&
+              typeof object.body.cancel === "function"
+            ) {
+              void object.body.cancel().catch(() => {});
+            }
+            return new Response(null, {
+              status: 304,
+              headers: {
+                "Cache-Control": cacheControl,
+                ETag: etag,
+              },
+            });
+          }
+        }
+
         const storedContentType =
           (object.contentType || asset.mimeType)
             .toLowerCase()
@@ -119,9 +156,7 @@ export function registerPublicAssetRoutes(
 
         return new Response(object.body as BodyInit, {
           headers: {
-            "Cache-Control": isPublicAsset(asset)
-              ? "public, max-age=300"
-              : "private, max-age=120",
+            "Cache-Control": cacheControl,
             "Content-Disposition": buildContentDisposition(
               asset.filename,
               inline,
@@ -131,7 +166,7 @@ export function registerPublicAssetRoutes(
               ? storedContentType
               : "application/octet-stream",
             "X-Content-Type-Options": "nosniff",
-            ETag: object.etag || "",
+            ETag: etag,
             "Last-Modified": object.lastModified?.toUTCString() || "",
           },
         });

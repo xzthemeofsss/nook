@@ -23,6 +23,7 @@ import {
   isImageContentType,
   parseBoolean,
   parsePositiveInt,
+  putTaskAssetObject,
   resolveS3Credentials,
   sanitizePathSegment,
   validateProjectBackgroundUploadInput,
@@ -440,6 +441,50 @@ describe("S3 helpers", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("puts task asset objects directly to S3 with validated length and timeout", async () => {
+    process.env.S3_ENDPOINT = "https://storage.example.test";
+    process.env.S3_BUCKET = "kaneo";
+    process.env.S3_ACCESS_KEY_ID = "test-access-key";
+    process.env.S3_SECRET_ACCESS_KEY = "test-secret-key";
+    process.env.S3_KEY_PREFIX = "kaneo-assets";
+
+    const send = vi
+      .spyOn(S3Client.prototype, "send")
+      .mockResolvedValue(undefined as never);
+
+    const body = new Uint8Array([10, 20, 30, 40]);
+    const result = await putTaskAssetObject({
+      workspaceId: "workspace-1",
+      projectId: "project-1",
+      taskId: "task-1",
+      surface: "description",
+      filename: "screen.webp",
+      contentType: "image/webp",
+      body,
+      size: body.byteLength,
+    });
+
+    expect(result.key).toMatch(
+      /^kaneo-assets\/workspace\/workspace-1\/project\/project-1\/task\/task-1\/descriptions\/screen-\d+-[a-z0-9]+\.webp$/,
+    );
+    expect(result.size).toBe(4);
+    expect(result.contentType).toBe("image/webp");
+
+    const command = send.mock.calls[0]?.[0] as {
+      input: Record<string, unknown>;
+    };
+    const options = send.mock.calls[0]?.[1] as { abortSignal?: AbortSignal };
+
+    expect(command.input).toMatchObject({
+      Bucket: "kaneo",
+      Key: result.key,
+      Body: body,
+      ContentType: "image/webp",
+      ContentLength: 4,
+    });
+    expect(options?.abortSignal).toBeInstanceOf(AbortSignal);
   });
 
   it("copies a stored object into the destination task prefix", async () => {
