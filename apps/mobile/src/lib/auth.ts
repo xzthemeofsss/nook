@@ -8,6 +8,7 @@ import type {
   InstanceConfig,
 } from "./api/types";
 import { sessionStore, type CredentialType } from "./session";
+import { extractSingleUserToken } from "./single-user-session";
 
 export type DevicePoll =
   | { kind: "approved"; token: string }
@@ -193,6 +194,25 @@ export async function completeWithToken(
     userName: user.name,
     userEmail: user.email,
   });
+}
+
+/**
+ * Attempts Nook's single-user private-network session fallback via `/api/auth/get-session`.
+ * Returns true if the server provided an active session and sign-in completed.
+ */
+export async function trySingleUserSignIn(
+  serverUrl: string,
+  stillWanted: () => boolean = () => true,
+): Promise<boolean> {
+  try {
+    const data = await request<unknown>("api/auth/get-session", { serverUrl });
+    const token = extractSingleUserToken(data);
+    if (!token || !stillWanted()) return false;
+    await completeWithToken(serverUrl, token, "bearer", stillWanted);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function signOut() {

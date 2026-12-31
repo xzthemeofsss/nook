@@ -48,7 +48,7 @@ import {
   initialSignInMode,
   suggestedSelfHostedServers,
 } from "@/lib/server-defaults";
-import { usePrefs } from "@/lib/session";
+import { usePrefs, useSessionState } from "@/lib/session";
 import { font, useColors } from "@/theme";
 
 type Step = "start" | "otp" | "device" | "apiKey" | "signUp" | "unlock";
@@ -66,7 +66,7 @@ function friendly(e: unknown): string {
 }
 
 export default function SignInScreen() {
-  const prefs = usePrefs();
+  const { prefs, signedOutManually } = useSessionState();
   const defaultSelfUrl = initialSelfHostedUrl(prefs.lastServerUrl);
   const [mode, setMode] = useState<"cloud" | "self">(() =>
     initialSignInMode(prefs.lastServerUrl),
@@ -118,6 +118,13 @@ export default function SignInScreen() {
         setStep("unlock");
         return;
       }
+      if (url !== CLOUD_URL) {
+        const autoSignedIn = await auth.trySingleUserSignIn(
+          url,
+          () => !stale(),
+        );
+        if (autoSignedIn || stale()) return;
+      }
       setServerUrl(url);
       setConfig(cfg);
     });
@@ -136,9 +143,11 @@ export default function SignInScreen() {
     setServerUrl(next === "cloud" ? CLOUD_URL : null);
     if (next === "cloud") probeCloud();
   };
-  // Probe the default instance on launch so Nook opens straight into its sign-in options.
+  // Probe the default instance on launch so Nook opens straight into its sign-in options
+  // (or signs in directly when Nook's single-user private-network session is active).
   const [initialMode] = useState(mode);
   const [initialUrl] = useState(defaultSelfUrl);
+  const [allowAutoSignIn] = useState(!signedOutManually);
   useEffect(() => {
     if (initialMode === "cloud") {
       const apply = (cfg: InstanceConfig) =>
@@ -162,6 +171,13 @@ export default function SignInScreen() {
           setStep("unlock");
           return;
         }
+        if (allowAutoSignIn && initialUrl !== CLOUD_URL) {
+          const autoSignedIn = await auth.trySingleUserSignIn(
+            initialUrl,
+            () => !stale(),
+          );
+          if (autoSignedIn || stale()) return;
+        }
         setServerUrl(initialUrl);
         setConfig(cfg);
       } catch {
@@ -170,7 +186,7 @@ export default function SignInScreen() {
         if (!stale()) setLoading(false);
       }
     })();
-  }, [initialMode, initialUrl]);
+  }, [allowAutoSignIn, initialMode, initialUrl]);
 
   const back = () => {
     setError(null);
