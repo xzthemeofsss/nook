@@ -52,7 +52,8 @@ export const columnVariants = cva(
     variants: {
       isDropzoneOver: {
         true: "",
-        false: "",
+        false:
+          "outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-board-card-focus",
       },
       backgroundImage: {
         true: "border border-border/70 bg-background/75 shadow-md",
@@ -63,13 +64,14 @@ export const columnVariants = cva(
       {
         isDropzoneOver: true,
         backgroundImage: false,
-        class: "ring-2 ring-board-card-ring",
+        class:
+          "outline-solid outline-2 -outline-offset-2 outline-board-card-ring",
       },
       {
         isDropzoneOver: true,
         backgroundImage: true,
         class:
-          "bg-linear-to-b from-primary/10 to-primary/10 ring-2 ring-primary/60",
+          "bg-linear-to-b from-primary/10 to-primary/10 outline-solid outline-2 -outline-offset-2 outline-primary/60",
       },
     ],
   },

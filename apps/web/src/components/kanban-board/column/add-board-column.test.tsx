@@ -127,4 +127,17 @@ describe("AddBoardColumn", () => {
       expect(toast.error).toHaveBeenCalledWith("Column already exists"),
     );
   });
+
+  it("uses an inset focus-visible ring on the trigger button", () => {
+    render(<AddBoardColumn projectId="p1" />);
+    const button = screen.getByRole("button", {
+      name: "settings:columnEditor.addColumn",
+    });
+    expect(button).toHaveClass(
+      "focus-visible:outline-none",
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+      "focus-visible:ring-inset",
+    );
+  });
 });

@@ -72,7 +72,7 @@ export function AddBoardColumn({ projectId }: AddBoardColumnProps) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/80 bg-board-lane/40 px-3 text-muted-foreground text-[13px] transition-colors hover:border-border hover:bg-board-lane hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/80 bg-board-lane/40 px-3 text-muted-foreground text-[13px] transition-colors hover:border-border hover:bg-board-lane hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <Plus aria-hidden="true" className="size-3.5" />
           {t("settings:columnEditor.addColumn")}
