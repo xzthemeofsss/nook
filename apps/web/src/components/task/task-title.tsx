@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { hasExternalLinks } from "@kaneo/editor";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { Form, FormField } from "@/components/ui/form";
 import { useUpdateTaskTitle } from "@/hooks/mutations/task/use-update-task-title";
 import useGetTask from "@/hooks/queries/task/use-get-task";
@@ -28,6 +36,8 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
   const taskRef = useRef(task);
   const updateTaskRef = useRef(updateTaskTitle);
   const tRef = useRef(t);
+  const [isEditing, setIsEditing] = useState(false);
+  const focusOnEditRef = useRef<"focus" | "select" | null>(null);
   const acknowledgedTitleRef = useRef(task?.title ?? "");
   const pendingTitleRef = useRef<string | null>(null);
 
@@ -107,49 +117,103 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
   // Closing or switching tasks doesn't always fire blur, so save here too.
   useEffect(() => () => commitTitle(), [taskId, commitTitle]);
 
+  useEffect(() => {
+    setIsEditing(false);
+    focusOnEditRef.current = null;
+  }, [taskId]);
+
   const title = form.watch("title");
-  const textareaRef = useAutoGrowTextarea(title);
+  const showLinkifiedDisplay = hasExternalLinks(title) && !isEditing;
+  const textareaRef = useAutoGrowTextarea(showLinkifiedDisplay ? "" : title);
+
+  useEffect(() => {
+    if (!isEditing || !focusOnEditRef.current) return;
+    const mode = focusOnEditRef.current;
+    focusOnEditRef.current = null;
+    const element = textareaRef.current;
+    if (!element) return;
+    element.focus();
+    if (mode === "select") {
+      element.select();
+    }
+  }, [isEditing, textareaRef]);
 
   return (
     <Form {...form}>
       <FormField
         control={form.control}
         name="title"
-        render={({ field }) => (
-          <textarea
-            {...field}
-            data-task-action="title"
-            ref={(element) => {
-              field.ref(element);
-              textareaRef.current = element;
-            }}
-            rows={1}
-            placeholder={t("tasks:detail.titlePlaceholder")}
-            readOnly={!canEdit}
-            className={cn(
-              "block h-auto w-full resize-none appearance-none overflow-hidden border-0 bg-transparent p-0 font-heading font-semibold text-2xl text-foreground leading-8 tracking-[-0.01em] outline-none placeholder:text-foreground/45",
-            )}
-            onKeyDown={(e) => {
-              // Titles are single-line; Enter commits instead of adding a break.
-              if (
-                (e.key === "Enter" || e.key === "Escape") &&
-                !isComposing(e.nativeEvent)
-              ) {
-                e.preventDefault();
-                e.currentTarget.blur();
-              }
-            }}
-            onChange={(e) => {
-              const value = stripLineBreaks(e.target.value);
-              field.onChange(value);
-              pendingTitleRef.current = value;
-            }}
-            onBlur={() => {
-              field.onBlur();
-              commitTitle();
-            }}
-          />
-        )}
+        render={({ field }) =>
+          showLinkifiedDisplay ? (
+            canEdit ? (
+              <div className="relative">
+                <div className="pointer-events-none block w-full break-words font-heading font-semibold text-2xl text-foreground leading-8 tracking-[-0.01em]">
+                  <LinkifiedText
+                    text={title}
+                    stopPropagation
+                    linkClassName="pointer-events-auto relative z-10"
+                  />
+                </div>
+                <button
+                  type="button"
+                  data-task-action="title"
+                  aria-label={title}
+                  className="absolute inset-0 z-0 cursor-text rounded-sm outline-none"
+                  onClick={() => {
+                    focusOnEditRef.current = "focus";
+                    setIsEditing(true);
+                  }}
+                  onFocus={() => {
+                    focusOnEditRef.current = "select";
+                    setIsEditing(true);
+                  }}
+                />
+              </div>
+            ) : (
+              <div
+                data-task-action="title"
+                className="block w-full break-words font-heading font-semibold text-2xl text-foreground leading-8 tracking-[-0.01em]"
+              >
+                <LinkifiedText text={title} stopPropagation />
+              </div>
+            )
+          ) : (
+            <textarea
+              {...field}
+              data-task-action="title"
+              ref={(element) => {
+                field.ref(element);
+                textareaRef.current = element;
+              }}
+              rows={1}
+              placeholder={t("tasks:detail.titlePlaceholder")}
+              readOnly={!canEdit}
+              className={cn(
+                "block h-auto w-full resize-none appearance-none overflow-hidden border-0 bg-transparent p-0 font-heading font-semibold text-2xl text-foreground leading-8 tracking-[-0.01em] outline-none placeholder:text-foreground/45",
+              )}
+              onKeyDown={(e) => {
+                // Titles are single-line; Enter commits instead of adding a break.
+                if (
+                  (e.key === "Enter" || e.key === "Escape") &&
+                  !isComposing(e.nativeEvent)
+                ) {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+              onChange={(e) => {
+                const value = stripLineBreaks(e.target.value);
+                field.onChange(value);
+                pendingTitleRef.current = value;
+              }}
+              onBlur={() => {
+                field.onBlur();
+                commitTitle();
+                setIsEditing(false);
+              }}
+            />
+          )
+        }
       />
     </Form>
   );

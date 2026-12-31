@@ -1,5 +1,6 @@
 import { Calendar, CalendarClock, CalendarX } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { TaskProgressBadges } from "@/components/task/task-progress-badges";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -57,7 +58,11 @@ export function PublicTaskRow({
         </div>
         <div className="flex flex-col gap-1 flex-1 min-w-0">
           <h3 className="text-sm font-medium text-foreground truncate">
-            {task.title}
+            <LinkifiedText
+              text={task.title}
+              stopPropagation
+              linkClassName="pointer-events-auto relative z-10"
+            />
           </h3>
           {labels.length > 0 && <PublicTaskLabels labels={labels} />}
         </div>

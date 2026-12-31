@@ -1,5 +1,6 @@
 import type { AgentKind } from "@kaneo/permissions";
 import { useTranslation } from "react-i18next";
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { CardFieldList } from "@/components/custom-fields/card-field-list";
 import { useTaskCardFields } from "@/components/custom-fields/use-task-card-fields";
 import TaskPriorityPopover from "@/components/task/task-priority-popover";
@@ -99,7 +100,7 @@ export function TaskRowBody({
       </span>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="truncate text-foreground text-[13px] font-medium">
-          {task.title}
+          <LinkifiedText text={task.title} stopPropagation />
         </span>
         <div className="flex shrink-0 items-center gap-0.5">
           <SubtasksChip

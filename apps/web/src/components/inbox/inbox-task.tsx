@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Activity from "@/components/activity";
 import CommentInput from "@/components/activity/comment-input";
 import { DueDateText } from "@/components/my-work/due-date-text";
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { Button } from "@/components/ui/button";
 import { HttpError } from "@/lib/http-error";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -111,7 +112,7 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="min-w-0 flex-1 font-semibold text-[20px] leading-7 text-foreground tracking-tight">
-            {task.title}
+            <LinkifiedText text={task.title} />
           </h2>
           {linkWorkspaceId && (
             <Button

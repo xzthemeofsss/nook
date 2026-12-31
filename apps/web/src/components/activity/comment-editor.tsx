@@ -840,16 +840,6 @@ export default function CommentEditor({
             },
           );
         },
-        handleClick: (_view, _pos, event) => {
-          if (!readOnlyRef.current) return false;
-          const target = event.target as HTMLElement;
-          const anchor = target.closest("a");
-          if (anchor?.href) {
-            window.open(anchor.href, "_blank", "noopener,noreferrer");
-            return true;
-          }
-          return false;
-        },
         handleDrop: (_view, event) => {
           if (readOnly || disabled) return false;
 

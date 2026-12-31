@@ -8,7 +8,8 @@ import type { CardField } from "@/components/custom-fields/card-fields";
 import type Task from "@/types/task";
 import TaskCard from "./task-card";
 
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => navigate }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -79,6 +80,7 @@ vi.mock("./task-card-context-menu/task-card-context-menu-content", () => ({
 
 afterEach(() => {
   cleanup();
+  navigate.mockClear();
   onDragStart.mockClear();
   cardFields.length = 0;
 });
@@ -229,4 +231,27 @@ it("places parent and subtask indicators together on the card", () => {
   });
   expect(parent.nextElementSibling).toBe(children);
   expect(parent.parentElement).toHaveClass("flex", "flex-wrap");
+});
+
+it("renders clickable external links in card titles without navigating or starting a drag", async () => {
+  render(
+    <TaskCard
+      task={{ ...task, title: "参考https://example.com/spec查看" }}
+      isFinalColumn={false}
+    />,
+    { wrapper },
+  );
+
+  const link = screen.getByRole("link", { name: "https://example.com/spec" });
+  expect(link).toHaveAttribute("href", "https://example.com/spec");
+  expect(link).toHaveAttribute("target", "_blank");
+  expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+  fireEvent.touchStart(link, touchAt);
+  await holdPastDelay();
+  fireEvent.touchEnd(link);
+  fireEvent.click(link);
+
+  expect(onDragStart).not.toHaveBeenCalled();
+  expect(navigate).not.toHaveBeenCalled();
 });

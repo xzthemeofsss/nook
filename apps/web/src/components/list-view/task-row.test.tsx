@@ -529,6 +529,55 @@ describe("TaskRow", () => {
     const toggle = screen.getByLabelText("tasks:listView.collapseSubtasks");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("renders clickable external links in row titles without triggering row navigation or bulk selection", () => {
+    render(
+      <TaskRow
+        task={{ ...task, title: "See https://example.com/list-item details" }}
+        projectSlug="kan"
+      />,
+    );
+
+    const link = screen.getByRole("link", {
+      name: "https://example.com/list-item",
+    });
+    expect(link).toHaveAttribute("href", "https://example.com/list-item");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    fireEvent.click(link);
+    fireEvent.keyDown(link, { key: "Enter" });
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0);
+  });
+
+  it.each([PublicTaskCard, PublicTaskRow])(
+    "renders clickable external links on public task titles without nesting anchors inside buttons",
+    (Component) => {
+      const onTaskClick = vi.fn();
+      const { container } = render(
+        <Component
+          task={{
+            ...task,
+            title: "Docs https://example.com/public",
+            externalLinks: [],
+          }}
+          projectSlug="kan"
+          onTaskClick={onTaskClick}
+        />,
+      );
+
+      const link = screen.getByRole("link", {
+        name: "https://example.com/public",
+      });
+      expect(link).toHaveAttribute("href", "https://example.com/public");
+      expect(container.querySelector("button a")).toBeNull();
+
+      fireEvent.click(link);
+      expect(onTaskClick).not.toHaveBeenCalled();
+    },
+  );
 });
 
 vi.mock(

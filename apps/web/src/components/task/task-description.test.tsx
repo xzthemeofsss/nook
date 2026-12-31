@@ -608,4 +608,42 @@ describe("TaskDescription", () => {
       revokeObjectURL.mockRestore();
     }
   });
+
+  it("parses CJK-adjacent external links in task descriptions and opens them safely on click", async () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    mocks.tasks.set("external-links-task", {
+      id: "external-links-task",
+      description:
+        "参考https://example.com/docs查看，以及看www.github.com/org/repo。忽略 [bad](javascript:alert(1))",
+    });
+
+    const { container, unmount } = render(
+      <TaskDescription taskId="external-links-task" />,
+    );
+    try {
+      const links = await waitFor(() => {
+        const found = Array.from(container.querySelectorAll("a"));
+        expect(found).toHaveLength(2);
+        return found;
+      });
+
+      expect(links[0]).toHaveAttribute("href", "https://example.com/docs");
+      expect(links[0]).toHaveAttribute("target", "_blank");
+      expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+      expect(links[1]).toHaveAttribute(
+        "href",
+        "https://www.github.com/org/repo",
+      );
+
+      fireEvent.click(links[0]);
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://example.com/docs",
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } finally {
+      openSpy.mockRestore();
+      unmount();
+    }
+  });
 });

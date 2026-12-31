@@ -1,5 +1,6 @@
 /// <reference types="@tiptap/extension-hard-break" preserve="true" />
 /// <reference types="@tiptap/extension-image" preserve="true" />
+/// <reference types="@tiptap/extension-link" preserve="true" />
 /// <reference types="@tiptap/extension-table" preserve="true" />
 /// <reference types="@tiptap/extension-task-item" preserve="true" />
 /// <reference types="@tiptap/markdown" preserve="true" />
@@ -13,8 +14,21 @@ export {
 } from "./base-extensions";
 export { EmbedBlock, type EmbedBlockOptions } from "./embed-block";
 export { getEmbedSource } from "./embed-source";
+export {
+  type ExternalLinkMatch,
+  type ExternalLinkSegment,
+  findExternalLinks,
+  hasExternalLinks,
+  isAllowedEditorLinkHref,
+  matchExternalLinkAtStart,
+  normalizeExternalLinkUrl,
+  parseExternalLinks,
+  resolveSafeLinkNavigation,
+  type SafeLinkNavigation,
+} from "./external-links";
 export { KaneoImage } from "./kaneo-image";
 export { KaneoIssueLink } from "./kaneo-issue-link";
+export { ExternalAutolink, KaneoLink } from "./kaneo-link";
 export { KaneoMention } from "./kaneo-mention";
 export { InlineCodeInputRule } from "./inline-code-input-rule";
 export { parseWidth } from "./parse-width";

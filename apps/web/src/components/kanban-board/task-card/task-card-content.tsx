@@ -4,6 +4,7 @@ import { Trash2Icon } from "lucide-react";
 import { memo, type TouchEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveTaskExecutionMachine } from "@/lib/agent-kind";
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
 import {
@@ -256,7 +257,15 @@ function TaskCardContent({
                     : "font-medium text-board-title",
                 )}
               >
-                {task.title}
+                <LinkifiedText
+                  text={task.title}
+                  stopPropagation
+                  linkClassName={
+                    taskIsCompleted
+                      ? "text-board-title-done hover:text-foreground"
+                      : undefined
+                  }
+                />
               </div>
             </div>
 

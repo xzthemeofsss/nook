@@ -3,6 +3,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  screen,
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -10,6 +11,7 @@ import TaskTitle from "./task-title";
 
 const mocks = vi.hoisted(() => ({
   task: { id: "task-1", projectId: "project-1", title: "Old title" },
+  canUpdateTasks: true,
   mutateAsync: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -25,7 +27,9 @@ vi.mock("@/hooks/mutations/task/use-update-task-title", () => ({
   useUpdateTaskTitle: () => ({ mutateAsync: mocks.mutateAsync }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
+  useWorkspacePermission: () => ({
+    canUpdateTasks: () => mocks.canUpdateTasks,
+  }),
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: mocks.toastError } }));
 
@@ -46,6 +50,7 @@ describe("TaskTitle", () => {
     cleanup();
     await new Promise((resolve) => setTimeout(resolve, 0));
     mocks.task.title = "Old title";
+    mocks.canUpdateTasks = true;
     mocks.mutateAsync.mockReset();
     mocks.toastError.mockReset();
   });
@@ -274,5 +279,65 @@ describe("TaskTitle", () => {
     expect(mocks.mutateAsync).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: "Old title" }),
     );
+  });
+
+  it("renders external links in display mode, allows clicking links without editing, and edits on non-link click or container focus", async () => {
+    mocks.task.title = "参考https://example.com/docs查看";
+    mocks.mutateAsync.mockResolvedValue({});
+    const { container } = render(<TaskTitle taskId="task-1" />);
+
+    expect(container.querySelector("textarea")).toBeNull();
+    const link = screen.getByRole("link", { name: "https://example.com/docs" });
+    expect(link).toHaveAttribute("href", "https://example.com/docs");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    // Clicking or focusing the link must not switch to edit mode.
+    fireEvent.focus(link);
+    fireEvent.click(link);
+    expect(container.querySelector("textarea")).toBeNull();
+
+    // Clicking non-link title surface switches to edit mode and focuses the textarea.
+    fireEvent.click(
+      screen.getByRole("button", { name: "参考https://example.com/docs查看" }),
+    );
+    const textarea = getTextarea(container);
+    expect(textarea).toHaveFocus();
+    expect(textarea.value).toBe("参考https://example.com/docs查看");
+
+    fireEvent.change(textarea, {
+      target: { value: "更新www.github.com/org/repo" },
+    });
+    fireEvent.blur(textarea);
+
+    await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledTimes(1));
+    expect(container.querySelector("textarea")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "www.github.com/org/repo" }),
+    ).toHaveAttribute("href", "https://www.github.com/org/repo");
+
+    // Focusing the title container directly (rename shortcut) enters edit mode.
+    const titleSurface = container.querySelector<HTMLElement>(
+      '[data-task-action="title"]',
+    )!;
+    fireEvent.focus(titleSurface);
+    expect(getTextarea(container)).toHaveFocus();
+  });
+
+  it("keeps external links clickable and stays out of edit mode for read-only users", () => {
+    mocks.task.title = "Docs https://example.com/spec";
+    mocks.canUpdateTasks = false;
+    const { container } = render(<TaskTitle taskId="task-1" />);
+
+    const titleSurface = container.querySelector<HTMLElement>(
+      '[data-task-action="title"]',
+    )!;
+    expect(titleSurface).not.toHaveAttribute("tabindex");
+    expect(
+      screen.getByRole("link", { name: "https://example.com/spec" }),
+    ).toHaveAttribute("href", "https://example.com/spec");
+
+    fireEvent.click(screen.getByText("Docs"));
+    expect(container.querySelector("textarea")).toBeNull();
   });
 });

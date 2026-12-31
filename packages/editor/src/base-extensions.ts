@@ -12,6 +12,7 @@ import { AttachmentCard } from "./attachment-card";
 import { EmbedBlock } from "./embed-block";
 import { KaneoImage } from "./kaneo-image";
 import { KaneoIssueLink } from "./kaneo-issue-link";
+import { ExternalAutolink, KaneoLink } from "./kaneo-link";
 import { InlineCodeInputRule } from "./inline-code-input-rule";
 import { SafeHardBreak } from "./safe-hard-break";
 
@@ -49,7 +50,10 @@ export function createBaseExtensions({
       trailingNode: false,
       heading: { levels: [1, 2, 3] },
       hardBreak: false,
+      link: false,
     }),
+    KaneoLink,
+    ExternalAutolink,
     SafeHardBreak,
     InlineCodeInputRule,
     ...keymap,

@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { PullRequestStatusIcon } from "@/components/task/task-pull-requests/pull-request-status-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogClose, DialogPopup } from "@/components/ui/dialog";
@@ -116,7 +117,7 @@ export function PublicTaskDetailModal({
           <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
             <div className="space-y-3">
               <h2 className="text-2xl font-heading font-semibold leading-tight text-foreground">
-                {task.title}
+                <LinkifiedText text={task.title} />
               </h2>
 
               <div className="flex flex-wrap gap-2">

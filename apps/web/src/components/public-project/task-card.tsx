@@ -1,5 +1,6 @@
 import { Calendar, CalendarClock, CalendarX } from "lucide-react";
 import { useRef } from "react";
+import { LinkifiedText } from "@/components/shared/linkified-text";
 import { TaskProgressBadges } from "@/components/task/task-progress-badges";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -113,7 +114,11 @@ export function PublicTaskCard({
               hyphens: "auto",
             }}
           >
-            {task.title}
+            <LinkifiedText
+              text={task.title}
+              stopPropagation
+              linkClassName="pointer-events-auto relative z-10"
+            />
           </h3>
         </div>
 
