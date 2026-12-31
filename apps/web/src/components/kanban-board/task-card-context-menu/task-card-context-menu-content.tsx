@@ -1,4 +1,4 @@
-import { AGENT_KINDS, isAgentRole } from "@kaneo/permissions";
+import { isAgentRole } from "@kaneo/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
@@ -8,15 +8,11 @@ import {
   CornerDownRight,
   FolderKanban,
   LinkIcon,
-  Plus,
   Trash2,
   UserRound,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
-import { T3CodeIcon } from "@/components/icons/t3-code-icon";
-import { AGENT_KIND_META } from "@/lib/agent-kind";
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -36,14 +32,9 @@ import { useUpdateTaskDescription } from "@/hooks/mutations/task/use-update-task
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
 import { useUpdateTaskPriority } from "@/hooks/mutations/task/use-update-task-status-priority";
 import { useUpdateTaskTitle } from "@/hooks/mutations/task/use-update-task-title";
-import type { GithubIntegration } from "@/fetchers/github-integration/get-github-integration";
-import type { GitlabIntegration } from "@/fetchers/gitlab-integration/get-gitlab-integration";
 import type getProjects from "@/fetchers/project/get-projects";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
-import { useT3CodeIntegration } from "@/hooks/queries/t3-code-integration/use-t3-code-integration";
-import { useTaskT3CodeLinks } from "@/hooks/queries/t3-code-integration/use-task-t3-code-links";
 import useGetProjectMembers from "@/hooks/queries/workspace-users/use-get-project-members";
-import { useT3CodeTaskActions } from "@/hooks/use-t3-code-task-action";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ProjectWithTasks } from "@/types/project";
 import { getColumnIcon } from "@/lib/column";
@@ -51,7 +42,6 @@ import { generateLink } from "@/lib/generate-link";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
-import { resolveT3CodeRepository } from "@/lib/t3-code";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
@@ -100,11 +90,6 @@ export default function TaskCardContextMenuContent({
     workspaceId: taskCardContext.worskpaceId,
     projectId: task.projectId,
   });
-  const { data: boundT3CodeLinks = [] } = useTaskT3CodeLinks(
-    task.id,
-    task.projectId,
-  );
-  const { data: t3CodeConnection } = useT3CodeIntegration(task.projectId);
   const { mutateAsync: updateTask } = useUpdateTask();
   const { mutateAsync: updateTaskPriority } = useUpdateTaskPriority();
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
@@ -141,50 +126,9 @@ export default function TaskCardContextMenuContent({
     }));
   }, [projectMembers]);
 
-  const assigneeAgentKind = useMemo(() => {
-    const matched = projectMembers?.find((member) => member.id === task.userId);
-    return matched?.agentKind ?? task.assigneeAgentKind ?? null;
-  }, [projectMembers, task.assigneeAgentKind, task.userId]);
-
   const workspaceProjects = queryClient.getQueryData<
     Awaited<ReturnType<typeof getProjects>>
   >(["projects", taskCardContext.worskpaceId]);
-  const cachedTask = queryClient.getQueryData<Task>(["task", task.id]);
-  const cachedGithub = queryClient.getQueryData<GithubIntegration | null>([
-    "github-integration",
-    task.projectId,
-  ]);
-  const cachedGitlab = queryClient.getQueryData<GitlabIntegration | null>([
-    "gitlab-integration",
-    task.projectId,
-  ]);
-  const taskProject =
-    workspaceProjects?.find((project) => project.id === task.projectId) ??
-    (cachedBoard
-      ? { id: cachedBoard.id, name: cachedBoard.name, slug: cachedBoard.slug }
-      : null);
-
-  const t3Code = useT3CodeTaskActions({
-    task: {
-      ...task,
-      description: task.description ?? cachedTask?.description ?? null,
-    },
-    workspaceId: taskCardContext.worskpaceId,
-    workspace: {
-      id: taskCardContext.worskpaceId,
-      slug: taskCardContext.workspaceSlug,
-    },
-    project: taskProject,
-    workspaceProjects,
-    externalLinks: task.externalLinks,
-    boundSessions: boundT3CodeLinks,
-    defaultEnvironmentId: t3CodeConnection?.environmentId ?? null,
-    assigneeAgentKind,
-    repository: resolveT3CodeRepository({
-      github: cachedGithub,
-      gitlab: cachedGitlab,
-    }),
-  });
 
   const handleCopyTaskLink = () => {
     const path = getTaskPath({
@@ -248,82 +192,7 @@ export default function TaskCardContextMenuContent({
 
   return (
     <>
-      <ContextMenuContent className="w-52">
-        <ContextMenuItem
-          className="[&>svg]:mx-0"
-          onClick={t3Code.launchPrimary}
-        >
-          {t3Code.activeAgentKind === "t3" ? (
-            <T3CodeIcon className="size-3.5 text-muted-foreground" />
-          ) : (
-            <AgentKindIcon
-              kind={t3Code.activeAgentKind}
-              className={`size-3.5 ${AGENT_KIND_META[t3Code.activeAgentKind].entryIconClassName}`}
-            />
-          )}
-          <span>
-            {t3Code.activeAgentKind === "t3"
-              ? t3Code.hasLinkedThread
-                ? t("tasks:t3Code.openThread")
-                : t("tasks:t3Code.run")
-              : t3Code.hasBoundSession
-                ? t("tasks:agentEntry.openSession", {
-                    agent: AGENT_KIND_META[t3Code.activeAgentKind].label,
-                  })
-                : t("tasks:agentEntry.run", {
-                    agent: AGENT_KIND_META[t3Code.activeAgentKind].label,
-                  })}
-          </span>
-        </ContextMenuItem>
-        {t3Code.hasLinkedThread && (
-          <ContextMenuItem
-            className="[&>svg]:mx-0"
-            onClick={t3Code.launchNewThread}
-          >
-            <Plus className="size-3.5 text-muted-foreground" />
-            <span>{t("tasks:t3Code.newThread")}</span>
-          </ContextMenuItem>
-        )}
-        <ContextMenuSub>
-          <ContextMenuSubTrigger>
-            <T3CodeIcon className="size-3.5 text-muted-foreground" />
-            <span>{t("tasks:agentEntry.runWithOther")}</span>
-          </ContextMenuSubTrigger>
-          <ContextMenuSubContent className="w-44">
-            {AGENT_KINDS.filter((kind) => kind !== t3Code.activeAgentKind).map(
-              (kind) => (
-                <ContextMenuItem
-                  key={kind}
-                  className="[&>svg]:mx-0"
-                  onClick={() => t3Code.launchForAgent(kind)}
-                >
-                  {kind === "t3" ? (
-                    <T3CodeIcon className="size-3.5 text-muted-foreground" />
-                  ) : (
-                    <AgentKindIcon
-                      kind={kind}
-                      className={`size-3.5 ${AGENT_KIND_META[kind].entryIconClassName}`}
-                    />
-                  )}
-                  <span>
-                    {kind === "t3"
-                      ? t("tasks:t3Code.run")
-                      : t("tasks:agentEntry.run", {
-                          agent: AGENT_KIND_META[kind].label,
-                        })}
-                  </span>
-                </ContextMenuItem>
-              ),
-            )}
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        <ContextMenuItem
-          className="[&>svg]:mx-0"
-          onClick={() => void t3Code.copyPrompt()}
-        >
-          <Copy className="size-3.5 text-muted-foreground" />
-          <span>{t("tasks:t3Code.copyPrompt")}</span>
-        </ContextMenuItem>
+      <ContextMenuContent className="w-46">
         <ContextMenuItem className="[&>svg]:mx-0" onClick={handleCopyTaskLink}>
           <LinkIcon className="size-3.5 text-muted-foreground" />
           <span>{t("tasks:contextMenu.copyLink")}</span>
