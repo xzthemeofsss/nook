@@ -1,8 +1,13 @@
 import { i18n } from "../i18n";
 import { isSecureServerUrl } from "../secure-server-url";
+import {
+  CLOUD_URL,
+  DEFAULT_SERVER_URL,
+  normalizeServerUrl,
+} from "../server-defaults";
 import { sessionStore, type Session } from "../session";
 
-export const CLOUD_URL = "https://cloud.kaneo.app";
+export { CLOUD_URL, DEFAULT_SERVER_URL, normalizeServerUrl };
 
 /** Device-authorization client accepted by default Kaneo instances (shared with the official CLI). */
 export const DEVICE_CLIENT_ID = "kaneo-cli";
@@ -15,17 +20,6 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
   }
-}
-
-/**
- * Normalizes what a person typed into an instance origin: adds a scheme, drops a trailing
- * slash and a trailing `/api`, so both `kaneo.example.com` and `https://kaneo.example.com/api` work.
- */
-export function normalizeServerUrl(input: string): string {
-  let url = input.trim().replace(/\/+$/, "");
-  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-  if (url.endsWith("/api")) url = url.slice(0, -4);
-  return url.replace(/\/+$/, "");
 }
 
 /** Resolves a possibly relative asset path (e.g. `/api/asset/...`) against the instance. */

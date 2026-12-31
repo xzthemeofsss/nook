@@ -25,7 +25,7 @@ import {
   type TextInputInstance,
 } from "react-native";
 
-import { KaneoLogo } from "@/components/brand";
+import { NookLogo } from "@/components/brand";
 import { BackButton, Screen } from "@/components/screen";
 import { Txt } from "@/components/text";
 import { useToast } from "@/components/toast";
@@ -43,6 +43,11 @@ import { reachableDeviceLink } from "@/lib/device-link";
 import { isSecureServerUrl } from "@/lib/secure-server-url";
 import { i18n } from "@/lib/i18n";
 import { hasSelfHostedUnlock } from "@/lib/purchases";
+import {
+  initialSelfHostedUrl,
+  initialSignInMode,
+  suggestedSelfHostedServers,
+} from "@/lib/server-defaults";
 import { usePrefs } from "@/lib/session";
 import { font, useColors } from "@/theme";
 
@@ -62,8 +67,9 @@ function friendly(e: unknown): string {
 
 export default function SignInScreen() {
   const prefs = usePrefs();
-  const [mode, setMode] = useState<"cloud" | "self">(
-    prefs.lastServerUrl && prefs.lastServerUrl !== CLOUD_URL ? "self" : "cloud",
+  const defaultSelfUrl = initialSelfHostedUrl(prefs.lastServerUrl);
+  const [mode, setMode] = useState<"cloud" | "self">(() =>
+    initialSignInMode(prefs.lastServerUrl),
   );
   const [serverUrl, setServerUrl] = useState<string | null>(
     mode === "cloud" ? CLOUD_URL : null,
@@ -130,14 +136,41 @@ export default function SignInScreen() {
     setServerUrl(next === "cloud" ? CLOUD_URL : null);
     if (next === "cloud") probeCloud();
   };
-  // Kaneo Cloud needs no address; check its sign-in options right away.
+  // Probe the default instance on launch so Nook opens straight into its sign-in options.
   const [initialMode] = useState(mode);
+  const [initialUrl] = useState(defaultSelfUrl);
   useEffect(() => {
-    if (initialMode !== "cloud") return;
-    const apply = (cfg: InstanceConfig) =>
-      modeRef.current === "cloud" && setConfig(cfg);
-    void auth.probe(CLOUD_URL).then(apply, () => apply({ isCloud: true }));
-  }, [initialMode]);
+    if (initialMode === "cloud") {
+      const apply = (cfg: InstanceConfig) =>
+        modeRef.current === "cloud" && setConfig(cfg);
+      void auth.probe(CLOUD_URL).then(apply, () => apply({ isCloud: true }));
+      return;
+    }
+    const probe = ++probeRef.current;
+    const stale = () =>
+      probeRef.current !== probe || modeRef.current !== "self";
+    setLoading(true);
+    void (async () => {
+      try {
+        const cfg = await auth.probe(initialUrl);
+        if (stale()) return;
+        const unlocked =
+          initialUrl === CLOUD_URL || (await hasSelfHostedUnlock());
+        if (stale()) return;
+        if (!unlocked) {
+          setLocked({ url: initialUrl, config: cfg });
+          setStep("unlock");
+          return;
+        }
+        setServerUrl(initialUrl);
+        setConfig(cfg);
+      } catch {
+        // Keep the address field ready if the default server isn't reachable yet.
+      } finally {
+        if (!stale()) setLoading(false);
+      }
+    })();
+  }, [initialMode, initialUrl]);
 
   const back = () => {
     setError(null);
@@ -295,12 +328,14 @@ function StartStep(props: {
   const { t } = useTranslation(["mobile"]);
   const prefs = usePrefs();
   const { mode, serverUrl, config } = props;
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(() =>
+    initialSelfHostedUrl(prefs.lastServerUrl).replace(/^https:\/\//, ""),
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const passwordRef = useRef<TextInputInstance>(null);
-  const recent = prefs.recentServers.filter((s) => s !== CLOUD_URL);
+  const recent = suggestedSelfHostedServers(prefs.recentServers);
   const connected = !!serverUrl && (mode === "cloud" || !!config);
   const loginForm = !config?.disableLoginForm;
   const canCode = !config?.disableEmailOtpSignIn;
@@ -310,7 +345,7 @@ function StartStep(props: {
   return (
     <View style={{ gap: 28, paddingTop: 56, flexGrow: 1 }}>
       <View style={{ gap: 12 }}>
-        <KaneoLogo height={34} />
+        <NookLogo height={34} />
         <Txt variant="body" tone="muted" style={{ lineHeight: 22 }}>
           {t("mobile:signIn.tagline")}
         </Txt>
@@ -320,8 +355,8 @@ function StartStep(props: {
         value={mode}
         onChange={props.setMode}
         options={[
-          { value: "cloud", label: t("mobile:signIn.cloud") },
           { value: "self", label: t("mobile:signIn.selfHosted") },
+          { value: "cloud", label: t("mobile:signIn.cloud") },
         ]}
       />
 
@@ -332,7 +367,7 @@ function StartStep(props: {
               label={t("mobile:signIn.serverAddress")}
               value={address}
               onChangeText={setAddress}
-              placeholder="kaneo.example.com"
+              placeholder="nook.neight.site"
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
