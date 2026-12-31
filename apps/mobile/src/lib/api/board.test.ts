@@ -110,3 +110,41 @@ it("loads a single page when pagination is absent", async () => {
   await expect(loadFullBoard(project.id)).resolves.toEqual(project);
   expect(vi.mocked(api.board).mock.calls).toEqual([[project.id, 1]]);
 });
+
+it("merges t3CodeLinks across related pages by id", async () => {
+  const link1 = {
+    id: "l1",
+    t3ThreadId: "t1",
+    t3ThreadUrl: "t3-thread://v2/env/t1",
+    t3Status: "running",
+    updatedAt: "2026-12-31T01:00:00.000Z",
+  };
+  const link2 = {
+    id: "l2",
+    t3ThreadId: "t2",
+    t3ThreadUrl: "t3-thread://v2/env/t2",
+    t3Status: "waiting",
+    updatedAt: "2026-12-31T02:00:00.000Z",
+  };
+  const baseTask = task("t-linked", { t3CodeLinks: [link1] });
+
+  vi.mocked(api.board)
+    .mockResolvedValueOnce({
+      data: { ...project, columns: [{ ...todo, tasks: [baseTask] }] },
+      pagination: { totalPages: 1, relatedTotalPages: 2 },
+    })
+    .mockResolvedValueOnce({
+      data: {
+        ...project,
+        columns: [
+          {
+            ...todo,
+            tasks: [task("t-linked", { t3CodeLinks: [link1, link2] })],
+          },
+        ],
+      },
+    });
+
+  const board = await loadFullBoard(project.id);
+  expect(board.columns[0]?.tasks?.[0]?.t3CodeLinks).toEqual([link1, link2]);
+});

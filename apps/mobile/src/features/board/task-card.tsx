@@ -1,13 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { CalendarDays, ListTree } from "lucide-react-native";
+import { CalendarDays, Cpu, ListTree } from "lucide-react-native";
 import { View } from "react-native";
 
+import { AgentBadge } from "@/components/agent-badge";
 import { Avatar } from "@/components/avatar";
 import { PriorityIcon } from "@/components/icons";
+import { T3StatusPill } from "@/components/t3-status-pill";
 import { Txt } from "@/components/text";
 import { LabelTag, Touch } from "@/components/ui";
+import { normalizeAgentKind, normalizeExecutionMachine } from "@/lib/agent";
 import type { BoardTask } from "@/lib/api/types";
 import { daysOverdue, formatDate, isOverdue, ticketId } from "@/lib/format";
+import { primaryT3Link } from "@/lib/t3-code";
 import { useColors } from "@/theme";
 
 /** The web board card: mono ID, title, label dots, a meta row; overdue cards get a red ring. */
@@ -31,10 +35,17 @@ export function TaskCard({
   const subtasks = task.subtaskCounts?.total
     ? `${task.subtaskCounts.completed ?? 0}/${task.subtaskCounts.total}`
     : null;
+  const t3Link = primaryT3Link(task.t3CodeLinks);
+  const agentKind = normalizeAgentKind(task.assigneeAgentKind);
+  const machine = normalizeExecutionMachine(
+    t3Link?.machineName ?? task.executionMachine,
+  );
   const hasMeta =
     (task.priority && task.priority !== "no-priority") ||
     task.dueDate ||
-    subtasks;
+    subtasks ||
+    t3Link ||
+    machine;
   return (
     <Touch
       onPress={onPress}
@@ -74,11 +85,14 @@ export function TaskCard({
           {ticketId(projectSlug, task.number)}
         </Txt>
         {task.assigneeName ? (
-          <Avatar
-            name={task.assigneeName}
-            image={task.assigneeImage}
-            size={22}
-          />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {agentKind ? <AgentBadge kind={agentKind} compact /> : null}
+            <Avatar
+              name={task.assigneeName}
+              image={task.assigneeImage}
+              size={22}
+            />
+          </View>
         ) : null}
       </View>
       <Txt variant="card" color={c.ink}>
@@ -103,12 +117,31 @@ export function TaskCard({
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: 14,
+            flexWrap: "wrap",
+            columnGap: 12,
+            rowGap: 6,
             paddingTop: 2,
           }}
         >
           {task.priority && task.priority !== "no-priority" ? (
             <PriorityIcon priority={task.priority} />
+          ) : null}
+          {t3Link ? (
+            <T3StatusPill
+              status={t3Link.t3Status}
+              machineName={machine}
+              showMark
+              compact
+            />
+          ) : machine ? (
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+            >
+              <Cpu size={12} color={c.muted} strokeWidth={2} />
+              <Txt variant="mono" tone="muted">
+                {machine}
+              </Txt>
+            </View>
           ) : null}
           {subtasks ? (
             <View

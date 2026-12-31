@@ -28,6 +28,7 @@ import {
   draftFieldValues,
   hasMissingRequired,
 } from "@/features/task/new-task-fields";
+import { memberPickerHint } from "@/lib/agent";
 import { api } from "@/lib/api/endpoints";
 import type { CustomFieldDefinition, Json } from "@/lib/api/types";
 import { formatDate, toApiDate, toIsoDay, type Day } from "@/lib/format";
@@ -588,7 +589,7 @@ export default function NewTaskScreen() {
               m.id === session.userId
                 ? t("mobile:taskFields.you", { name: m.name })
                 : m.name,
-            hint: m.email,
+            hint: memberPickerHint(m, t("mobile:meta.role.agent")),
             leading: <Avatar name={m.name} image={m.image} size={28} />,
           })),
         ]}

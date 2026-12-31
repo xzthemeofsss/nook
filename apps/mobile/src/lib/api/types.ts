@@ -10,6 +10,7 @@ export type Json =
 
 export type InstanceConfig = {
   isCloud?: boolean;
+  instanceName?: string | null;
   disableRegistration?: boolean;
   disablePasswordRegistration?: boolean;
   disableEmailOtpSignIn?: boolean;
@@ -20,6 +21,96 @@ export type InstanceConfig = {
   hasDiscordSignIn?: boolean;
   hasCustomOAuth?: boolean;
   disableLoginForm?: boolean;
+};
+
+export type AgentKind = "t3" | "alma" | "codex" | "pi";
+
+export type T3ThreadStatus =
+  | "idle"
+  | "preparing"
+  | "queued"
+  | "starting"
+  | "running"
+  | "waiting"
+  | "completed"
+  | "settled"
+  | "interrupted"
+  | "failed"
+  | "cancelled"
+  | "rolled_back";
+
+export type T3RuntimeMode =
+  | "approval-required"
+  | "auto-accept-edits"
+  | "auto"
+  | "full-access";
+
+export type T3InteractionMode = "default" | "plan";
+
+export type TaskT3CodeLinkSummary = {
+  id: string;
+  t3ThreadId: string;
+  environmentId?: string | null;
+  machineName?: string | null;
+  t3ThreadUrl: string;
+  t3ThreadTitle?: string | null;
+  t3Status: T3ThreadStatus | string;
+  updatedAt: string;
+};
+
+export type T3CodeTaskLink = {
+  id: string;
+  taskId: string;
+  projectId: string;
+  integrationId?: string | null;
+  t3ProjectId?: string | null;
+  environmentId?: string | null;
+  machineName?: string | null;
+  t3ThreadId: string;
+  t3ThreadTitle?: string | null;
+  t3ThreadUrl: string;
+  t3Status: T3ThreadStatus;
+  statusSummary?: string | null;
+  latestRunId?: string | null;
+  nookAgentId?: string | null;
+  nookAgentName?: string | null;
+  providerInstanceId?: string | null;
+  model?: string | null;
+  runtimeMode?: T3RuntimeMode | null;
+  interactionMode?: T3InteractionMode | null;
+  lastSyncedAt?: string | null;
+  lastMappedColumnSlug?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type T3CodeConnection = {
+  id: string;
+  projectId: string;
+  t3ProjectId: string;
+  t3ProjectTitle?: string | null;
+  workspaceRoot?: string | null;
+  environmentId?: string | null;
+  environmentName?: string | null;
+  autoSyncStatus: boolean;
+  isActive: boolean;
+};
+
+export type UpdateT3CodeTaskLinkBody = {
+  t3ThreadTitle?: string | null;
+  t3ThreadUrl?: string;
+  machineName?: string | null;
+  t3Status?: T3ThreadStatus;
+  settled?: boolean;
+  statusSummary?: string | null;
+  syncTaskStatus?: boolean;
+  syncTaskAssignee?: boolean;
+};
+
+export type T3CodeTaskLinkMutationResponse = {
+  link: T3CodeTaskLink;
+  taskStatusSyncedTo?: string | null;
+  taskAssigneeSyncedTo?: string | null;
 };
 
 export type CurrentUser = {
@@ -89,6 +180,7 @@ export type WorkspaceMember = {
   name: string;
   email: string;
   image?: string | null;
+  agentKind?: AgentKind | null;
   role: string;
 };
 
@@ -165,12 +257,15 @@ export type BoardTask = {
   position?: number | null;
   createdAt?: string | null;
   userId?: string | null;
+  executionMachine?: string | null;
   assigneeName?: string | null;
   assigneeId?: string | null;
   assigneeImage?: string | null;
+  assigneeAgentKind?: AgentKind | null;
   projectId: string;
   subtaskCounts?: { completed?: number; total?: number } | null;
   labels?: TaskLabel[];
+  t3CodeLinks?: TaskT3CodeLinkSummary[];
 };
 
 export type BoardColumn = {
@@ -212,6 +307,7 @@ export type Task = {
   position?: number | null;
   number?: number | null;
   userId?: string | null;
+  executionMachine?: string | null;
   title: string;
   description?: string | null;
   descriptionDeferred?: boolean | null;
@@ -224,6 +320,8 @@ export type Task = {
   columnId?: string | null;
   assigneeName?: string | null;
   assigneeId?: string | null;
+  assigneeAgentKind?: AgentKind | null;
+  t3CodeLinks?: TaskT3CodeLinkSummary[];
 };
 
 export type DescriptionPage = {

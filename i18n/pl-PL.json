@@ -5217,6 +5217,36 @@
 				"more": "Więcej",
 				"editTitle": "Edytuj tytuł",
 				"addDescription": "Dodaj opis…"
+			},
+			"t3Code": {
+				"changeStatus": "Thread status",
+				"copyThreadLink": "Copy thread link",
+				"desktopLinkCopied": "T3 Code isn’t installed on this device. Thread link copied.",
+				"empty": "No linked threads",
+				"openThread": "Open thread",
+				"statuses": {
+					"cancelled": "Cancelled",
+					"completed": "Turn finished",
+					"failed": "Failed",
+					"idle": "Idle",
+					"interrupted": "Interrupted",
+					"preparing": "Preparing",
+					"queued": "Queued",
+					"rolled_back": "Rolled back",
+					"running": "Running",
+					"settled": "Settled",
+					"starting": "Starting",
+					"waiting": "Waiting"
+				},
+				"statusSynced": "Task status synced to {{status}}",
+				"statusUpdated": "Thread status updated",
+				"threadLinkCopied": "Thread link copied",
+				"title": "T3 Code",
+				"unlink": "Unlink thread",
+				"unlinkConfirm": "Unlink",
+				"unlinked": "Thread unlinked",
+				"unlinkMessage": "Remove {{thread}} from this task.",
+				"unlinkTitle": "Unlink T3 Code thread?"
 			}
 		},
 		"workspaceNew": {
@@ -5653,13 +5683,15 @@
 				"owner": "Właściciel",
 				"admin": "Administrator",
 				"member": "Członek",
-				"viewer": "Obserwator"
+				"viewer": "Obserwator",
+				"agent": "Agent"
 			},
 			"roleHint": {
 				"owner": "Pełna kontrola, w tym usunięcie obszaru roboczego",
 				"admin": "Może też zarządzać członkami i ustawieniami",
 				"member": "Może tworzyć i edytować zadania",
-				"viewer": "Może przeglądać projekty i zadania"
+				"viewer": "Może przeglądać projekty i zadania",
+				"agent": "Automated agent that can read projects and update tasks"
 			}
 		},
 		"account": {

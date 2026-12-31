@@ -5284,13 +5284,15 @@
 				"admin": "Administrador",
 				"member": "Membro",
 				"owner": "Proprietário",
-				"viewer": "Visualizador"
+				"viewer": "Visualizador",
+				"agent": "Agent"
 			},
 			"roleHint": {
 				"admin": "Também pode gerenciar membros e configurações",
 				"member": "Pode criar e editar tarefas",
 				"owner": "Controle total, incluindo excluir o espaço de trabalho",
-				"viewer": "Pode visualizar projetos e tarefas"
+				"viewer": "Pode visualizar projetos e tarefas",
+				"agent": "Automated agent that can read projects and update tasks"
 			}
 		},
 		"myTasks": {
@@ -5669,6 +5671,36 @@
 				"stop": "Parar",
 				"title": "Tempo",
 				"total": "{{duration}} no total"
+			},
+			"t3Code": {
+				"changeStatus": "Thread status",
+				"copyThreadLink": "Copy thread link",
+				"desktopLinkCopied": "T3 Code isn’t installed on this device. Thread link copied.",
+				"empty": "No linked threads",
+				"openThread": "Open thread",
+				"statuses": {
+					"cancelled": "Cancelled",
+					"completed": "Turn finished",
+					"failed": "Failed",
+					"idle": "Idle",
+					"interrupted": "Interrupted",
+					"preparing": "Preparing",
+					"queued": "Queued",
+					"rolled_back": "Rolled back",
+					"running": "Running",
+					"settled": "Settled",
+					"starting": "Starting",
+					"waiting": "Waiting"
+				},
+				"statusSynced": "Task status synced to {{status}}",
+				"statusUpdated": "Thread status updated",
+				"threadLinkCopied": "Thread link copied",
+				"title": "T3 Code",
+				"unlink": "Unlink thread",
+				"unlinkConfirm": "Unlink",
+				"unlinked": "Thread unlinked",
+				"unlinkMessage": "Remove {{thread}} from this task.",
+				"unlinkTitle": "Unlink T3 Code thread?"
 			}
 		},
 		"taskFields": {

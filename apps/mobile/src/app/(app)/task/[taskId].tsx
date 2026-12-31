@@ -36,6 +36,7 @@ import {
   Subtasks,
   TimeTracking,
 } from "@/features/task/sections";
+import { T3CodeSection } from "@/features/task/t3-code-section";
 import { useTaskDetail, useTaskExtras } from "@/features/task/use-task";
 import { userMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
@@ -315,6 +316,12 @@ export default function TaskScreen() {
                       params: { taskId: id },
                     })
                   }
+                />
+                <T3CodeSection
+                  taskId={task.id}
+                  links={ex.t3CodeLinks}
+                  connection={ex.t3CodeConnection}
+                  workspaceId={workspaceId}
                 />
                 <Links taskId={task.id} extras={ex} />
                 <TimeTracking

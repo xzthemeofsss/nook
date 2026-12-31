@@ -1,14 +1,21 @@
-import { CalendarDays, CalendarPlus, Tag } from "lucide-react-native";
+import { CalendarDays, CalendarPlus, Cpu, Tag } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AgentBadge } from "@/components/agent-badge";
 import { Avatar, EmptyAvatar } from "@/components/avatar";
 import { PriorityIcon, StatusIcon } from "@/components/icons";
 import { DatePickerSheet } from "@/components/pickers";
 import { OptionSheet } from "@/components/sheet";
 import { Txt } from "@/components/text";
 import { LabelDot, Touch } from "@/components/ui";
+import {
+  isAgentMember,
+  memberPickerHint,
+  normalizeAgentKind,
+  normalizeExecutionMachine,
+} from "@/lib/agent";
 import { api } from "@/lib/api/endpoints";
 import type { WorkspaceMember } from "@/lib/api/types";
 import { formatDate, toApiDate } from "@/lib/format";
@@ -96,6 +103,11 @@ export function Properties({
     (m) => m.id === (task.assigneeId ?? task.userId),
   );
   const assigneeName = assignee?.name ?? task.assigneeName;
+  const assigneeAgentKind =
+    normalizeAgentKind(assignee?.agentKind) ??
+    normalizeAgentKind(task.assigneeAgentKind);
+  const assigneeIsAgent = isAgentMember(assignee) || assigneeAgentKind !== null;
+  const executionMachine = normalizeExecutionMachine(task.executionMachine);
   const { column, late, overdue } = taskStatus(task, columns);
   const close = () => setPicker(null);
 
@@ -167,7 +179,18 @@ export function Properties({
         >
           {assigneeName ?? t("mobile:taskFields.assignee")}
         </Txt>
+        {assigneeIsAgent ? (
+          <AgentBadge kind={assigneeAgentKind} compact />
+        ) : null}
       </PropChip>
+      {executionMachine ? (
+        <PropChip>
+          <Cpu size={14} color={c.ink2} strokeWidth={2} />
+          <Txt variant="mono" weight="medium">
+            {executionMachine}
+          </Txt>
+        </PropChip>
+      ) : null}
       <PropChip
         onPress={canChangeLabels ? () => setPicker("labels") : undefined}
         dashed={!labels.length}
@@ -281,7 +304,7 @@ export function Properties({
               m.id === currentUserId
                 ? t("mobile:taskFields.you", { name: m.name })
                 : m.name,
-            hint: m.email,
+            hint: memberPickerHint(m, t("mobile:meta.role.agent")),
             leading: <Avatar name={m.name} image={m.image} size={28} />,
           })),
         ]}

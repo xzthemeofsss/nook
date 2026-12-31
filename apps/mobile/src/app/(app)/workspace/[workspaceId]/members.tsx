@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { AgentBadge } from "@/components/agent-badge";
 import { Avatar } from "@/components/avatar";
 import {
   ErrorState,
@@ -24,6 +25,7 @@ import {
   TextField,
   Touch,
 } from "@/components/ui";
+import { isAgentRole } from "@/lib/agent";
 import { userMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import type {
@@ -191,6 +193,7 @@ export default function MembersScreen() {
               <Group>
                 {members.map((m, i) => {
                   const isSelf = m.userId === session.userId;
+                  const agent = isAgentRole(m.role);
                   const editable =
                     (canUpdateMembers || canRemoveMembers) &&
                     !hasRole(m.role, "owner") &&
@@ -207,18 +210,33 @@ export default function MembersScreen() {
                         size={32}
                       />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Txt variant="body" numberOfLines={1}>
-                          {m.user?.name ?? t("mobile:members.people.unknown")}
-                          {isSelf ? (
-                            <Txt variant="body" tone="faint">
-                              {" "}
-                              {t("mobile:members.people.you")}
-                            </Txt>
-                          ) : null}
-                        </Txt>
-                        <Txt variant="caption" tone="faint" numberOfLines={1}>
-                          {m.user?.email}
-                        </Txt>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
+                          <Txt
+                            variant="body"
+                            numberOfLines={1}
+                            style={{ flexShrink: 1 }}
+                          >
+                            {m.user?.name ?? t("mobile:members.people.unknown")}
+                            {isSelf ? (
+                              <Txt variant="body" tone="faint">
+                                {" "}
+                                {t("mobile:members.people.you")}
+                              </Txt>
+                            ) : null}
+                          </Txt>
+                          {agent ? <AgentBadge compact /> : null}
+                        </View>
+                        {!agent && m.user?.email ? (
+                          <Txt variant="caption" tone="faint" numberOfLines={1}>
+                            {m.user.email}
+                          </Txt>
+                        ) : null}
                       </View>
                       <View
                         style={{

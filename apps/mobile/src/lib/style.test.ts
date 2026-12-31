@@ -18,6 +18,7 @@ describe("hasRole", () => {
 describe("roleLabel", () => {
   it("labels known roles and joins comma-separated ones", () => {
     expect(roleLabel("owner")).toBe("Owner");
+    expect(roleLabel("agent")).toBe("Agent");
     expect(roleLabel("admin,viewer")).toBe("Admin, Viewer");
   });
 
@@ -32,6 +33,9 @@ describe("translated constants", () => {
     expect(priorityLabel(null)).toBe("No priority");
     expect(LABEL_COLORS[0].label).toBe("Stone");
     expect(LABEL_COLORS.at(-1)?.label).toBe("Orchid");
+    expect(ROLE_HINTS.agent).toBe(
+      "Automated agent that can read projects and update tasks",
+    );
     expect(ROLE_HINTS.viewer).toBe("Can view projects and tasks");
     expect(ROLE_HINTS.auditor).toBeUndefined();
   });

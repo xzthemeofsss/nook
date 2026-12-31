@@ -20699,6 +20699,127 @@
 								"openFailed"
 							]
 						},
+						"t3Code": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"changeStatus": {
+									"type": "string"
+								},
+								"statusUpdated": {
+									"type": "string"
+								},
+								"statusSynced": {
+									"type": "string"
+								},
+								"unlink": {
+									"type": "string"
+								},
+								"unlinkTitle": {
+									"type": "string"
+								},
+								"unlinkMessage": {
+									"type": "string"
+								},
+								"unlinkConfirm": {
+									"type": "string"
+								},
+								"unlinked": {
+									"type": "string"
+								},
+								"copyThreadLink": {
+									"type": "string"
+								},
+								"threadLinkCopied": {
+									"type": "string"
+								},
+								"openThread": {
+									"type": "string"
+								},
+								"desktopLinkCopied": {
+									"type": "string"
+								},
+								"statuses": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"idle": {
+											"type": "string"
+										},
+										"preparing": {
+											"type": "string"
+										},
+										"queued": {
+											"type": "string"
+										},
+										"starting": {
+											"type": "string"
+										},
+										"running": {
+											"type": "string"
+										},
+										"waiting": {
+											"type": "string"
+										},
+										"completed": {
+											"type": "string"
+										},
+										"settled": {
+											"type": "string"
+										},
+										"interrupted": {
+											"type": "string"
+										},
+										"failed": {
+											"type": "string"
+										},
+										"cancelled": {
+											"type": "string"
+										},
+										"rolled_back": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"idle",
+										"preparing",
+										"queued",
+										"starting",
+										"running",
+										"waiting",
+										"completed",
+										"settled",
+										"interrupted",
+										"failed",
+										"cancelled",
+										"rolled_back"
+									]
+								}
+							},
+							"required": [
+								"title",
+								"empty",
+								"changeStatus",
+								"statusUpdated",
+								"statusSynced",
+								"unlink",
+								"unlinkTitle",
+								"unlinkMessage",
+								"unlinkConfirm",
+								"unlinked",
+								"copyThreadLink",
+								"threadLinkCopied",
+								"openThread",
+								"desktopLinkCopied",
+								"statuses"
+							]
+						},
 						"time": {
 							"type": "object",
 							"additionalProperties": false,
@@ -20938,6 +21059,7 @@
 						"subtasks",
 						"relations",
 						"links",
+						"t3Code",
 						"time",
 						"activity",
 						"menu",
@@ -22679,11 +22801,14 @@
 								"member": {
 									"type": "string"
 								},
+								"agent": {
+									"type": "string"
+								},
 								"viewer": {
 									"type": "string"
 								}
 							},
-							"required": ["owner", "admin", "member", "viewer"]
+							"required": ["owner", "admin", "member", "agent", "viewer"]
 						},
 						"roleHint": {
 							"type": "object",
@@ -22698,11 +22823,14 @@
 								"member": {
 									"type": "string"
 								},
+								"agent": {
+									"type": "string"
+								},
 								"viewer": {
 									"type": "string"
 								}
 							},
-							"required": ["owner", "admin", "member", "viewer"]
+							"required": ["owner", "admin", "member", "agent", "viewer"]
 						}
 					},
 					"required": ["priority", "labelColor", "role", "roleHint"]

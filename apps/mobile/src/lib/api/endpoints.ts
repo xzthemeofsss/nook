@@ -20,10 +20,14 @@ import type {
   PendingInvitation,
   Project,
   SearchResponse,
+  T3CodeConnection,
+  T3CodeTaskLink,
+  T3CodeTaskLinkMutationResponse,
   Task,
   TaskRelation,
   TimeEntry,
   UpdateNotificationPreferences,
+  UpdateT3CodeTaskLinkBody,
   Workspace,
   WorkspaceActivity,
   WorkspaceCapabilities,
@@ -345,6 +349,25 @@ export const api = {
     post<unknown>(`api/external-link/task/${taskId}`, { url, title }),
   deleteExternalLink: (taskId: string, id: string) =>
     del<unknown>(`api/external-link/task/${taskId}/${id}`),
+
+  // --- T3 Code integration ---
+  t3CodeConnection: (projectId: string) =>
+    get<T3CodeConnection | null>(
+      `api/t3-code-integration/project/${projectId}`,
+    ),
+  taskT3CodeLinks: (taskId: string) =>
+    get<T3CodeTaskLink[]>(`api/t3-code-integration/task/${taskId}/links`),
+  updateTaskT3CodeLink: (
+    taskId: string,
+    linkId: string,
+    body: UpdateT3CodeTaskLinkBody,
+  ) =>
+    patch<T3CodeTaskLinkMutationResponse>(
+      `api/t3-code-integration/task/${taskId}/links/${linkId}`,
+      body,
+    ),
+  deleteTaskT3CodeLink: (taskId: string, linkId: string) =>
+    del<unknown>(`api/t3-code-integration/task/${taskId}/links/${linkId}`),
 
   // --- Custom fields ---
   customFields: (projectId: string) =>

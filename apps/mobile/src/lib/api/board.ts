@@ -1,21 +1,34 @@
 import { api } from "./endpoints";
-import type { BoardColumn, BoardData, BoardTask, TaskLabel } from "./types";
+import type {
+  BoardColumn,
+  BoardData,
+  BoardTask,
+  TaskLabel,
+  TaskT3CodeLinkSummary,
+} from "./types";
 
-function mergeLabels(a: TaskLabel[] = [], b: TaskLabel[] = []): TaskLabel[] {
-  const byId = new Map<string, TaskLabel>();
-  [...a, ...b].forEach((l) => byId.set(l.id, l));
+function mergeById<T extends { id: string }>(a: T[] = [], b: T[] = []): T[] {
+  const byId = new Map<string, T>();
+  [...a, ...b].forEach((item) => byId.set(item.id, item));
   return [...byId.values()];
 }
 
 function appendTo(target: Map<string, BoardTask>, tasks: BoardTask[] = []) {
   for (const task of tasks) {
     const prior = target.get(task.id);
-    target.set(
-      task.id,
-      prior
-        ? { ...prior, labels: mergeLabels(prior.labels, task.labels) }
-        : task,
-    );
+    if (!prior) {
+      target.set(task.id, task);
+      continue;
+    }
+    const mergedT3Links =
+      prior.t3CodeLinks || task.t3CodeLinks
+        ? mergeById<TaskT3CodeLinkSummary>(prior.t3CodeLinks, task.t3CodeLinks)
+        : undefined;
+    target.set(task.id, {
+      ...prior,
+      labels: mergeById<TaskLabel>(prior.labels, task.labels),
+      ...(mergedT3Links ? { t3CodeLinks: mergedT3Links } : {}),
+    });
   }
 }
 
