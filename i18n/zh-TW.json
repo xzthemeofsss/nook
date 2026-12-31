@@ -3331,7 +3331,10 @@
 				"label": "篩選通知",
 				"all": "全部",
 				"unread": "未讀",
-				"mentions": "提及"
+				"mentions": "提及",
+				"agent": "Agent",
+				"notifications": "Notifications",
+				"overview": "Overview"
 			},
 			"emptyFilter": "沒有符合條件的通知",
 			"loadError": "無法載入通知。",
@@ -3342,7 +3345,17 @@
 			"taskUnavailable": "這個任務已無法存取。",
 			"taskLoadError": "無法載入這個任務。",
 			"actionError": "無法更新收件匣，請再試一次。",
-			"readCleared": "已刪除已讀通知"
+			"readCleared": "已刪除已讀通知",
+			"agent": {
+				"allMachines": "All machines",
+				"emptySubtitle": "Linked T3 Code sessions across projects will appear here.",
+				"emptyTitle": "No agent runs",
+				"filterByMachine": "Filter agent runs by machine",
+				"needsYou": "Needs you",
+				"openThread": "Open session",
+				"recent": "Recent",
+				"running": "Running"
+			}
 		}
 	},
 	"activity": {
@@ -4206,6 +4219,19 @@
 			"placeholder": "e.g. zepplin, odo, pve, lucario",
 			"unset": "Not set",
 			"updateError": "Failed to update execution machine"
+		},
+		"acceptanceCriteria": {
+			"addTrigger": "Add acceptance criteria",
+			"placeholder": "Add an acceptance criterion and press Enter...",
+			"remove": "Remove criterion",
+			"saveError": "Failed to update acceptance criteria",
+			"title": "Acceptance criteria"
+		},
+		"agentRuns": {
+			"empty": "No agent runs linked yet.",
+			"linkSession": "Link session",
+			"title": "Agent runs",
+			"unlink": "Unlink agent session {{session}}"
 		}
 	},
 	"invitations": {

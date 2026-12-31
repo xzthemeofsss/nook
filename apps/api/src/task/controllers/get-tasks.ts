@@ -306,6 +306,7 @@ async function getTasksPage(
             t3ThreadUrl: t3CodeTaskLinkTable.t3ThreadUrl,
             t3ThreadTitle: t3CodeTaskLinkTable.t3ThreadTitle,
             t3Status: t3CodeTaskLinkTable.t3Status,
+            statusSummary: t3CodeTaskLinkTable.statusSummary,
             updatedAt: t3CodeTaskLinkTable.updatedAt,
           })
           .from(t3CodeTaskLinkTable)
@@ -371,6 +372,7 @@ async function getTasksPage(
       t3ThreadUrl: string;
       t3ThreadTitle: string | null;
       t3Status: string;
+      statusSummary: string | null;
       updatedAt: Date;
     }>
   >();
@@ -384,6 +386,7 @@ async function getTasksPage(
       t3ThreadUrl: t3Link.t3ThreadUrl,
       t3ThreadTitle: t3Link.t3ThreadTitle,
       t3Status: t3Link.t3Status,
+      statusSummary: t3Link.statusSummary,
       updatedAt: t3Link.updatedAt,
     };
     if (existing) existing.push(summary);

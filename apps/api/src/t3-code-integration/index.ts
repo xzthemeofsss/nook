@@ -19,12 +19,14 @@ import {
   getTaskT3CodeLinks,
   updateTaskT3CodeLink,
 } from "./controllers/task-links";
+import { getWorkspaceT3CodeLinks } from "./controllers/workspace-links";
 import {
   t3CodeDeletedLinkSchema,
   t3CodeDeleteResultSchema,
   t3CodeProjectConnectionSchema,
   t3CodeTaskLinkListSchema,
   t3CodeTaskLinkMutationResponseSchema,
+  workspaceT3CodeRunsResponseSchema,
 } from "./response";
 import {
   createT3CodeIntegrationBody,
@@ -34,6 +36,8 @@ import {
   taskLinkParam,
   updateT3CodeIntegrationBody,
   updateT3CodeTaskLinkBody,
+  workspaceIdParam,
+  workspaceT3CodeLinksQuery,
 } from "./schema";
 
 const manageProject = [
@@ -55,6 +59,33 @@ const updateTask = [
   workspaceAccess.fromTaskId("taskId"),
   requireWorkspacePermission({ task: ["update"] }),
 ];
+
+const readWorkspaceRuns = [
+  workspaceAccess.fromParam("workspaceId"),
+  requireWorkspacePermission({ project: ["read"] }),
+];
+
+const getWorkspaceLinksRoute = createRoute({
+  method: "get",
+  path: "/workspace/{workspaceId}/links",
+  operationId: "getWorkspaceT3CodeLinks",
+  tags: ["T3 Code"],
+  summary: "List T3 Code runs across accessible projects in a workspace",
+  description:
+    "Return aggregated T3 Code thread links across all accessible non-archived projects in the workspace, sorted by urgency with summary counts and execution machines.",
+  middleware: readWorkspaceRuns,
+  request: {
+    params: workspaceIdParam,
+    query: workspaceT3CodeLinksQuery,
+  },
+  responses: {
+    200: jsonResponse(
+      "Aggregated workspace T3 Code runs",
+      workspaceT3CodeRunsResponseSchema,
+    ),
+    403: errorResponse("Workspace access denied"),
+  },
+});
 
 const getProjectIntegrationRoute = createRoute({
   method: "get",
@@ -233,6 +264,19 @@ const deleteTaskLinkRoute = createRoute({
 });
 
 const t3CodeIntegration = apiRouter<BaseVariables & { workspaceId: string }>()
+  .openapi(getWorkspaceLinksRoute, async (c) => {
+    const { workspaceId } = c.req.valid("param");
+    const { machine, limit } = c.req.valid("query");
+    return c.json(
+      await getWorkspaceT3CodeLinks({
+        workspaceId,
+        userId: c.get("userId"),
+        machine,
+        limit,
+      }),
+      200,
+    );
+  })
   .openapi(getProjectIntegrationRoute, async (c) => {
     const { projectId } = c.req.valid("param");
     return c.json(await getT3CodeIntegration(projectId), 200);

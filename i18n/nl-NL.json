@@ -3384,7 +3384,10 @@
 				"all": "All",
 				"label": "Filter notifications",
 				"mentions": "Mentions",
-				"unread": "Unread"
+				"unread": "Unread",
+				"agent": "Agent",
+				"notifications": "Notifications",
+				"overview": "Overview"
 			},
 			"openTask": "Open task",
 			"pageTitle": "Inbox",
@@ -3396,7 +3399,17 @@
 			"loadError": "Notifications couldn't be loaded.",
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Je inbox kon niet worden bijgewerkt. Probeer het opnieuw.",
-			"readCleared": "Gelezen meldingen verwijderd"
+			"readCleared": "Gelezen meldingen verwijderd",
+			"agent": {
+				"allMachines": "All machines",
+				"emptySubtitle": "Linked T3 Code sessions across projects will appear here.",
+				"emptyTitle": "No agent runs",
+				"filterByMachine": "Filter agent runs by machine",
+				"needsYou": "Needs you",
+				"openThread": "Open session",
+				"recent": "Recent",
+				"running": "Running"
+			}
 		}
 	},
 	"activity": {
@@ -4280,6 +4293,19 @@
 			"placeholder": "e.g. zepplin, odo, pve, lucario",
 			"unset": "Not set",
 			"updateError": "Failed to update execution machine"
+		},
+		"acceptanceCriteria": {
+			"addTrigger": "Add acceptance criteria",
+			"placeholder": "Add an acceptance criterion and press Enter...",
+			"remove": "Remove criterion",
+			"saveError": "Failed to update acceptance criteria",
+			"title": "Acceptance criteria"
+		},
+		"agentRuns": {
+			"empty": "No agent runs linked yet.",
+			"linkSession": "Link session",
+			"title": "Agent runs",
+			"unlink": "Unlink agent session {{session}}"
 		}
 	},
 	"invitations": {

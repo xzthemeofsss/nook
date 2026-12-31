@@ -35,6 +35,11 @@ async function getTask(taskId: string, board = false, userId?: string) {
       dueDate: taskTable.dueDate,
       completedAt: taskTable.completedAt,
       recurrence: taskTable.recurrence,
+      ...(board
+        ? {}
+        : {
+            acceptanceCriteria: taskTable.acceptanceCriteria,
+          }),
       position: taskTable.position,
       createdAt: taskTable.createdAt,
       userId: taskTable.userId,
@@ -92,6 +97,7 @@ async function getTask(taskId: string, board = false, userId?: string) {
           t3ThreadUrl: t3CodeTaskLinkTable.t3ThreadUrl,
           t3ThreadTitle: t3CodeTaskLinkTable.t3ThreadTitle,
           t3Status: t3CodeTaskLinkTable.t3Status,
+          statusSummary: t3CodeTaskLinkTable.statusSummary,
           updatedAt: t3CodeTaskLinkTable.updatedAt,
         })
         .from(t3CodeTaskLinkTable)

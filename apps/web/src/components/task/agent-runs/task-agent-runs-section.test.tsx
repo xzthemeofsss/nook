@@ -13,13 +13,15 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { T3CodeTaskLinksSection } from "./t3-code-task-links-section";
+import type { ExternalLink } from "@/types/external-link";
+import { TaskAgentRunsSection } from "./task-agent-runs-section";
 
 const mocks = vi.hoisted(() => ({
   canUpdateTasks: vi.fn(),
   createMutateAsync: vi.fn(),
   updateMutateAsync: vi.fn(),
   deleteMutateAsync: vi.fn(),
+  deleteExternalMutateAsync: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   projectConnection: {
@@ -48,6 +50,7 @@ const mocks = vi.hoisted(() => ({
       integrationId: "int-1",
       t3ProjectId: "mcp:proj-nook",
       environmentId: "env-1",
+      machineName: "zepplin",
       t3ThreadId: "mcp:launch:abc",
       t3ThreadTitle: "NOK-10 Linkage",
       t3ThreadUrl: "t3-thread://v2/env-1/mcp:launch:abc",
@@ -93,6 +96,13 @@ vi.mock("@/hooks/queries/t3-code-integration/use-task-t3-code-links", () => ({
   }),
 }));
 
+vi.mock("@/hooks/mutations/external-link/use-delete-external-link", () => ({
+  default: () => ({
+    mutateAsync: mocks.deleteExternalMutateAsync,
+    isPending: false,
+  }),
+}));
+
 vi.mock("@/lib/toast", () => ({
   toast: {
     success: mocks.toastSuccess,
@@ -108,6 +118,7 @@ beforeEach(() => {
     taskAssigneeSyncedTo: null,
   });
   mocks.deleteMutateAsync.mockResolvedValue({ id: "link-1" });
+  mocks.deleteExternalMutateAsync.mockResolvedValue({ id: "ext-1" });
 });
 
 afterEach(() => {
@@ -115,17 +126,38 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-describe("T3CodeTaskLinksSection", () => {
-  it("displays linked T3 thread, agent badge, summary, and syncs status changes", async () => {
-    render(<T3CodeTaskLinksSection taskId="task-1" projectId="proj-1" />);
+describe("TaskAgentRunsSection", () => {
+  it("renders T3 and non-T3 agent runs together under a generic Agent runs header", async () => {
+    const externalLinks = [
+      {
+        id: "ext-1",
+        taskId: "task-1",
+        integrationId: null,
+        resourceType: "codex_session",
+        externalId: "c-1",
+        url: "codex://sessions/1",
+        title: "Codex verification pass",
+        metadata: { machineName: "odo" },
+      },
+    ] as unknown as ExternalLink[];
 
-    const linkEl = screen.getByRole("link", { name: /NOK-10 Linkage/ });
-    expect(linkEl).toHaveAttribute(
-      "href",
-      "t3-thread://v2/env-1/mcp:launch:abc",
+    render(
+      <TaskAgentRunsSection
+        taskId="task-1"
+        projectId="proj-1"
+        externalLinks={externalLinks}
+      />,
     );
-    expect(screen.getByText("Coder Agent · gemini-4-neon")).toBeInTheDocument();
-    expect(screen.getByText("Implementing API routes")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: "tasks:agentRuns.title" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /NOK-10 Linkage/ }),
+    ).toHaveAttribute("href", "t3-thread://v2/env-1/mcp:launch:abc");
+    expect(
+      screen.getByRole("link", { name: /Codex verification pass/ }),
+    ).toHaveAttribute("href", "codex://sessions/1");
 
     const statusSelect = screen.getByRole("combobox");
     fireEvent.change(statusSelect, { target: { value: "completed" } });
@@ -136,18 +168,16 @@ describe("T3CodeTaskLinksSection", () => {
         data: { t3Status: "completed", syncTaskStatus: true },
       }),
     );
-    expect(mocks.toastSuccess).toHaveBeenCalled();
-  });
 
-  it("unlinks the thread when unlink button is clicked", async () => {
-    render(<T3CodeTaskLinksSection taskId="task-1" projectId="proj-1" />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "tasks:t3CodeLinks.unlink" }),
-    );
-
+    const unlinkButtons = screen.getAllByRole("button", {
+      name: "tasks:agentRuns.unlink",
+    });
+    fireEvent.click(unlinkButtons[1]!);
     await waitFor(() =>
-      expect(mocks.deleteMutateAsync).toHaveBeenCalledWith("link-1"),
+      expect(mocks.deleteExternalMutateAsync).toHaveBeenCalledWith({
+        id: "ext-1",
+        taskId: "task-1",
+      }),
     );
   });
 });

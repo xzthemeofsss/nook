@@ -13866,9 +13866,26 @@
 								},
 								"mentions": {
 									"type": "string"
+								},
+								"overview": {
+									"type": "string"
+								},
+								"notifications": {
+									"type": "string"
+								},
+								"agent": {
+									"type": "string"
 								}
 							},
-							"required": ["label", "all", "unread", "mentions"]
+							"required": [
+								"label",
+								"all",
+								"unread",
+								"mentions",
+								"overview",
+								"notifications",
+								"agent"
+							]
 						},
 						"emptyFilter": {
 							"type": "string"
@@ -13899,6 +13916,46 @@
 						},
 						"readCleared": {
 							"type": "string"
+						},
+						"agent": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"needsYou": {
+									"type": "string"
+								},
+								"running": {
+									"type": "string"
+								},
+								"recent": {
+									"type": "string"
+								},
+								"allMachines": {
+									"type": "string"
+								},
+								"filterByMachine": {
+									"type": "string"
+								},
+								"openThread": {
+									"type": "string"
+								},
+								"emptyTitle": {
+									"type": "string"
+								},
+								"emptySubtitle": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"needsYou",
+								"running",
+								"recent",
+								"allMachines",
+								"filterByMachine",
+								"openThread",
+								"emptyTitle",
+								"emptySubtitle"
+							]
 						}
 					},
 					"required": [
@@ -13916,7 +13973,8 @@
 						"taskUnavailable",
 						"taskLoadError",
 						"actionError",
-						"readCleared"
+						"readCleared",
+						"agent"
 					]
 				}
 			},
@@ -17786,6 +17844,53 @@
 						"success",
 						"error"
 					]
+				},
+				"agentRuns": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"linkSession": {
+							"type": "string"
+						},
+						"unlink": {
+							"type": "string"
+						}
+					},
+					"required": ["title", "empty", "linkSession", "unlink"]
+				},
+				"acceptanceCriteria": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"addTrigger": {
+							"type": "string"
+						},
+						"placeholder": {
+							"type": "string"
+						},
+						"remove": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"addTrigger",
+						"placeholder",
+						"remove",
+						"saveError"
+					]
 				}
 			},
 			"required": [
@@ -17844,7 +17949,9 @@
 				"dateFilter",
 				"timeTracking",
 				"promote",
-				"convertToProject"
+				"convertToProject",
+				"agentRuns",
+				"acceptanceCriteria"
 			]
 		},
 		"invitations": {

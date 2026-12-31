@@ -3438,7 +3438,10 @@
 				"all": "Tout",
 				"label": "Filtrer les notifications",
 				"mentions": "Mentions",
-				"unread": "Non lues"
+				"unread": "Non lues",
+				"agent": "Agent",
+				"notifications": "Notifications",
+				"overview": "Overview"
 			},
 			"openTask": "Ouvrir la tâche",
 			"pageTitle": "Boîte de réception",
@@ -3450,7 +3453,17 @@
 			"loadError": "Impossible de charger les notifications.",
 			"taskLoadError": "Impossible de charger cette tâche.",
 			"actionError": "Impossible de mettre à jour votre boîte de réception. Réessayez.",
-			"readCleared": "Notifications lues supprimées"
+			"readCleared": "Notifications lues supprimées",
+			"agent": {
+				"allMachines": "All machines",
+				"emptySubtitle": "Linked T3 Code sessions across projects will appear here.",
+				"emptyTitle": "No agent runs",
+				"filterByMachine": "Filter agent runs by machine",
+				"needsYou": "Needs you",
+				"openThread": "Open session",
+				"recent": "Recent",
+				"running": "Running"
+			}
 		}
 	},
 	"activity": {
@@ -4354,6 +4367,19 @@
 			"placeholder": "e.g. zepplin, odo, pve, lucario",
 			"unset": "Not set",
 			"updateError": "Failed to update execution machine"
+		},
+		"acceptanceCriteria": {
+			"addTrigger": "Add acceptance criteria",
+			"placeholder": "Add an acceptance criterion and press Enter...",
+			"remove": "Remove criterion",
+			"saveError": "Failed to update acceptance criteria",
+			"title": "Acceptance criteria"
+		},
+		"agentRuns": {
+			"empty": "No agent runs linked yet.",
+			"linkSession": "Link session",
+			"title": "Agent runs",
+			"unlink": "Unlink agent session {{session}}"
 		}
 	},
 	"invitations": {

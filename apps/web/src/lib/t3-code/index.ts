@@ -20,7 +20,24 @@ export {
   T3_CODE_TASK_EXECUTION_INSTRUCTIONS,
   T3_CODE_WEB_ORIGIN,
 } from "./links";
+export {
+  formatT3SessionTooltip,
+  getT3SessionVisualState,
+  isKnownT3ThreadStatus,
+  normalizeT3StatusSummary,
+  selectPrimaryT3CodeSession,
+  type T3SessionVisualState,
+  type T3SessionVisualTone,
+} from "./session-status";
+export {
+  classifyWorkspaceRunBucket,
+  type GroupedWorkspaceRuns,
+  groupWorkspaceRuns,
+  resolveWorkspaceRunDesktopUrl,
+  type WorkspaceRunBucketKey,
+} from "./workspace-runs";
 export type {
+  T3CodeAcceptanceCriterion,
   T3CodeBoundSession,
   T3CodeLaunchMode,
   T3CodeLaunchResult,

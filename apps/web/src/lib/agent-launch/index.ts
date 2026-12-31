@@ -10,10 +10,14 @@ const ALLOWED_SESSION_PROTOCOLS = new Set([
 ]);
 
 export type BoundAgentSessionLink = {
+  id?: string;
   kind: Exclude<AgentKind, "t3">;
   url: string;
   title: string | null;
+  metadata?: Record<string, unknown> | null;
 };
+
+type AgentLinkCandidateWithId = T3CodeLinkCandidate & { id?: string };
 
 function isAllowedSessionUrl(rawUrl: string): boolean {
   try {
@@ -57,31 +61,49 @@ function detectNonT3LinkKind(
   return null;
 }
 
-export function findBoundAgentSessionLink(
-  externalLinks: readonly T3CodeLinkCandidate[] | null | undefined,
-  preferredKind?: Exclude<AgentKind, "t3"> | null,
-): BoundAgentSessionLink | null {
-  if (!externalLinks || externalLinks.length === 0) return null;
+export function findAllBoundAgentSessionLinks(
+  externalLinks: readonly AgentLinkCandidateWithId[] | null | undefined,
+): BoundAgentSessionLink[] {
+  if (!externalLinks || externalLinks.length === 0) return [];
 
-  let firstMatch: BoundAgentSessionLink | null = null;
+  const results: BoundAgentSessionLink[] = [];
   for (const link of externalLinks) {
     if (!isAllowedSessionUrl(link.url)) continue;
     const detected = detectNonT3LinkKind(link);
     if (!detected) continue;
-    const candidate: BoundAgentSessionLink = {
+    results.push({
+      id: link.id,
       kind: detected,
       url: link.url.trim(),
       title: link.title ?? null,
-    };
-    if (preferredKind && detected === preferredKind) {
-      return candidate;
-    }
-    if (!firstMatch) {
-      firstMatch = candidate;
+      metadata: link.metadata ?? null,
+    });
+  }
+  return results;
+}
+
+export function findBoundAgentSessionLink(
+  externalLinks: readonly AgentLinkCandidateWithId[] | null | undefined,
+  preferredKind?: Exclude<AgentKind, "t3"> | null,
+): BoundAgentSessionLink | null {
+  const all = findAllBoundAgentSessionLinks(externalLinks);
+  if (all.length === 0) return null;
+
+  if (preferredKind) {
+    const preferred = all.find((item) => item.kind === preferredKind);
+    if (preferred) {
+      return {
+        kind: preferred.kind,
+        url: preferred.url,
+        title: preferred.title,
+      };
     }
   }
 
-  return firstMatch;
+  const first = all[0];
+  return first
+    ? { kind: first.kind, url: first.url, title: first.title }
+    : null;
 }
 
 export function resolveTaskEntryAgentKind({

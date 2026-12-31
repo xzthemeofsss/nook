@@ -44,11 +44,18 @@ export type T3CodeRepositorySource = {
 export type T3CodeBoundSession = {
   t3ThreadId: string;
   environmentId?: string | null;
+  machineName?: string | null;
   t3ThreadUrl?: string | null;
   t3ThreadTitle?: string | null;
   t3Status?: string | null;
+  statusSummary?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+};
+
+export type T3CodeAcceptanceCriterion = {
+  text: string;
+  checked?: boolean;
 };
 
 export type T3CodeTaskContext = {
@@ -59,6 +66,7 @@ export type T3CodeTaskContext = {
   taskUrl: string;
   projectName?: string | null;
   repository?: string | null;
+  acceptanceCriteria?: readonly T3CodeAcceptanceCriterion[] | null;
   externalLinks?: readonly T3CodeLinkCandidate[] | null;
   boundSessions?: readonly T3CodeBoundSession[] | null;
   defaultEnvironmentId?: string | null;

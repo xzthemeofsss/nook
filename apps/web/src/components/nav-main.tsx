@@ -1,14 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import {
-  Box,
-  ChevronRight,
-  CircleCheck,
-  House,
-  Inbox,
-  Mail,
-  Puzzle,
-  Users,
-} from "lucide-react";
+import { Box, ChevronRight, House, Mail, Puzzle, Users } from "lucide-react";
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -26,7 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { usePendingInvitations } from "@/hooks/queries/invitation/use-pending-invitations";
 import useGetNotifications from "@/hooks/queries/notification/use-get-notifications";
-import useGetAssignedTasks from "@/hooks/queries/task/use-get-assigned-tasks";
+import { useWorkspaceT3CodeLinks } from "@/hooks/queries/t3-code-integration/use-workspace-t3-code-links";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { cn } from "@/lib/cn";
 import { usePlugins } from "@/lib/plugins/runtime/plugins-context";
@@ -87,7 +78,9 @@ export function NavMain() {
   });
   const { data: invitations = [] } = usePendingInvitations();
   const { data: notifications = [] } = useGetNotifications(workspace?.id);
-  const { data: assignedTasks } = useGetAssignedTasks(workspace?.id, true);
+  const { data: agentRuns } = useWorkspaceT3CodeLinks(workspace?.id, {
+    limit: 50,
+  });
 
   const { plugins, workspaceId: pluginWorkspaceId } = usePlugins();
   const pluginLabel = usePluginLabel();
@@ -98,22 +91,23 @@ export function NavMain() {
   const unreadCount = notifications.filter(
     (notification) => !notification.isRead,
   ).length;
+  const inboxAttentionCount =
+    unreadCount + (agentRuns?.summary.needsAttention ?? 0);
+
+  const inboxPaths = new Set([
+    homeUrl,
+    `${homeUrl}/inbox`,
+    `${homeUrl}/my-tasks`,
+  ]);
 
   const personalItems: NavItem[] = [
     {
-      title: t("navigation:sidebar.inbox"),
-      icon: Inbox,
-      url: `${homeUrl}/inbox`,
-      count: unreadCount,
+      title: t("navigation:sidebar.home"),
+      icon: House,
+      url: homeUrl,
+      count: inboxAttentionCount,
       emphasizeCount: true,
     },
-    {
-      title: t("navigation:sidebar.myTasks"),
-      icon: CircleCheck,
-      url: `${homeUrl}/my-tasks`,
-      count: assignedTasks?.total,
-    },
-    { title: t("navigation:sidebar.home"), icon: House, url: homeUrl },
   ];
 
   const workspaceItems: NavItem[] = [
@@ -156,7 +150,7 @@ export function NavMain() {
               <NavItemRow
                 key={item.url}
                 item={item}
-                isActive={pathname === item.url}
+                isActive={inboxPaths.has(pathname)}
                 onSelect={() => navigate({ to: item.url })}
               />
             ))}

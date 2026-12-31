@@ -1,6 +1,7 @@
 import { AGENT_KINDS } from "@kaneo/permissions";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { taskRecurrenceSchema } from "./recurrence/schema";
+import { taskAcceptanceCriterionSchema } from "./schema";
 
 const priorityDescription = "One of: no-priority, low, medium, high, urgent.";
 
@@ -36,6 +37,10 @@ export const taskSchema = z
     dueDate: nullableResponseTimestamp,
     completedAt: nullableResponseTimestamp.optional(),
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
+    acceptanceCriteria: z
+      .array(taskAcceptanceCriterionSchema)
+      .nullable()
+      .optional(),
     createdAt: responseTimestamp,
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
@@ -52,6 +57,7 @@ const taskT3CodeLinkSummarySchema = z
     t3ThreadUrl: z.string(),
     t3ThreadTitle: z.string().nullable(),
     t3Status: z.string(),
+    statusSummary: z.string().nullable().optional(),
     updatedAt: responseTimestamp,
   })
   .openapi("TaskT3CodeLinkSummary");

@@ -3,9 +3,11 @@ import { Bot } from "lucide-react";
 import { UnassignedAvatar } from "@/components/common/unassigned-avatar";
 import { AgentKindIcon } from "@/components/icons/agent-kind-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { T3ThreadStatus } from "@/fetchers/t3-code-integration/types";
 import { AGENT_KIND_META, getMachineBadgeDisplay } from "@/lib/agent-kind";
 import { cn } from "@/lib/cn";
 import { getInitials } from "@/lib/get-initials";
+import { AssigneeStatusRing } from "./assignee-status-ring";
 
 type AssigneeAvatarProps = {
   name: string | null | undefined;
@@ -14,6 +16,7 @@ type AssigneeAvatarProps = {
   isAgent?: boolean;
   agentKind?: AgentKind | null;
   machineName?: string | null;
+  t3Status?: T3ThreadStatus | null;
   className?: string;
   fallbackClassName?: string;
   badgeRingClassName?: string;
@@ -26,6 +29,7 @@ export function AssigneeAvatar({
   isAgent = false,
   agentKind = null,
   machineName = null,
+  t3Status = null,
   className,
   fallbackClassName,
   badgeRingClassName,
@@ -64,24 +68,32 @@ export function AssigneeAvatar({
     </Avatar>
   );
 
-  if (!machineBadge) {
+  if (!machineBadge && !t3Status) {
     return avatar;
   }
 
   return (
     <span className="relative inline-flex shrink-0">
+      {t3Status && (
+        <AssigneeStatusRing
+          status={t3Status}
+          badgeRingClassName={badgeRingClassName}
+        />
+      )}
       {avatar}
-      <span
-        aria-hidden="true"
-        data-machine-badge={machineBadge.name}
-        className={cn(
-          "pointer-events-none absolute -right-1 -bottom-0.5 flex h-[11px] min-w-[11px] items-center justify-center rounded-[4px] px-0.5 font-mono text-[7.5px] leading-none font-bold ring-[1.5px] ring-board-card",
-          machineBadge.toneClassName,
-          badgeRingClassName,
-        )}
-      >
-        {machineBadge.text}
-      </span>
+      {machineBadge && (
+        <span
+          aria-hidden="true"
+          data-machine-badge={machineBadge.name}
+          className={cn(
+            "pointer-events-none absolute -right-1 -bottom-0.5 z-10 flex h-[11px] min-w-[11px] items-center justify-center rounded-[4px] px-0.5 font-mono text-[7.5px] leading-none font-bold ring-[1.5px] ring-board-card",
+            machineBadge.toneClassName,
+            badgeRingClassName,
+          )}
+        >
+          {machineBadge.text}
+        </span>
+      )}
     </span>
   );
 }

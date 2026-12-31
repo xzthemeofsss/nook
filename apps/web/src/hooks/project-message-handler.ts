@@ -57,6 +57,9 @@ export function createProjectMessageHandler({
       if (message.linksChanged) {
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
         queryClient.invalidateQueries({ queryKey: ["t3-code-task-links"] });
+        queryClient.invalidateQueries({
+          queryKey: ["t3-code-workspace-links"],
+        });
       }
       return;
     }
@@ -114,6 +117,9 @@ export function createProjectMessageHandler({
       });
       queryClient.invalidateQueries({
         queryKey: ["t3-code-task-links", message.taskId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["t3-code-workspace-links"],
       });
     }
 

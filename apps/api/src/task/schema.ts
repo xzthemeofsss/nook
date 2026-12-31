@@ -344,3 +344,19 @@ export const reorderTasksBody = z.object({
     .min(1)
     .max(MAX_REORDER_TASKS),
 });
+
+export const taskAcceptanceCriterionSchema = z
+  .object({
+    id: z.string().trim().min(1).max(64),
+    text: z.string().trim().min(1).max(300),
+    checked: z.boolean(),
+  })
+  .openapi("TaskAcceptanceCriterion");
+
+export type TaskAcceptanceCriterion = z.infer<
+  typeof taskAcceptanceCriterionSchema
+>;
+
+export const updateAcceptanceCriteriaBody = z.object({
+  acceptanceCriteria: z.array(taskAcceptanceCriterionSchema).max(30),
+});

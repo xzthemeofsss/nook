@@ -14,6 +14,7 @@ import {
   buildNewT3CodeLaunchTarget,
   launchT3CodeTarget,
   resolveT3CodeLaunchTarget,
+  type T3CodeAcceptanceCriterion,
   type T3CodeBoundSession,
   type T3CodeLaunchMode,
   type T3CodeLaunchTarget,
@@ -33,6 +34,7 @@ export type T3CodeTaskActionInput = {
         title: string;
         number?: number | null;
         description?: string | null;
+        acceptanceCriteria?: readonly T3CodeAcceptanceCriterion[] | null;
         projectId: string;
         assigneeAgentKind?: AgentKind | null;
         externalLinks?: readonly T3CodeLinkCandidate[] | null;
@@ -46,6 +48,7 @@ export type T3CodeTaskActionInput = {
   externalLinks?: readonly T3CodeLinkCandidate[] | null;
   boundSessions?: readonly T3CodeBoundSession[] | null;
   defaultEnvironmentId?: string | null;
+  acceptanceCriteria?: readonly T3CodeAcceptanceCriterion[] | null;
   assigneeAgentKind?: AgentKind | null;
   repository?: string | null;
   linkedThread?: T3CodeThreadRef | null;
@@ -61,6 +64,7 @@ export function useT3CodeTaskActions({
   externalLinks,
   boundSessions,
   defaultEnvironmentId,
+  acceptanceCriteria,
   assigneeAgentKind,
   repository,
   linkedThread,
@@ -101,6 +105,7 @@ export function useT3CodeTaskActions({
       taskUrl: generateLink(path),
       projectName: project?.name ?? null,
       repository: repository ?? null,
+      acceptanceCriteria: acceptanceCriteria ?? task.acceptanceCriteria ?? null,
       externalLinks: effectiveExternalLinks,
       boundSessions: boundSessions ?? null,
       defaultEnvironmentId: defaultEnvironmentId ?? null,
@@ -124,6 +129,7 @@ export function useT3CodeTaskActions({
     effectiveExternalLinks,
     boundSessions,
     defaultEnvironmentId,
+    acceptanceCriteria,
     linkedThread,
     resolveLinkedThread,
   ]);

@@ -307,4 +307,18 @@ describe("resolveT3CodeLaunchTarget", () => {
     expect(target.kind).toBe("thread");
     expect(target.desktopUrl).toBe("t3code://threads/env-hook/th-hook");
   });
+
+  it("injects task acceptance criteria checklist into prompts", () => {
+    const target = buildNewT3CodeLaunchTarget({
+      ...baseContext,
+      acceptanceCriteria: [
+        { text: "看板状态环区分运行中与等待中", checked: false },
+        { text: "首页保留原 Dashboard", checked: true },
+      ],
+    });
+
+    expect(target.prompt).toContain("验收标准：");
+    expect(target.prompt).toContain("- [ ] 看板状态环区分运行中与等待中");
+    expect(target.prompt).toContain("- [x] 首页保留原 Dashboard");
+  });
 });

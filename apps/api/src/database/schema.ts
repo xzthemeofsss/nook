@@ -757,6 +757,9 @@ export const taskTable = pgTable(
     dueDate: timestamp("due_date", { mode: "date" }),
     completedAt: timestamp("completed_at", { mode: "date" }),
     recurrence: jsonb("recurrence").$type<TaskRecurrence>(),
+    acceptanceCriteria: jsonb("acceptance_criteria").$type<
+      Array<{ id: string; text: string; checked: boolean }>
+    >(),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
       .notNull(),

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUpRightFromSquare, Link2 } from "lucide-react";
+import { ArrowUpRightFromSquare, Link2, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLinksAccordion } from "@/components/external-links/external-links-accordion";
@@ -14,6 +14,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import type { ExternalLink } from "@/types/external-link";
+import { TaskAcceptanceCriteria } from "./task-acceptance-criteria";
 import { TaskActivity } from "./task-activity";
 import TaskDescription from "./task-description";
 import { TaskParentLink } from "./task-parent-link";
@@ -22,7 +23,7 @@ import TaskRelations from "./task-relations";
 import TaskSubtasks from "./task-subtasks";
 import TaskTitle from "./task-title";
 import { TaskTimeTracking } from "./task-time-tracking";
-import { T3CodeTaskLinksSection } from "./t3-code-links/t3-code-task-links-section";
+import { TaskAgentRunsSection } from "./agent-runs/task-agent-runs-section";
 
 type TaskDetailsContentProps = {
   taskId: string | undefined;
@@ -41,7 +42,10 @@ export default function TaskDetailsContent({
 }: TaskDetailsContentProps) {
   const { t } = useTranslation();
   const [isLinkingParent, setIsLinkingParent] = useState(false);
+  const [showAcceptanceEditor, setShowAcceptanceEditor] = useState(false);
   const { data: task } = useGetTask(taskId ?? "");
+  const acceptanceCriteria = task?.acceptanceCriteria ?? [];
+  const hasAcceptanceCriteria = acceptanceCriteria.length > 0;
   const { data: externalLinks = [], isLoading: isLoadingExternalLinks } =
     useExternalLinks(taskId ?? "");
   const { data: relations = [] } = useGetTaskRelations(taskId ?? "");
@@ -92,6 +96,18 @@ export default function TaskDetailsContent({
 
       {canUpdateTasks() && (
         <div className="mt-3 flex flex-wrap items-center gap-1">
+          {!hasAcceptanceCriteria && !showAcceptanceEditor && (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="w-fit rounded-full ps-1.5 pe-3 font-medium text-subtle hover:text-foreground"
+              data-task-action="addAcceptanceCriteria"
+              onClick={() => setShowAcceptanceEditor(true)}
+            >
+              <ShieldCheck />
+              {t("tasks:acceptanceCriteria.addTrigger")}
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="xs"
@@ -129,6 +145,13 @@ export default function TaskDetailsContent({
       )}
 
       <div className="mt-6 flex flex-col gap-6">
+        {(hasAcceptanceCriteria || showAcceptanceEditor) && (
+          <TaskAcceptanceCriteria
+            taskId={taskId}
+            items={acceptanceCriteria}
+            autoFocusInput={showAcceptanceEditor && !hasAcceptanceCriteria}
+          />
+        )}
         {task && (
           <TaskSubtasks
             taskId={taskId}
@@ -149,7 +172,11 @@ export default function TaskDetailsContent({
           externalLinks={externalLinks as ExternalLink[]}
           isLoading={isLoadingExternalLinks}
         />
-        <T3CodeTaskLinksSection taskId={taskId} projectId={projectId} />
+        <TaskAgentRunsSection
+          taskId={taskId}
+          projectId={projectId}
+          externalLinks={externalLinks as ExternalLink[]}
+        />
         <PluginTaskPanels
           taskId={taskId}
           projectId={projectId}

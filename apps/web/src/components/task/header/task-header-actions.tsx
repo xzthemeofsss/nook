@@ -56,6 +56,7 @@ export function TaskHeaderActions({
     externalLinks: externalLinks as ExternalLink[],
     boundSessions: boundT3CodeLinks,
     defaultEnvironmentId: t3CodeConnection?.environmentId ?? null,
+    acceptanceCriteria: task?.acceptanceCriteria ?? null,
     assigneeAgentKind,
     repository: resolveT3CodeRepository({ github, gitlab }),
   });

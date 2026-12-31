@@ -83,3 +83,36 @@ export const t3CodeWebhookResultSchema = z
     syncedTaskIds: z.array(z.string()),
   })
   .openapi("T3CodeWebhookResult");
+
+export const workspaceT3CodeRunItemSchema = t3CodeTaskLinkSchema
+  .extend({
+    taskNumber: z.number().nullable(),
+    taskTitle: z.string(),
+    taskStatus: z.string(),
+    taskPriority: z.string(),
+    taskExecutionMachine: z.string().nullable(),
+    projectName: z.string(),
+    projectSlug: z.string(),
+    projectIcon: z.string().nullable(),
+  })
+  .openapi("WorkspaceT3CodeRunItem");
+
+export const workspaceT3CodeRunsSummarySchema = z
+  .object({
+    needsAttention: z.number().int().min(0),
+    waiting: z.number().int().min(0),
+    running: z.number().int().min(0),
+    completed: z.number().int().min(0),
+    failed: z.number().int().min(0),
+    settled: z.number().int().min(0),
+    total: z.number().int().min(0),
+  })
+  .openapi("WorkspaceT3CodeRunsSummary");
+
+export const workspaceT3CodeRunsResponseSchema = z
+  .object({
+    summary: workspaceT3CodeRunsSummarySchema,
+    machines: z.array(z.string()),
+    items: z.array(workspaceT3CodeRunItemSchema),
+  })
+  .openapi("WorkspaceT3CodeRunsResponse");

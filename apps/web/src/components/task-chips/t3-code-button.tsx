@@ -27,9 +27,13 @@ import { generateLink } from "@/lib/generate-link";
 import {
   buildT3CodePrompt,
   findLinkedT3CodeThread,
+  formatT3SessionTooltip,
+  getT3SessionVisualState,
+  isKnownT3ThreadStatus,
   launchT3CodeTarget,
   resolveT3CodeLaunchTarget,
   resolveT3CodeRepository,
+  selectPrimaryT3CodeSession,
 } from "@/lib/t3-code";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
@@ -72,6 +76,14 @@ export function TaskT3CodeButton({
   });
 
   const effectiveBoundLinks = cachedBoundLinks ?? task.t3CodeLinks;
+  const primaryT3Session = selectPrimaryT3CodeSession(effectiveBoundLinks);
+  const primaryT3Status = isKnownT3ThreadStatus(primaryT3Session?.t3Status)
+    ? primaryT3Session.t3Status
+    : null;
+  const primaryT3Visual = primaryT3Status
+    ? getT3SessionVisualState(primaryT3Status)
+    : null;
+  const boundSessionCount = effectiveBoundLinks?.length ?? 0;
   const resolvedAssigneeKind = normalizeAgentKind(
     assigneeAgentKind ?? task.assigneeAgentKind,
   );
@@ -114,6 +126,19 @@ export function TaskT3CodeButton({
   const runPrefix = t("tasks:t3Code.cardRunPrefix");
   const runSuffix = t("tasks:t3Code.cardRunSuffix");
   const sessionLabel = t("tasks:t3Code.cardSession");
+  const primaryStatusLabel = primaryT3Status
+    ? t(`settings:t3CodeIntegration.statuses.${primaryT3Status}`)
+    : null;
+  const buttonTitle =
+    entryKind === "t3" && hasLinkedThread && primaryStatusLabel
+      ? formatT3SessionTooltip({
+          baseLabel: label,
+          statusLabel: primaryStatusLabel,
+          machineName: primaryT3Session?.machineName ?? task.executionMachine,
+          statusSummary: primaryT3Session?.statusSummary,
+          sessionCount: boundSessionCount,
+        })
+      : label;
 
   const prefetchT3CodeData = useCallback(() => {
     void queryClient
@@ -148,6 +173,14 @@ export function TaskT3CodeButton({
     if (isLaunching) return;
     setIsLaunching(true);
     try {
+      if (entryKind !== "t3" && boundExternalSession?.kind === entryKind) {
+        window.open(boundExternalSession.url, "_blank", "noopener,noreferrer");
+        toast.message(
+          t("tasks:agentEntry.openingSession", { agent: kindMeta.label }),
+        );
+        return;
+      }
+
       let boundLinks = queryClient.getQueryData<T3CodeTaskLink[]>([
         "t3-code-task-links",
         task.id,
@@ -191,7 +224,11 @@ export function TaskT3CodeButton({
             }),
         );
       }
-      if (task.descriptionDeferred && !task.description && !fullTask) {
+      if (
+        ((task.descriptionDeferred && !task.description) ||
+          (!hasBoundSession && task.acceptanceCriteria === undefined)) &&
+        !fullTask
+      ) {
         fetches.push(
           queryClient
             .fetchQuery({
@@ -247,25 +284,17 @@ export function TaskT3CodeButton({
         title: task.title,
       });
 
-      if (entryKind !== "t3") {
-        if (boundExternalSession?.kind === entryKind) {
-          window.open(
-            boundExternalSession.url,
-            "_blank",
-            "noopener,noreferrer",
-          );
-          toast.message(
-            t("tasks:agentEntry.openingSession", { agent: kindMeta.label }),
-          );
-          return;
-        }
+      const acceptanceCriteria =
+        task.acceptanceCriteria ?? fullTask?.acceptanceCriteria ?? null;
 
+      if (entryKind !== "t3") {
         const prompt = buildT3CodePrompt({
           ticketId,
           title: task.title,
           description: task.description ?? fullTask?.description ?? null,
           taskUrl: generateLink(taskPath),
           projectName,
+          acceptanceCriteria,
         });
         const clipboardText =
           entryKind === "codex" || entryKind === "pi"
@@ -296,6 +325,7 @@ export function TaskT3CodeButton({
           github: cachedGithub,
           gitlab: cachedGitlab,
         }),
+        acceptanceCriteria,
         externalLinks: task.externalLinks,
         boundSessions: boundLinks ?? task.t3CodeLinks ?? [],
         defaultEnvironmentId: connection?.environmentId ?? null,
@@ -341,11 +371,13 @@ export function TaskT3CodeButton({
     boundExternalSession,
     copyPromptToClipboard,
     entryKind,
+    hasBoundSession,
     isLaunching,
     kindMeta.label,
     projectSlug,
     queryClient,
     t,
+    task.acceptanceCriteria,
     task.description,
     task.descriptionDeferred,
     task.externalLinks,
@@ -362,14 +394,19 @@ export function TaskT3CodeButton({
     <button
       type="button"
       aria-label={label}
-      title={label}
+      title={buttonTitle}
       disabled={isLaunching}
       data-t3-bound={hasBoundSession ? "true" : "false"}
+      data-t3-status={
+        entryKind === "t3" ? (primaryT3Status ?? undefined) : undefined
+      }
       data-agent-entry-kind={entryKind}
       className={cn(
         "relative -my-1 inline-flex h-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[5px] px-1.5 font-medium text-[11px] leading-none whitespace-nowrap outline-none transition-[opacity,background-color,color] duration-150 ease-out focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-board-card-ring disabled:opacity-50 [@media(hover:none)]:h-7",
         hasBoundSession
-          ? "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/80"
+          ? entryKind === "t3" && primaryT3Visual
+            ? primaryT3Visual.buttonClassName
+            : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/80"
           : cn(
               "pointer-events-none opacity-0 group-hover/card:pointer-events-auto group-hover/card:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
               kindMeta.entryRunClassName,
@@ -392,8 +429,26 @@ export function TaskT3CodeButton({
       {entryKind === "t3" ? (
         hasLinkedThread ? (
           <>
+            {primaryT3Visual && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  primaryT3Visual.dotClassName,
+                )}
+              />
+            )}
             <T3CodeWordmark className="h-[10px] w-[16px] shrink-0" />
-            {sessionLabel && <span>{sessionLabel}</span>}
+            {primaryStatusLabel ? (
+              <span>{primaryStatusLabel}</span>
+            ) : (
+              sessionLabel && <span>{sessionLabel}</span>
+            )}
+            {boundSessionCount > 1 && (
+              <span className="tabular-nums opacity-75">
+                ×{boundSessionCount}
+              </span>
+            )}
             <ArrowUpRightIcon className="-ml-0.5 size-3 shrink-0" />
           </>
         ) : (

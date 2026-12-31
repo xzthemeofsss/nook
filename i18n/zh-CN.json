@@ -3384,7 +3384,10 @@
 				"all": "全部",
 				"label": "筛选通知",
 				"mentions": "提及",
-				"unread": "未读"
+				"unread": "未读",
+				"overview": "概览",
+				"notifications": "通知",
+				"agent": "Agent"
 			},
 			"openTask": "打开任务",
 			"pageTitle": "收件箱",
@@ -3396,7 +3399,17 @@
 			"loadError": "通知加载失败。",
 			"taskLoadError": "该任务加载失败。",
 			"actionError": "无法更新收件箱，请重试。",
-			"readCleared": "已删除已读通知"
+			"readCleared": "已删除已读通知",
+			"agent": {
+				"needsYou": "等你处理",
+				"running": "运行中",
+				"recent": "近期记录",
+				"allMachines": "全部机器",
+				"filterByMachine": "按执行机器筛选 Agent 运行",
+				"openThread": "打开会话",
+				"emptyTitle": "暂无 Agent 运行",
+				"emptySubtitle": "各项目绑定的 T3 Code 会话会汇总显示在这里。"
+			}
 		}
 	},
 	"activity": {
@@ -4278,6 +4291,19 @@
 			"success": "已将任务转换为项目「{{name}}」",
 			"successWithSubtasks_other": "已将任务转换为项目「{{name}}」，并迁移了 {{count}} 个子任务",
 			"error": "无法将任务转换为项目"
+		},
+		"agentRuns": {
+			"title": "Agent 执行记录",
+			"empty": "暂未关联任何 Agent 执行记录。",
+			"linkSession": "关联会话",
+			"unlink": "解除关联会话 {{session}}"
+		},
+		"acceptanceCriteria": {
+			"title": "验收标准",
+			"addTrigger": "添加验收标准",
+			"placeholder": "输入一条验收标准，回车添加…",
+			"remove": "删除验收标准",
+			"saveError": "更新验收标准失败"
 		}
 	},
 	"invitations": {

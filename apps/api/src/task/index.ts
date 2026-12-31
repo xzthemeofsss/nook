@@ -66,6 +66,7 @@ import {
   requireTaskRecurrencePermission,
 } from "./controllers/require-task-permission";
 import updateTask from "./controllers/update-task";
+import updateTaskAcceptanceCriteria from "./controllers/update-task-acceptance-criteria";
 import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
@@ -117,6 +118,7 @@ import {
   promoteSubtaskBody,
   reorderTasksBody,
   taskParam,
+  updateAcceptanceCriteriaBody,
   ticketIdParam,
   ticketIdQuery,
   updateAssigneeBody,
@@ -975,6 +977,37 @@ const updateTaskDescriptionRoute = createRoute({
   },
 });
 
+const updateTaskAcceptanceCriteriaRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskAcceptanceCriteria",
+  path: "/acceptance-criteria/{id}",
+  tags: ["Tasks"],
+  summary: "Update task acceptance criteria",
+  description: "Replace a task's acceptance criteria checklist.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: {
+        "application/json": { schema: updateAcceptanceCriteriaBody },
+      },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse("Invalid body"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
 const descriptionPageRoute = createRoute({
   method: "get",
   operationId: "getTaskDescriptionPage",
@@ -1676,6 +1709,19 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const task = await updateTaskDescription({
       id,
       description,
+      currentUserId,
+    });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskAcceptanceCriteriaRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { acceptanceCriteria } = c.req.valid("json");
+    const currentUserId = c.get("userId");
+
+    const task = await updateTaskAcceptanceCriteria({
+      id,
+      acceptanceCriteria,
       currentUserId,
     });
 

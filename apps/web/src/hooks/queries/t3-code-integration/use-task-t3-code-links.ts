@@ -23,6 +23,7 @@ export function useTaskT3CodeLinks(taskId: string, projectId?: string) {
   const invalidateAfterMutation = async (activitySynced: boolean) => {
     const tasks: Promise<unknown>[] = [
       queryClient.invalidateQueries({ queryKey }),
+      queryClient.invalidateQueries({ queryKey: ["t3-code-workspace-links"] }),
       queryClient.invalidateQueries({ queryKey: ["task", taskId] }),
     ];
     if (projectId) {

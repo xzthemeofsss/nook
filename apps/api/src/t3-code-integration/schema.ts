@@ -8,9 +8,21 @@ import {
   t3ThreadStatusSchema,
 } from "../plugins/t3-code/types";
 import { isAllowedT3ThreadUrl } from "../plugins/t3-code/config";
-import { z } from "../openapi";
+import { pagingNumber, z } from "../openapi";
 
 export const projectIdParam = z.object({ projectId: z.string().min(1) });
+
+export const workspaceIdParam = z.object({ workspaceId: z.string().min(1) });
+
+export const workspaceT3CodeLinksQuery = z.object({
+  machine: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MAX_EXECUTION_MACHINE_LENGTH)
+    .optional(),
+  limit: pagingNumber(1, 200).optional(),
+});
 
 export const taskIdParam = z.object({ taskId: z.string().min(1) });
 

@@ -3384,7 +3384,10 @@
 				"all": "Alle",
 				"label": "Benachrichtigungen filtern",
 				"mentions": "Erwähnungen",
-				"unread": "Ungelesen"
+				"unread": "Ungelesen",
+				"agent": "Agent",
+				"notifications": "Notifications",
+				"overview": "Overview"
 			},
 			"openTask": "Aufgabe öffnen",
 			"pageTitle": "Posteingang",
@@ -3396,7 +3399,17 @@
 			"loadError": "Benachrichtigungen konnten nicht geladen werden.",
 			"taskLoadError": "Diese Aufgabe konnte nicht geladen werden.",
 			"actionError": "Dein Posteingang konnte nicht aktualisiert werden. Versuche es erneut.",
-			"readCleared": "Gelesene Benachrichtigungen gelöscht"
+			"readCleared": "Gelesene Benachrichtigungen gelöscht",
+			"agent": {
+				"allMachines": "All machines",
+				"emptySubtitle": "Linked T3 Code sessions across projects will appear here.",
+				"emptyTitle": "No agent runs",
+				"filterByMachine": "Filter agent runs by machine",
+				"needsYou": "Needs you",
+				"openThread": "Open session",
+				"recent": "Recent",
+				"running": "Running"
+			}
 		}
 	},
 	"activity": {
@@ -4280,6 +4293,19 @@
 			"placeholder": "e.g. zepplin, odo, pve, lucario",
 			"unset": "Not set",
 			"updateError": "Failed to update execution machine"
+		},
+		"acceptanceCriteria": {
+			"addTrigger": "Add acceptance criteria",
+			"placeholder": "Add an acceptance criterion and press Enter...",
+			"remove": "Remove criterion",
+			"saveError": "Failed to update acceptance criteria",
+			"title": "Acceptance criteria"
+		},
+		"agentRuns": {
+			"empty": "No agent runs linked yet.",
+			"linkSession": "Link session",
+			"title": "Agent runs",
+			"unlink": "Unlink agent session {{session}}"
 		}
 	},
 	"invitations": {

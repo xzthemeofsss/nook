@@ -123,6 +123,7 @@ function evictPrivateQueries(
       "telegram-integration",
       "t3-code-integration",
       "t3-code-task-links",
+      "t3-code-workspace-links",
       "generic-webhook-integration",
       "calendar-feeds",
       "columns",

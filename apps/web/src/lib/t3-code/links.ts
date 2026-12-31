@@ -391,10 +391,32 @@ function truncateToLength(text: string, maxLength: number): string {
   return `${text.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
+function buildAcceptanceBlock(
+  context: Pick<T3CodeTaskContext, "acceptanceCriteria">,
+): string {
+  const criteria = (context.acceptanceCriteria ?? [])
+    .map((item) => ({
+      text: item.text.trim(),
+      checked: Boolean(item.checked),
+    }))
+    .filter((item) => item.text.length > 0);
+  if (criteria.length === 0) return "";
+
+  const lines = criteria.map(
+    (item) => `- [${item.checked ? "x" : " "}] ${item.text}`,
+  );
+  return `\n\n验收标准：\n${lines.join("\n")}`;
+}
+
 export function buildT3CodePrompt(
   context: Pick<
     T3CodeTaskContext,
-    "ticketId" | "title" | "description" | "taskUrl" | "projectName"
+    | "ticketId"
+    | "title"
+    | "description"
+    | "taskUrl"
+    | "projectName"
+    | "acceptanceCriteria"
   >,
   maxLength = T3_CODE_PROMPT_BUDGET,
 ): string {
@@ -412,7 +434,8 @@ export function buildT3CodePrompt(
   ].filter((line): line is string => Boolean(line));
 
   const header = `请完成以下 Nook 任务：\n\n${metaLines.join("\n")}`;
-  const footer = `\n\n${T3_CODE_TASK_EXECUTION_INSTRUCTIONS}`;
+  const acceptance = buildAcceptanceBlock(context);
+  const footer = `${acceptance}\n\n${T3_CODE_TASK_EXECUTION_INSTRUCTIONS}`;
 
   if (!description) {
     return truncateToLength(`${header}${footer}`, budget);

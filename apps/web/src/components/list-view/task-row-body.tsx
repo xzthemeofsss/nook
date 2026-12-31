@@ -6,13 +6,12 @@ import { useTaskCardFields } from "@/components/custom-fields/use-task-card-fiel
 import TaskPriorityPopover from "@/components/task/task-priority-popover";
 import { TaskPullRequests } from "@/components/task/task-pull-requests";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
-import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
-import { TaskT3CodeButton } from "@/components/task-chips/t3-code-button";
+import { TaskAgentBadge } from "@/components/task-chips/task-agent-badge";
 import { getColumnIcon } from "@/lib/column";
 import type { ProjectWithTasks } from "@/types/project";
 import { cn } from "@/lib/cn";
@@ -128,33 +127,26 @@ export function TaskRowBody({
         )}
       </div>
 
-      <TaskT3CodeButton
-        task={task}
-        workspaceId={workspaceId}
-        projectSlug={projectSlug}
-        assigneeAgentKind={assigneeAgentKind}
-        className="my-0"
-      />
-
       {showDueDates && (
         <div className="flex shrink-0 justify-end">
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}
 
-      {showAssignees && (
-        <AssigneeButton
-          task={task}
-          workspaceId={workspaceId}
-          name={assigneeName}
-          image={assigneeImage}
-          isAgent={assigneeIsAgent}
-          agentKind={assigneeAgentKind}
-          machineName={executionMachine}
-          avatarClassName="size-5.5 text-[9px]"
-          badgeRingClassName="ring-background"
-        />
-      )}
+      <TaskAgentBadge
+        task={task}
+        workspaceId={workspaceId}
+        projectSlug={projectSlug}
+        showAssignees={showAssignees}
+        assigneeName={assigneeName}
+        assigneeImage={assigneeImage}
+        assigneeIsAgent={assigneeIsAgent}
+        assigneeAgentKind={assigneeAgentKind}
+        executionMachine={executionMachine}
+        avatarClassName="size-5.5 text-[9px]"
+        badgeRingClassName="ring-background"
+        t3ButtonClassName="my-0"
+      />
     </>
   );
 }

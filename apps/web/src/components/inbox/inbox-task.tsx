@@ -5,8 +5,8 @@ import Activity from "@/components/activity";
 import CommentInput from "@/components/activity/comment-input";
 import { DueDateText } from "@/components/my-work/due-date-text";
 import { LinkifiedText } from "@/components/shared/linkified-text";
+import { TaskAcceptanceCriteria } from "@/components/task/task-acceptance-criteria";
 import { Button } from "@/components/ui/button";
-import { HttpError } from "@/lib/http-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Timeline } from "@/components/ui/timeline";
 import useGetActivitiesByTaskId from "@/hooks/queries/activity/use-get-activities-by-task-id";
@@ -14,6 +14,7 @@ import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
+import { HttpError } from "@/lib/http-error";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
@@ -25,8 +26,8 @@ type InboxTaskProps = {
 
 const VISIBLE_ACTIVITIES = 6;
 
-// The task a notification points at, with enough of its thread to answer
-// without leaving the inbox.
+// The task a notification or agent run points at, with enough of its thread
+// and acceptance criteria to verify without leaving the hub.
 export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
   const { t } = useTranslation();
   const {
@@ -171,6 +172,12 @@ export function InboxTask({ taskId, workspaceId }: InboxTaskProps) {
           )}
         </dl>
       </div>
+
+      <TaskAcceptanceCriteria
+        taskId={task.id}
+        items={task.acceptanceCriteria ?? []}
+        compact
+      />
 
       <div className="flex flex-col gap-3 border-border/60 border-t pt-5">
         <h3 className="font-medium text-muted-foreground text-xs">

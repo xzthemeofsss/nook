@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   getNotificationContent,
@@ -49,6 +49,17 @@ export function InboxDetail({
             {formatRelativeTime(notification.createdAt)}
           </time>
         </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          onClick={onBack}
+          title={t("common:actions.close")}
+          className="hidden text-muted-foreground hover:text-foreground lg:inline-flex"
+        >
+          <X aria-hidden="true" />
+          <span className="sr-only">{t("common:actions.close")}</span>
+        </Button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">

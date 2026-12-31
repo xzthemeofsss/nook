@@ -269,10 +269,13 @@ describe("TaskT3CodeButton", () => {
       name: "tasks:t3Code.openThread",
     });
     expect(boundButton).toHaveAttribute("data-t3-bound", "true");
-    expect(boundButton).toHaveTextContent("tasks:t3Code.cardSession");
+    expect(boundButton).toHaveAttribute("data-t3-status", "running");
+    expect(boundButton).toHaveTextContent(
+      "settings:t3CodeIntegration.statuses.running",
+    );
   });
 
-  it("renders bound state immediately from board task.t3CodeLinks without mount requests", () => {
+  it("renders bound state and live status immediately from board task.t3CodeLinks without mount requests", () => {
     renderWithClient(
       <TaskT3CodeButton
         task={{
@@ -282,9 +285,11 @@ describe("TaskT3CodeButton", () => {
               id: "link-board-1",
               t3ThreadId: "th-board-1",
               environmentId: "env-mac",
+              machineName: "zepplin",
               t3ThreadUrl: "t3code://threads/env-mac/th-board-1",
               t3ThreadTitle: "Board session",
               t3Status: "completed",
+              statusSummary: "Tests green, awaiting review",
               updatedAt: "2026-12-23T00:01:00.000Z",
             },
           ],
@@ -298,8 +303,89 @@ describe("TaskT3CodeButton", () => {
       name: "tasks:t3Code.openThread",
     });
     expect(button).toHaveAttribute("data-t3-bound", "true");
-    expect(button).toHaveTextContent("tasks:t3Code.cardSession");
+    expect(button).toHaveAttribute("data-t3-status", "completed");
+    expect(button).toHaveTextContent(
+      "settings:t3CodeIntegration.statuses.completed",
+    );
+    expect(button).toHaveAttribute(
+      "title",
+      "tasks:t3Code.openThread · settings:t3CodeIntegration.statuses.completed · zepplin\nTests green, awaiting review",
+    );
     expect(mocks.getTaskT3CodeLinks).not.toHaveBeenCalled();
+  });
+
+  it("surfaces waiting status and parallel thread count when multiple T3 threads are bound", () => {
+    renderWithClient(
+      <TaskT3CodeButton
+        task={{
+          ...baseTask,
+          t3CodeLinks: [
+            {
+              id: "link-running",
+              t3ThreadId: "th-run",
+              environmentId: "env-mac",
+              t3ThreadUrl: "t3code://threads/env-mac/th-run",
+              t3ThreadTitle: "Branch 1",
+              t3Status: "running",
+              updatedAt: "2026-12-23T00:02:00.000Z",
+            },
+            {
+              id: "link-waiting",
+              t3ThreadId: "th-wait",
+              environmentId: "env-mac",
+              t3ThreadUrl: "t3code://threads/env-mac/th-wait",
+              t3ThreadTitle: "Branch 2",
+              t3Status: "waiting",
+              statusSummary: "Need confirmation on schema",
+              updatedAt: "2026-12-23T00:01:00.000Z",
+            },
+          ],
+        }}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+    );
+
+    const button = screen.getByRole("button", {
+      name: "tasks:t3Code.openThread",
+    });
+    expect(button).toHaveAttribute("data-t3-status", "waiting");
+    expect(button).toHaveTextContent(
+      "settings:t3CodeIntegration.statuses.waiting",
+    );
+    expect(button).toHaveTextContent("×2");
+    expect(button.className).toContain("bg-amber-500/12");
+  });
+
+  it("falls back to generic session label when bound only via raw external T3 link", () => {
+    renderWithClient(
+      <TaskT3CodeButton
+        task={{
+          ...baseTask,
+          externalLinks: [
+            {
+              id: "ext-t3-1",
+              taskId: baseTask.id,
+              integrationId: null,
+              resourceType: "t3_thread",
+              externalId: "th-ext-1",
+              url: "t3code://threads/env-mac/th-ext-1",
+              title: "External thread",
+              metadata: null,
+            },
+          ],
+        }}
+        workspaceId="workspace-1"
+        projectSlug="NOK"
+      />,
+    );
+
+    const button = screen.getByRole("button", {
+      name: "tasks:t3Code.openThread",
+    });
+    expect(button).toHaveAttribute("data-t3-bound", "true");
+    expect(button).not.toHaveAttribute("data-t3-status");
+    expect(button).toHaveTextContent("tasks:t3Code.cardSession");
   });
 
   it("scopes unbound hover reveal to card/row groups rather than bare column group", () => {

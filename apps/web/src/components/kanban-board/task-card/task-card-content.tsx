@@ -20,13 +20,12 @@ import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { CardFieldList } from "@/components/custom-fields/card-field-list";
 import { CheckboxMark } from "@/components/custom-fields/checkbox-mark";
-import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { PriorityChip } from "@/components/task-chips/priority-chip";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
-import { TaskT3CodeButton } from "@/components/task-chips/t3-code-button";
+import { TaskAgentBadge } from "@/components/task-chips/task-agent-badge";
 import { TaskParentIndicators } from "@/components/task-chips/task-parent-indicators";
 import { taskChipClass } from "@/components/task-chips/task-chip-class";
 import { useTaskCardFields } from "@/components/custom-fields/use-task-card-fields";
@@ -209,32 +208,24 @@ function TaskCardContent({
                   </span>
                 )}
               </div>
-              <div className="flex shrink-0 items-center gap-2.5">
-                <TaskT3CodeButton
-                  task={task}
-                  workspaceId={workspaceId}
-                  projectSlug={projectSlug}
-                  assigneeAgentKind={assigneeAgentKind}
-                />
-                {showAssignees && (
-                  <AssigneeButton
-                    task={task}
-                    workspaceId={workspaceId}
-                    name={assignee?.user?.name ?? task.assigneeName}
-                    image={assignee?.user?.image}
-                    isAgent={
-                      isAgentRole(assignee?.role) || Boolean(assigneeAgentKind)
-                    }
-                    agentKind={assigneeAgentKind}
-                    machineName={executionMachine}
-                    avatarFallbackClassName={cn(
-                      isTaskSelected && "bg-avatar-selected",
-                      taskIsCompleted &&
-                        "bg-avatar-done text-avatar-foreground-done",
-                    )}
-                  />
+              <TaskAgentBadge
+                task={task}
+                workspaceId={workspaceId}
+                projectSlug={projectSlug}
+                showAssignees={showAssignees}
+                assigneeName={assignee?.user?.name ?? task.assigneeName}
+                assigneeImage={assignee?.user?.image}
+                assigneeIsAgent={
+                  isAgentRole(assignee?.role) || Boolean(assigneeAgentKind)
+                }
+                assigneeAgentKind={assigneeAgentKind}
+                executionMachine={executionMachine}
+                avatarFallbackClassName={cn(
+                  isTaskSelected && "bg-avatar-selected",
+                  taskIsCompleted &&
+                    "bg-avatar-done text-avatar-foreground-done",
                 )}
-              </div>
+              />
             </div>
 
             <div className="mt-1.5 flex items-start gap-1.5">

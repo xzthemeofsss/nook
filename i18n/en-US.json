@@ -3385,7 +3385,10 @@
 				"label": "Filter notifications",
 				"all": "All",
 				"unread": "Unread",
-				"mentions": "Mentions"
+				"mentions": "Mentions",
+				"overview": "Overview",
+				"notifications": "Notifications",
+				"agent": "Agent"
 			},
 			"emptyFilter": "Nothing here",
 			"loadError": "Notifications couldn't be loaded.",
@@ -3396,7 +3399,17 @@
 			"taskUnavailable": "This task is no longer available.",
 			"taskLoadError": "This task couldn’t be loaded.",
 			"actionError": "Couldn't update your inbox. Try again.",
-			"readCleared": "Deleted read notifications"
+			"readCleared": "Deleted read notifications",
+			"agent": {
+				"needsYou": "Needs you",
+				"running": "Running",
+				"recent": "Recent",
+				"allMachines": "All machines",
+				"filterByMachine": "Filter agent runs by machine",
+				"openThread": "Open session",
+				"emptyTitle": "No agent runs",
+				"emptySubtitle": "Linked T3 Code sessions across projects will appear here."
+			}
 		}
 	},
 	"activity": {
@@ -4280,6 +4293,19 @@
 			"successWithSubtasks_one": "Converted task to project \"{{name}}\" with {{count}} subtask",
 			"successWithSubtasks_other": "Converted task to project \"{{name}}\" with {{count}} subtasks",
 			"error": "Failed to convert task to project"
+		},
+		"agentRuns": {
+			"title": "Agent runs",
+			"empty": "No agent runs linked yet.",
+			"linkSession": "Link session",
+			"unlink": "Unlink agent session {{session}}"
+		},
+		"acceptanceCriteria": {
+			"title": "Acceptance criteria",
+			"addTrigger": "Add acceptance criteria",
+			"placeholder": "Add an acceptance criterion and press Enter...",
+			"remove": "Remove criterion",
+			"saveError": "Failed to update acceptance criteria"
 		}
 	},
 	"invitations": {

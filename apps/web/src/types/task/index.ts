@@ -26,7 +26,14 @@ type TaskT3CodeLinkSummary = {
   t3ThreadUrl: string;
   t3ThreadTitle: string | null;
   t3Status: string;
+  statusSummary?: string | null;
   updatedAt: string;
+};
+
+export type TaskAcceptanceCriterion = {
+  id: string;
+  text: string;
+  checked: boolean;
 };
 
 type TaskCustomFieldValue = {
@@ -46,6 +53,7 @@ type Task = {
   dueDate: string | null;
   completedAt?: string | null;
   recurrence?: TaskRecurrence | null;
+  acceptanceCriteria?: TaskAcceptanceCriterion[] | null;
   position: number | null;
   createdAt: string;
   updatedAt?: string;

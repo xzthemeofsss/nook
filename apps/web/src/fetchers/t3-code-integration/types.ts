@@ -146,3 +146,30 @@ export type UpdateT3CodeTaskLinkInput = {
   syncTaskStatus?: boolean;
   syncTaskAssignee?: boolean;
 };
+
+export type WorkspaceT3CodeRunItem = T3CodeTaskLink & {
+  taskNumber: number | null;
+  taskTitle: string;
+  taskStatus: string;
+  taskPriority: string;
+  taskExecutionMachine: string | null;
+  projectName: string;
+  projectSlug: string;
+  projectIcon: string | null;
+};
+
+export type WorkspaceT3CodeRunsSummary = {
+  needsAttention: number;
+  waiting: number;
+  running: number;
+  completed: number;
+  failed: number;
+  settled: number;
+  total: number;
+};
+
+export type WorkspaceT3CodeRunsResponse = {
+  summary: WorkspaceT3CodeRunsSummary;
+  machines: string[];
+  items: WorkspaceT3CodeRunItem[];
+};
