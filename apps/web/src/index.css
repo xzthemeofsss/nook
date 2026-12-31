@@ -1691,6 +1691,21 @@ input:-webkit-autofill:active {
     text-decoration-color: currentColor;
   }
 
+  .kaneo-comment-editor-prose .kaneo-bare-url-replaced,
+  .kaneo-tiptap-prose .kaneo-bare-url-replaced {
+    display: none;
+  }
+
+  .kaneo-comment-editor-prose .kaneo-resolved-link-favicon,
+  .kaneo-tiptap-prose .kaneo-resolved-link-favicon {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.28em;
+    vertical-align: -0.12em;
+    border-radius: 2px;
+  }
+
   .kaneo-comment-editor-prose :not(pre) > code {
     border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
     border-radius: 0.34rem;

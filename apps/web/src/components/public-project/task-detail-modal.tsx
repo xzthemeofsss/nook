@@ -117,7 +117,7 @@ export function PublicTaskDetailModal({
           <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
             <div className="space-y-3">
               <h2 className="text-2xl font-heading font-semibold leading-tight text-foreground">
-                <LinkifiedText text={task.title} />
+                <LinkifiedText text={task.title} resolveTitles={false} />
               </h2>
 
               <div className="flex flex-wrap gap-2">

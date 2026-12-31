@@ -8,11 +8,16 @@ import {
   mergeAttributes,
   PasteRule,
 } from "@tiptap/core";
-import Link from "@tiptap/extension-link";
+import Link, { type LinkOptions } from "@tiptap/extension-link";
 import { isHistoryTransaction } from "@tiptap/pm/history";
 import type { MarkType } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type Transaction } from "@tiptap/pm/state";
 import { ReplaceStep } from "@tiptap/pm/transform";
+import {
+  createExternalLinkTitlePlugin,
+  type ExternalLinkPreviewData,
+  type ResolveExternalLinkPreview,
+} from "./external-link-title-plugin";
 import {
   findExternalLinks,
   isAllowedEditorLinkHref,
@@ -20,6 +25,12 @@ import {
   normalizeExternalLinkUrl,
   resolveSafeLinkNavigation,
 } from "./external-links";
+
+export type { ExternalLinkPreviewData, ResolveExternalLinkPreview };
+
+export type KaneoLinkOptions = LinkOptions & {
+  resolveLinkPreview?: ResolveExternalLinkPreview;
+};
 
 const MARKDOWN_LINK_PASTE_REGEX =
   /\[([^[\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:(["'])(.*?)\3|“(.*?)”|‘(.*?)’))?\)/g;
@@ -304,7 +315,7 @@ function stripNestedLinkMarks(
   });
 }
 
-export const KaneoLink = Link.extend({
+export const KaneoLink = Link.extend<KaneoLinkOptions>({
   addOptions() {
     return {
       protocols: [],
@@ -316,6 +327,7 @@ export const KaneoLink = Link.extend({
       autolink: false,
       linkOnPaste: true,
       markdownLinks: true,
+      resolveLinkPreview: undefined,
       HTMLAttributes: {
         target: "_blank",
         rel: "noopener noreferrer",
@@ -454,11 +466,19 @@ export const KaneoLink = Link.extend({
 
   addProseMirrorPlugins() {
     const parentPlugins = this.parent?.() ?? [];
-    return [
+    const plugins: Plugin[] = [
       createSafeClickPlugin(),
       createExternalAutolinkPlugin(this.type),
-      ...parentPlugins,
     ];
+    if (this.options.resolveLinkPreview) {
+      plugins.push(
+        createExternalLinkTitlePlugin(
+          this.type,
+          this.options.resolveLinkPreview,
+        ),
+      );
+    }
+    return [...plugins, ...parentPlugins];
   },
 });
 

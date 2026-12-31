@@ -64,3 +64,7 @@ export const updateExternalLinkBody = z
   });
 
 export const deleteExternalLinkParam = taskIdParam.extend({ id: z.string() });
+
+export const externalLinkPreviewQuery = z.object({
+  url: z.string().trim().min(1).max(2048),
+});

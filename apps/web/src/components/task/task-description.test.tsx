@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -9,6 +10,7 @@ import { type Editor, Extension } from "@tiptap/core";
 import TaskItem from "@tiptap/extension-task-item";
 import { EditorView } from "@tiptap/pm/view";
 import { describe, expect, it, vi } from "vite-plus/test";
+import getExternalLinkPreview from "@/fetchers/external-link/get-external-link-preview";
 import { toast } from "@/lib/toast";
 import { uploadTaskImage } from "@/lib/upload-task-image";
 import TaskDescription from "./task-description";
@@ -110,6 +112,9 @@ vi.mock("@/lib/toast", () => ({
   },
 }));
 vi.mock("@/lib/upload-task-image", () => ({ uploadTaskImage: vi.fn() }));
+vi.mock("@/fetchers/external-link/get-external-link-preview", () => ({
+  default: vi.fn(),
+}));
 vi.mock("@/lib/shiki-highlighter", () => ({
   getSharedShikiHighlighter: () => new Promise(() => {}),
 }));
@@ -643,6 +648,51 @@ describe("TaskDescription", () => {
       );
     } finally {
       openSpy.mockRestore();
+      unmount();
+    }
+  });
+
+  it("displays resolved link titles for bare URLs in descriptions without triggering saves", async () => {
+    vi.mocked(getExternalLinkPreview).mockReset();
+    vi.mocked(getExternalLinkPreview).mockResolvedValue({
+      url: "https://example.com/smart-doc",
+      title: "Smart Unfurled Doc",
+      siteName: "Example",
+      host: "example.com",
+      faviconUrl: "https://example.com/favicon.ico",
+    });
+    mocks.save.mockClear();
+    mocks.tasks.set("smart-link-task", {
+      id: "smart-link-task",
+      description: "参考 https://example.com/smart-doc",
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { container, unmount } = render(
+      <QueryClientProvider client={queryClient}>
+        <TaskDescription taskId="smart-link-task" />
+      </QueryClientProvider>,
+    );
+
+    try {
+      const resolvedLink = await waitFor(() => {
+        const found = container.querySelector<HTMLAnchorElement>(
+          "a.kaneo-resolved-link",
+        );
+        expect(found).not.toBeNull();
+        return found!;
+      });
+
+      expect(resolvedLink.textContent).toBe("Smart Unfurled Doc");
+      expect(resolvedLink).toHaveAttribute(
+        "href",
+        "https://example.com/smart-doc",
+      );
+      expect(mocks.save).not.toHaveBeenCalled();
+    } finally {
       unmount();
     }
   });

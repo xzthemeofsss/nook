@@ -1,8 +1,23 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import getExternalLinkPreview from "@/fetchers/external-link/get-external-link-preview";
 import { LinkifiedText } from "./linkified-text";
 
-afterEach(cleanup);
+vi.mock("@/fetchers/external-link/get-external-link-preview", () => ({
+  default: vi.fn(),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 describe("LinkifiedText", () => {
   it("renders plain text without extra wrappers when no external links exist", () => {
@@ -75,5 +90,82 @@ describe("LinkifiedText", () => {
     expect(onTouchStart).not.toHaveBeenCalled();
     expect(onClick).not.toHaveBeenCalled();
     expect(onKeyDown).not.toHaveBeenCalled();
+  });
+
+  it("renders resolved title and favicon when QueryClientProvider is present and hides broken favicons", async () => {
+    vi.mocked(getExternalLinkPreview).mockResolvedValueOnce({
+      url: "https://example.com/docs",
+      title: "Nook Documentation",
+      siteName: "Nook",
+      host: "example.com",
+      faviconUrl: "https://example.com/favicon.ico",
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { container } = render(
+      <QueryClientProvider client={queryClient}>
+        <LinkifiedText text="Read https://example.com/docs today" />
+      </QueryClientProvider>,
+    );
+
+    const link = await waitFor(() =>
+      screen.getByRole("link", { name: "Nook Documentation" }),
+    );
+    expect(link).toHaveAttribute("href", "https://example.com/docs");
+    expect(link).toHaveAttribute(
+      "title",
+      "Nook Documentation\nhttps://example.com/docs",
+    );
+
+    const favicon = container.querySelector("img");
+    expect(favicon).not.toBeNull();
+    expect(favicon).toHaveAttribute("src", "https://example.com/favicon.ico");
+    fireEvent.error(favicon!);
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("falls back to raw URL on null title or fetcher error and skips fetching when resolveTitles is false", async () => {
+    vi.mocked(getExternalLinkPreview).mockRejectedValueOnce(
+      new Error("network error"),
+    );
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <LinkifiedText text="Broken https://example.com/fail" />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() =>
+      expect(getExternalLinkPreview).toHaveBeenCalledWith(
+        "https://example.com/fail",
+      ),
+    );
+    expect(
+      screen.getByRole("link", { name: "https://example.com/fail" }),
+    ).toHaveAttribute("title", "https://example.com/fail");
+
+    vi.mocked(getExternalLinkPreview).mockClear();
+    cleanup();
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <LinkifiedText
+          text="Public https://example.com/public"
+          resolveTitles={false}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "https://example.com/public" }),
+    ).toBeInTheDocument();
+    expect(getExternalLinkPreview).not.toHaveBeenCalled();
   });
 });

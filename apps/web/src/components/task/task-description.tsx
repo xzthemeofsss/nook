@@ -58,6 +58,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/menu";
 import { useUpdateTaskDescription } from "@/hooks/mutations/task/use-update-task-description";
+import { fetchExternalLinkPreviewCached } from "@/hooks/queries/external-link/use-external-link-preview";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
@@ -538,6 +540,14 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
 
   const linkShortcutRef = useRef(() => {});
   const attachShortcutRef = useRef(() => {});
+  const queryClient = useContext(QueryClientContext);
+  const queryClientRef = useRef(queryClient);
+  queryClientRef.current = queryClient;
+  const resolveLinkPreview = useCallback((href: string) => {
+    const activeQueryClient = queryClientRef.current;
+    if (!activeQueryClient) return Promise.resolve(null);
+    return fetchExternalLinkPreviewCached(activeQueryClient, href);
+  }, []);
   const editor = useEditor(
     {
       immediatelyRender: false,
@@ -547,6 +557,7 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         resolveLanguage: toShikiLanguage,
         image: ResizableImage,
         extra: mentionExtensions,
+        resolveLinkPreview,
       }),
       editorProps: {
         attributes: {

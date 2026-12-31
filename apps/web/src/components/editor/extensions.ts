@@ -1,4 +1,7 @@
-import { createBaseExtensions } from "@kaneo/editor";
+import {
+  createBaseExtensions,
+  type ResolveExternalLinkPreview,
+} from "@kaneo/editor";
 import type { AnyExtension } from "@tiptap/core";
 import type { Highlighter } from "shiki";
 import { AttachmentCard } from "@/components/task/extensions/attachment-card";
@@ -18,6 +21,7 @@ export function createEditorExtensions({
   image,
   extra = [],
   mermaidErrorKey,
+  resolveLinkPreview,
 }: {
   placeholder: string;
   highlighter: () => Highlighter | null;
@@ -25,10 +29,12 @@ export function createEditorExtensions({
   image: AnyExtension;
   extra?: AnyExtension[];
   mermaidErrorKey?: string;
+  resolveLinkPreview?: ResolveExternalLinkPreview;
 }) {
   return createBaseExtensions({
     placeholder,
     keymap: [EditorKeymap],
+    resolveLinkPreview,
     decorations: [
       ShikiCodeBlock.configure({
         highlighter,

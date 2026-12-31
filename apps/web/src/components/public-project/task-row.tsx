@@ -61,6 +61,7 @@ export function PublicTaskRow({
             <LinkifiedText
               text={task.title}
               stopPropagation
+              resolveTitles={false}
               linkClassName="pointer-events-auto relative z-10"
             />
           </h3>

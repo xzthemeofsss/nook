@@ -2,16 +2,21 @@
 import { Editor } from "@tiptap/core";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createBaseExtensions } from "./base-extensions";
+import type { ResolveExternalLinkPreview } from "./kaneo-link";
 import { KaneoMention } from "./kaneo-mention";
 
 let editor: Editor | null = null;
 
-function createEditor(editable = true) {
+function createEditor(
+  editable = true,
+  resolveLinkPreview?: ResolveExternalLinkPreview,
+) {
   editor = new Editor({
     editable,
     extensions: createBaseExtensions({
       placeholder: "Write something",
       extra: [KaneoMention],
+      resolveLinkPreview,
     }),
   });
   return editor;
@@ -246,5 +251,137 @@ describe("KaneoLink & ExternalAutolink", () => {
     instance.commands.setCodeBlock();
     dispatchPaste(instance, "https://example.com/in-code");
     expect(instance.getHTML()).not.toContain("<a ");
+  });
+
+  it("resolves bare URL links into inline title decorations without mutating markdown", async () => {
+    const resolveLinkPreview = vi.fn<ResolveExternalLinkPreview>(async () => ({
+      title: "Nook Architecture Guide",
+      siteName: "Nook",
+      faviconUrl: "https://example.com/favicon.ico",
+    }));
+
+    const instance = createEditor(true, resolveLinkPreview);
+    const sourceMarkdown = "See https://example.com/docs for details.";
+    instance.commands.setContent(sourceMarkdown, { contentType: "markdown" });
+    instance.commands.setTextSelection(1);
+
+    await vi.waitFor(() => {
+      const widget = instance.view.dom.querySelector<HTMLAnchorElement>(
+        "a.kaneo-resolved-link",
+      );
+      expect(widget).not.toBeNull();
+      expect(widget?.textContent).toBe("Nook Architecture Guide");
+    });
+
+    const widget = instance.view.dom.querySelector<HTMLAnchorElement>(
+      "a.kaneo-resolved-link",
+    )!;
+    expect(widget.getAttribute("href")).toBe("https://example.com/docs");
+    expect(widget.getAttribute("target")).toBe("_blank");
+    expect(widget.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(widget.getAttribute("title")).toBe(
+      "Nook Architecture Guide\nhttps://example.com/docs",
+    );
+    expect(
+      widget
+        .querySelector("img.kaneo-resolved-link-favicon")
+        ?.getAttribute("src"),
+    ).toBe("https://example.com/favicon.ico");
+    expect(
+      instance.view.dom.querySelector(".kaneo-bare-url-replaced"),
+    ).not.toBeNull();
+    expect(resolveLinkPreview).toHaveBeenCalledTimes(1);
+    expect(resolveLinkPreview).toHaveBeenCalledWith("https://example.com/docs");
+    expect(instance.getMarkdown()).toBe(
+      "See [https://example.com/docs](https://example.com/docs) for details.",
+    );
+
+    // Clicking the resolved widget opens the URL safely via KaneoLink.
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    const clickEvent = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    widget.dispatchEvent(clickEvent);
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(openSpy).toHaveBeenCalledWith(
+      "https://example.com/docs",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(clickEvent.defaultPrevented).toBe(true);
+  });
+
+  it("reveals the raw URL when selection enters the link in editable mode, but stays resolved in read-only mode", async () => {
+    const resolveLinkPreview = vi.fn<ResolveExternalLinkPreview>(async () => ({
+      title: "Resolved Title",
+    }));
+
+    const editableEditor = createEditor(true, resolveLinkPreview);
+    editableEditor.commands.setContent("See https://example.com/docs here", {
+      contentType: "markdown",
+    });
+    editableEditor.commands.setTextSelection(1);
+
+    await vi.waitFor(() => {
+      expect(
+        editableEditor.view.dom.querySelector("a.kaneo-resolved-link"),
+      ).not.toBeNull();
+    });
+
+    // Move selection inside [5, 29] -> raw URL revealed, widget hidden.
+    editableEditor.commands.setTextSelection(10);
+    expect(
+      editableEditor.view.dom.querySelector("a.kaneo-resolved-link"),
+    ).toBeNull();
+    expect(
+      editableEditor.view.dom.querySelector(".kaneo-bare-url-replaced"),
+    ).toBeNull();
+
+    // Move selection back outside -> widget reappears without re-fetching.
+    editableEditor.commands.setTextSelection(1);
+    expect(
+      editableEditor.view.dom.querySelector("a.kaneo-resolved-link")
+        ?.textContent,
+    ).toBe("Resolved Title");
+    expect(resolveLinkPreview).toHaveBeenCalledTimes(1);
+
+    editableEditor.destroy();
+    editor = null;
+
+    // Read-only mode always renders the resolved title even when selection is inside [from, to].
+    const readOnlyEditor = createEditor(false, resolveLinkPreview);
+    readOnlyEditor.commands.setContent("https://example.com/docs", {
+      contentType: "markdown",
+    });
+    readOnlyEditor.commands.setTextSelection(5);
+
+    await vi.waitFor(() => {
+      expect(
+        readOnlyEditor.view.dom.querySelector("a.kaneo-resolved-link")
+          ?.textContent,
+      ).toBe("Resolved Title");
+    });
+  });
+
+  it("never resolves or replaces explicit custom-labelled markdown links", async () => {
+    const resolveLinkPreview = vi.fn<ResolveExternalLinkPreview>(async () => ({
+      title: "Should Not Be Used",
+    }));
+
+    const instance = createEditor(true, resolveLinkPreview);
+    instance.commands.setContent("Read [Custom label](https://example.com)", {
+      contentType: "markdown",
+    });
+    instance.commands.setTextSelection(1);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(resolveLinkPreview).not.toHaveBeenCalled();
+    expect(instance.view.dom.querySelector("a.kaneo-resolved-link")).toBeNull();
+    expect(instance.view.dom.querySelector("a")?.textContent).toBe(
+      "Custom label",
+    );
   });
 });

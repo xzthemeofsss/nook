@@ -12,15 +12,18 @@ import { requireWorkspacePermission } from "../utils/require-workspace-permissio
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createExternalLink from "./controllers/create-external-link";
 import deleteExternalLink from "./controllers/delete-external-link";
+import previewExternalLink from "./controllers/preview-external-link";
 import updateExternalLink from "./controllers/update-external-link";
 import {
   createdExternalLinkSchema,
   deletedExternalLinkSchema,
   externalLinkListSchema,
+  externalLinkPreviewSchema,
 } from "./response";
 import {
   createExternalLinkBody,
   deleteExternalLinkParam,
+  externalLinkPreviewQuery,
   taskIdParam,
   updateExternalLinkBody,
 } from "./schema";
@@ -130,6 +133,25 @@ const getExternalLinksByTaskRoute = createRoute({
   },
 });
 
+const previewExternalLinkRoute = createRoute({
+  method: "get",
+  operationId: "previewExternalLink",
+  path: "/preview",
+  tags: ["External Links"],
+  summary: "Preview an external link",
+  description:
+    "Resolve the page title, site name, and favicon for an external HTTP or HTTPS URL.",
+  request: { query: externalLinkPreviewQuery },
+  responses: {
+    200: jsonResponse(
+      "External link preview metadata",
+      externalLinkPreviewSchema,
+    ),
+    400: errorResponse("Invalid external link URL"),
+    401: errorResponse("Unauthorized"),
+  },
+});
+
 const externalLink = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(createExternalLinkRoute, async (c) => {
     const { taskId } = c.req.valid("param");
@@ -193,6 +215,15 @@ const externalLink = apiRouter<BaseVariables & { workspaceId: string }>()
       })),
       200,
     );
+  })
+  .openapi(previewExternalLinkRoute, async (c) => {
+    const { url } = c.req.valid("query");
+    const preview = await previewExternalLink(url);
+    c.header(
+      "Cache-Control",
+      preview.title ? "private, max-age=3600" : "private, max-age=120",
+    );
+    return c.json(preview, 200);
   });
 
 export default externalLink;

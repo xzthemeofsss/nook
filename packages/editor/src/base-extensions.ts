@@ -12,7 +12,11 @@ import { AttachmentCard } from "./attachment-card";
 import { EmbedBlock } from "./embed-block";
 import { KaneoImage } from "./kaneo-image";
 import { KaneoIssueLink } from "./kaneo-issue-link";
-import { ExternalAutolink, KaneoLink } from "./kaneo-link";
+import {
+  ExternalAutolink,
+  KaneoLink,
+  type ResolveExternalLinkPreview,
+} from "./kaneo-link";
 import { InlineCodeInputRule } from "./inline-code-input-rule";
 import { SafeHardBreak } from "./safe-hard-break";
 
@@ -31,6 +35,7 @@ export type BaseExtensionsOptions = {
   extra?: AnyExtension[];
   nodes?: BaseExtensionNodes;
   tableResizable?: boolean;
+  resolveLinkPreview?: ResolveExternalLinkPreview;
 };
 
 export function createBaseExtensions({
@@ -40,6 +45,7 @@ export function createBaseExtensions({
   extra = [],
   nodes = {},
   tableResizable = true,
+  resolveLinkPreview,
 }: BaseExtensionsOptions): AnyExtension[] {
   const image = nodes.image ?? KaneoImage;
   const taskItem = nodes.taskItem ?? TaskItem;
@@ -52,7 +58,9 @@ export function createBaseExtensions({
       hardBreak: false,
       link: false,
     }),
-    KaneoLink,
+    resolveLinkPreview
+      ? KaneoLink.configure({ resolveLinkPreview })
+      : KaneoLink,
     ExternalAutolink,
     SafeHardBreak,
     InlineCodeInputRule,

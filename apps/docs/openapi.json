@@ -5099,6 +5099,45 @@
           "type"
         ]
       },
+      "ExternalLinkPreview": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "siteName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "faviconUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "siteName",
+          "host",
+          "faviconUrl"
+        ]
+      },
       "WorkflowRule": {
         "type": "object",
         "properties": {
@@ -27435,6 +27474,63 @@
           },
           "404": {
             "description": "Task or manual resource link not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/external-link/preview": {
+      "get": {
+        "operationId": "previewExternalLink",
+        "tags": [
+          "External Links"
+        ],
+        "summary": "Preview an external link",
+        "description": "Resolve the page title, site name, and favicon for an external HTTP or HTTPS URL.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "required": true,
+            "name": "url",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "External link preview metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalLinkPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid external link URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {

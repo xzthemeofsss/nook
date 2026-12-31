@@ -28,7 +28,13 @@ export {
 } from "./external-links";
 export { KaneoImage } from "./kaneo-image";
 export { KaneoIssueLink } from "./kaneo-issue-link";
-export { ExternalAutolink, KaneoLink } from "./kaneo-link";
+export {
+  ExternalAutolink,
+  type ExternalLinkPreviewData,
+  KaneoLink,
+  type KaneoLinkOptions,
+  type ResolveExternalLinkPreview,
+} from "./kaneo-link";
 export { KaneoMention } from "./kaneo-mention";
 export { InlineCodeInputRule } from "./inline-code-input-rule";
 export { parseWidth } from "./parse-width";

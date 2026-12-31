@@ -48,10 +48,19 @@ import {
   Paperclip,
   UnderlineIcon,
 } from "lucide-react";
+import { QueryClientContext } from "@tanstack/react-query";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { SHIKI_CODEBLOCK_REFRESH_META } from "@/components/task/extensions/shiki-code-block";
+import { fetchExternalLinkPreviewCached } from "@/hooks/queries/external-link/use-external-link-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPopup } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -96,6 +105,7 @@ type CommentEditorProps = {
   attachmentStripClassName?: string;
   showQuickAttachButton?: boolean;
   onAttachActionChange?: (attach: (() => void) | null) => void;
+  resolveLinkTitles?: boolean;
 };
 
 type SlashMenuState = {
@@ -172,6 +182,7 @@ export default function CommentEditor({
   attachmentStripClassName,
   showQuickAttachButton = true,
   onAttachActionChange,
+  resolveLinkTitles = true,
 }: CommentEditorProps) {
   const { t } = useTranslation();
   const resolvedPlaceholder =
@@ -797,6 +808,18 @@ export default function CommentEditor({
   filteredSlashCommandsRef.current = filteredSlashCommands;
   const disabledRef = useRef(disabled);
   disabledRef.current = disabled;
+  const queryClient = useContext(QueryClientContext);
+  const queryClientRef = useRef(queryClient);
+  queryClientRef.current = queryClient;
+  const resolveLinkTitlesRef = useRef(resolveLinkTitles);
+  resolveLinkTitlesRef.current = resolveLinkTitles;
+  const resolveLinkPreview = useCallback((href: string) => {
+    const activeQueryClient = queryClientRef.current;
+    if (!resolveLinkTitlesRef.current || !activeQueryClient) {
+      return Promise.resolve(null);
+    }
+    return fetchExternalLinkPreviewCached(activeQueryClient, href);
+  }, []);
   const editorRef = useRef<Editor | null>(null);
   const editor = useEditor(
     {
@@ -810,6 +833,7 @@ export default function CommentEditor({
         image: ResizableImage,
         mermaidErrorKey: "activity:comment.editor.mermaid.renderFailed",
         extra: mentionExtensions,
+        resolveLinkPreview: resolveLinkTitles ? resolveLinkPreview : undefined,
       }),
       editorProps: {
         attributes: {
