@@ -1,6 +1,6 @@
-# Kaneo Mobile
+# Nook Mobile
 
-The Kaneo app for Android and iOS, built with Expo and React Native. Works with **Kaneo Cloud** (`cloud.kaneo.app`) and **self-hosted** instances.
+The Nook app for iOS and Android, built with Expo and React Native. Defaults to the self-hosted **Nook** instance (`https://nook.neight.site`, configurable via `EXPO_PUBLIC_NOOK_SERVER_URL`) and also works with other self-hosted Kaneo instances or **Kaneo Cloud**.
 
 ## Features
 
@@ -12,6 +12,7 @@ The Kaneo app for Android and iOS, built with Expo and React Native. Works with 
 - **Columns**: add, rename, reorder, mark as done, delete.
 - **Tasks**: create with every field (including custom fields), edit the title, Markdown description (with preview and image upload), status, priority, assignee, start and due dates, and labels (you can create labels inline). Duplicate, move to another project, share, copy the link, delete.
 - **Subtasks and relations**: add subtasks, check them off, set or change the parent task, link related or blocking tasks.
+- **T3 Code threads & agents**: view linked T3 Code threads, agent/machine/model metadata, and live status badges on board cards, list rows, and task detail; update thread status, copy or open thread links, unlink threads, and identify native workspace agents cleanly across pickers, members, and activity feeds.
 - **Links**: attach URLs; synced integration links are shown read-only.
 - **Custom fields**: text, number, date, checkbox, dropdown, multi-select. Define them in project settings.
 - **Time tracking**: start/stop a timer, log time manually, edit your entries.
@@ -76,7 +77,19 @@ Manual release builds fail if any signing secret is missing. PR artifacts carry 
 
 ### Build locally
 
-For Android, export `KANEO_ANDROID_KEYSTORE`, `KANEO_ANDROID_KEYSTORE_PASSWORD`, `KANEO_ANDROID_KEY_ALIAS` and `KANEO_ANDROID_KEY_PASSWORD` and run `pnpm --filter @kaneo/mobile exec expo run:android --variant release`. With the keystore path unset, local APKs use the debug key. For iOS, build with `pnpm --filter @kaneo/mobile exec expo run:ios --configuration Release`.
+For iOS (macOS with Xcode and CocoaPods):
+
+```bash
+just mobile-ios-doctor                 # inspect Xcode, CocoaPods, signing, simulators, devices
+just mobile-ios-prebuild --clean       # regenerate apps/mobile/ios from app.json & plugins
+just mobile-ios                        # build and install Debug on a connected iPhone/iPad
+just mobile-ios --release              # build and install Release on a connected iPhone/iPad
+just mobile-ios-sim                    # build and run on an iOS Simulator
+```
+
+The **iOS App** workflow (`.github/workflows/ios.yml`) verifies unsigned Simulator builds on pull requests and exports signed `.ipa` archives on manual dispatch from `main` using the `ios-release` GitHub Actions environment (`IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_TEAM_ID`).
+
+For Android, export `KANEO_ANDROID_KEYSTORE`, `KANEO_ANDROID_KEYSTORE_PASSWORD`, `KANEO_ANDROID_KEY_ALIAS` and `KANEO_ANDROID_KEY_PASSWORD` and run `pnpm --filter @kaneo/mobile exec expo run:android --variant release`. With the keystore path unset, local APKs use the debug key.
 
 ## Project layout
 
