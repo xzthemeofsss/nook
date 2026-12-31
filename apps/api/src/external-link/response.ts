@@ -46,6 +46,7 @@ export const externalLinkPreviewSchema = z
   .object({
     url: z.string(),
     title: z.string().nullable(),
+    fullTitle: z.string().nullable(),
     siteName: z.string().nullable(),
     host: z.string().nullable(),
     faviconUrl: z.string().nullable(),

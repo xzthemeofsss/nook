@@ -160,6 +160,9 @@ describe("X / Twitter helpers", () => {
     });
     expect(formatted?.title?.startsWith("@yetone: Hello world")).toBe(true);
     expect(formatted?.title?.endsWith("…")).toBe(true);
+    const charCount = Array.from(formatted?.title ?? "").length;
+    expect(charCount).toBeGreaterThan(100);
+    expect(charCount).toBeLessThanOrEqual(160);
     expect(formatted?.siteName).toBe("X");
   });
 
@@ -167,7 +170,7 @@ describe("X / Twitter helpers", () => {
     expect(
       formatTwitterOEmbedTitle({
         author_name: "Ada Lovelace",
-        html: '<blockquote class="twitter-tweet"><p lang="en">Shipping link previews today!</p>&mdash; Ada</blockquote>',
+        html: '<blockquote class="twitter-tweet"><p lang="en">Shipping link previews<br>today!</p>&mdash; Ada</blockquote>',
       }),
     ).toEqual({
       title: "Ada Lovelace: Shipping link previews today!",

@@ -656,7 +656,8 @@ describe("TaskDescription", () => {
     vi.mocked(getExternalLinkPreview).mockReset();
     vi.mocked(getExternalLinkPreview).mockResolvedValue({
       url: "https://example.com/smart-doc",
-      title: "Smart Unfurled Doc",
+      title: "Smart Unfurled…",
+      fullTitle: "Smart Unfurled Doc Complete Title",
       siteName: "Example",
       host: "example.com",
       faviconUrl: "https://example.com/favicon.ico",
@@ -686,10 +687,14 @@ describe("TaskDescription", () => {
         return found!;
       });
 
-      expect(resolvedLink.textContent).toBe("Smart Unfurled Doc");
+      expect(resolvedLink.textContent).toBe("Smart Unfurled…");
       expect(resolvedLink).toHaveAttribute(
         "href",
         "https://example.com/smart-doc",
+      );
+      expect(resolvedLink).toHaveAttribute(
+        "title",
+        "Smart Unfurled Doc Complete Title\nhttps://example.com/smart-doc",
       );
       expect(mocks.save).not.toHaveBeenCalled();
     } finally {

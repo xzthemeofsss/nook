@@ -5111,6 +5111,12 @@
               "null"
             ]
           },
+          "fullTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "siteName": {
             "type": [
               "string",
@@ -5133,6 +5139,7 @@
         "required": [
           "url",
           "title",
+          "fullTitle",
           "siteName",
           "host",
           "faviconUrl"
@@ -27495,7 +27502,7 @@
           "External Links"
         ],
         "summary": "Preview an external link",
-        "description": "Resolve the page title, site name, and favicon for an external HTTP or HTTPS URL.",
+        "description": "Resolve the concise title, full title, site name, and favicon for an external HTTP or HTTPS URL.",
         "parameters": [
           {
             "schema": {
@@ -27505,6 +27512,15 @@
             },
             "required": true,
             "name": "url",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "v",
             "in": "query"
           }
         ],

@@ -5,6 +5,7 @@ import { normalizeExternalLinkUrl } from "./external-links";
 
 export type ExternalLinkPreviewData = {
   readonly title: string | null;
+  readonly fullTitle?: string | null;
   readonly siteName?: string | null;
   readonly faviconUrl?: string | null;
 };
@@ -116,14 +117,16 @@ function findBareUrlLinkRanges(
 function createResolvedLinkWidget(
   href: string,
   title: string,
+  fullTitle?: string | null,
   faviconUrl?: string | null,
 ): HTMLAnchorElement {
+  const tooltipTitle = fullTitle?.trim() || title;
   const anchor = document.createElement("a");
   anchor.className = "kaneo-resolved-link";
   anchor.href = href;
   anchor.target = "_blank";
   anchor.rel = "noopener noreferrer";
-  anchor.title = `${title}\n${href}`;
+  anchor.title = `${tooltipTitle}\n${href}`;
   anchor.contentEditable = "false";
 
   // Keep the widget mounted across mousedown -> click so clicking a resolved
@@ -153,6 +156,7 @@ function createResolvedLinkWidget(
   }
 
   const label = document.createElement("span");
+  label.className = "kaneo-resolved-link-label";
   label.textContent = title;
   anchor.appendChild(label);
 
@@ -283,16 +287,23 @@ export function createExternalLinkTitlePlugin(
             !(selection.to < from || selection.from > to);
           if (overlapsSelection) continue;
 
+          const tooltipTitle = preview?.fullTitle?.trim() || title;
           decorations.push(
             Decoration.inline(from, to, { class: "kaneo-bare-url-replaced" }),
           );
           decorations.push(
             Decoration.widget(
               from,
-              () => createResolvedLinkWidget(href, title, preview?.faviconUrl),
+              () =>
+                createResolvedLinkWidget(
+                  href,
+                  title,
+                  preview?.fullTitle,
+                  preview?.faviconUrl,
+                ),
               {
                 side: -1,
-                key: `kaneo-resolved-link:${href}:${title}:${preview?.faviconUrl ?? ""}`,
+                key: `kaneo-resolved-link:${href}:${title}:${tooltipTitle}:${preview?.faviconUrl ?? ""}`,
               },
             ),
           );

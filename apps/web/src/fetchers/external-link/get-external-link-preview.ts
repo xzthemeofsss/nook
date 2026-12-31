@@ -4,6 +4,7 @@ import { HttpError } from "@/lib/http-error";
 export type ExternalLinkPreview = {
   url: string;
   title: string | null;
+  fullTitle: string | null;
   siteName: string | null;
   host: string | null;
   faviconUrl: string | null;
@@ -17,7 +18,7 @@ async function getExternalLinkPreview(
   url: string,
 ): Promise<ExternalLinkPreview> {
   const response = await client["external-link"].preview.$get({
-    query: { url },
+    query: { url, v: "2" },
   });
 
   if (!response.ok) {
@@ -29,6 +30,7 @@ async function getExternalLinkPreview(
     return {
       url,
       title: null,
+      fullTitle: null,
       siteName: null,
       host: null,
       faviconUrl: null,
@@ -39,6 +41,7 @@ async function getExternalLinkPreview(
   return {
     url: typeof record.url === "string" ? record.url : url,
     title: normalizeNullableString(record.title),
+    fullTitle: normalizeNullableString(record.fullTitle),
     siteName: normalizeNullableString(record.siteName),
     host: normalizeNullableString(record.host),
     faviconUrl: normalizeNullableString(record.faviconUrl),

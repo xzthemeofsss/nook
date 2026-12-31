@@ -15,7 +15,6 @@ export type ProviderLinkPreview = {
 
 const MAX_TITLE_LENGTH = 160;
 const MAX_SITE_NAME_LENGTH = 80;
-const MAX_TWEET_SUMMARY_LENGTH = 100;
 
 const X_FAVICON_URL = "https://abs.twimg.com/favicons/twitter.3.ico";
 const YOUTUBE_FAVICON_URL = "https://www.youtube.com/favicon.ico";
@@ -336,8 +335,9 @@ export function formatFxTwitterTitle(
   const tweetText =
     firstParagraph && firstParagraph.length >= 20 ? firstParagraph : fullText;
   if (tweetText) {
-    const summary = truncateText(tweetText, MAX_TWEET_SUMMARY_LENGTH);
-    const formatted = authorPrefix ? `${authorPrefix}: ${summary}` : summary;
+    const formatted = authorPrefix
+      ? `${authorPrefix}: ${tweetText}`
+      : tweetText;
     return {
       title: cleanPreviewTitle(formatted, "x.com"),
       siteName: "X",
@@ -360,8 +360,14 @@ function extractParagraphTextFromHtml(html: string): string {
   const parser = new Parser(
     {
       onopentag(name) {
-        if (name.toLowerCase() === "p" && !paragraphText) {
+        const tag = name.toLowerCase();
+        if (tag === "p" && !paragraphText) {
           inParagraph = true;
+        } else if (tag === "br") {
+          fallbackText += " ";
+          if (inParagraph) {
+            paragraphText += " ";
+          }
         }
       },
       ontext(text) {
@@ -398,11 +404,8 @@ export function formatTwitterOEmbedTitle(
 
   if (!snippet && !authorName) return null;
 
-  const summary = snippet
-    ? truncateText(snippet, MAX_TWEET_SUMMARY_LENGTH)
-    : "";
   const formatted =
-    authorName && summary ? `${authorName}: ${summary}` : summary || authorName;
+    authorName && snippet ? `${authorName}: ${snippet}` : snippet || authorName;
 
   return {
     title: cleanPreviewTitle(formatted, "x.com"),

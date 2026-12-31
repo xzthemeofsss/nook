@@ -255,7 +255,8 @@ describe("KaneoLink & ExternalAutolink", () => {
 
   it("resolves bare URL links into inline title decorations without mutating markdown", async () => {
     const resolveLinkPreview = vi.fn<ResolveExternalLinkPreview>(async () => ({
-      title: "Nook Architecture Guide",
+      title: "Nook Architecture…",
+      fullTitle: "Nook Architecture Guide & Complete Reference",
       siteName: "Nook",
       faviconUrl: "https://example.com/favicon.ico",
     }));
@@ -270,7 +271,7 @@ describe("KaneoLink & ExternalAutolink", () => {
         "a.kaneo-resolved-link",
       );
       expect(widget).not.toBeNull();
-      expect(widget?.textContent).toBe("Nook Architecture Guide");
+      expect(widget?.textContent).toBe("Nook Architecture…");
     });
 
     const widget = instance.view.dom.querySelector<HTMLAnchorElement>(
@@ -280,8 +281,11 @@ describe("KaneoLink & ExternalAutolink", () => {
     expect(widget.getAttribute("target")).toBe("_blank");
     expect(widget.getAttribute("rel")).toBe("noopener noreferrer");
     expect(widget.getAttribute("title")).toBe(
-      "Nook Architecture Guide\nhttps://example.com/docs",
+      "Nook Architecture Guide & Complete Reference\nhttps://example.com/docs",
     );
+    expect(
+      widget.querySelector("span.kaneo-resolved-link-label")?.textContent,
+    ).toBe("Nook Architecture…");
     expect(
       widget
         .querySelector("img.kaneo-resolved-link-favicon")

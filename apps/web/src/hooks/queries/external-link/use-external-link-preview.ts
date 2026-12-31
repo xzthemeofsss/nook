@@ -16,7 +16,7 @@ const PREVIEW_GC_TIME_MS = 1000 * 60 * 60;
 const fallbackQueryClient = new QueryClient();
 
 export function externalLinkPreviewQueryKey(url: string) {
-  return ["external-link-preview", url] as const;
+  return ["external-link-preview", "v2", url] as const;
 }
 
 export function useExternalLinkPreview(url: string, enabled = true) {

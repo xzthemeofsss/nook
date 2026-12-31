@@ -57,6 +57,7 @@ describe("previewExternalLink", () => {
     expect(first).toEqual({
       url: "https://example.com/docs",
       title: "Nook Docs",
+      fullTitle: "Nook Docs",
       siteName: "Nook",
       host: "example.com",
       faviconUrl: "https://example.com/favicon.svg",
@@ -135,6 +136,7 @@ describe("previewExternalLink", () => {
     expect(result).toEqual({
       url: "https://example.com/redirect-private",
       title: null,
+      fullTitle: null,
       siteName: null,
       host: "example.com",
       faviconUrl: null,
@@ -166,6 +168,7 @@ describe("previewExternalLink", () => {
     expect(result).toEqual({
       url: "https://short.example.com/go",
       title: "Final Guide",
+      fullTitle: "Final Guide",
       siteName: null,
       host: "short.example.com",
       faviconUrl: "https://docs.example.com/icon.png",
@@ -199,6 +202,7 @@ describe("previewExternalLink", () => {
     expect(fxResult).toEqual({
       url: "https://x.com/yetone/status/12345?s=20",
       title: "@yetone: Launching smart link previews",
+      fullTitle: "@yetone: Launching smart link previews",
       siteName: "X",
       host: "x.com",
       faviconUrl: "https://abs.twimg.com/favicons/twitter.3.ico",
@@ -261,6 +265,7 @@ describe("previewExternalLink", () => {
     expect(result).toEqual({
       url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
       title: "Nook Demo Video",
+      fullTitle: "Nook Demo Video",
       siteName: "YouTube",
       host: "www.youtube.com",
       faviconUrl: "https://www.youtube.com/favicon.ico",
@@ -299,10 +304,64 @@ describe("previewExternalLink", () => {
     expect(failedResult).toEqual({
       url: "https://example.com/broken",
       title: null,
+      fullTitle: null,
       siteName: null,
       host: "example.com",
       faviconUrl: null,
     });
+  });
+
+  it("applies site templates to produce concise title and preserved fullTitle", async () => {
+    const githubFetcher = vi.fn(
+      async () =>
+        new Response(
+          `<html><head><title>Fix memory leak in background worker · Issue #42 · usekaneo/kaneo · GitHub</title><meta property="og:site_name" content="GitHub" /><link rel="icon" href="https://github.githubassets.com/favicons/favicon.svg" /></head></html>`,
+          { status: 200, headers: { "content-type": "text/html" } },
+        ),
+    );
+
+    const ghResult = await previewExternalLink(
+      "https://github.com/usekaneo/kaneo/issues/42",
+      {
+        assertDestination: allowAllDestinations,
+        fetcher: githubFetcher,
+      },
+    );
+    expect(ghResult).toEqual({
+      url: "https://github.com/usekaneo/kaneo/issues/42",
+      title: "usekaneo/kaneo#42 Fix memory leak in background…",
+      fullTitle: "usekaneo/kaneo#42 Fix memory leak in background worker",
+      siteName: "GitHub",
+      host: "github.com",
+      faviconUrl: "https://github.githubassets.com/favicons/favicon.svg",
+    });
+
+    const xFetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            tweet: {
+              author: { screen_name: "yetone" },
+              text: "刚刚试了一下 (autoresearch / https://github.com/karpathy/autoresearch) 效果惊人，完整评测和对比数据都在这篇帖子里整理好了（https://t.co/abc123）",
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+    );
+
+    const xResult = await previewExternalLink(
+      "https://x.com/yetone/status/987654321",
+      {
+        assertDestination: allowAllDestinations,
+        fetcher: xFetcher,
+      },
+    );
+    expect(xResult.title).not.toContain("https://");
+    expect(xResult.title).toContain("(autoresearch)");
+    expect(xResult.fullTitle).not.toContain("https://");
+    expect(xResult.fullTitle).toContain(
+      "完整评测和对比数据都在这篇帖子里整理好了",
+    );
   });
 
   it("stops reading HTML early once </head> or 64 KB is reached", async () => {

@@ -140,7 +140,7 @@ const previewExternalLinkRoute = createRoute({
   tags: ["External Links"],
   summary: "Preview an external link",
   description:
-    "Resolve the page title, site name, and favicon for an external HTTP or HTTPS URL.",
+    "Resolve the concise title, full title, site name, and favicon for an external HTTP or HTTPS URL.",
   request: { query: externalLinkPreviewQuery },
   responses: {
     200: jsonResponse(

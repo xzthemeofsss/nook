@@ -1696,14 +1696,50 @@ input:-webkit-autofill:active {
     display: none;
   }
 
+  .kaneo-comment-editor-prose a.kaneo-resolved-link,
+  .kaneo-tiptap-prose a.kaneo-resolved-link {
+    display: inline-flex;
+    max-width: min(22rem, 85vw);
+    align-items: center;
+    gap: 0.32rem;
+    border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    border-radius: 0.38rem;
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    padding: 0.06rem 0.4rem;
+    color: var(--foreground);
+    font-size: 0.92em;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    vertical-align: baseline;
+    transition:
+      border-color 0.12s ease,
+      background-color 0.12s ease,
+      color 0.12s ease;
+  }
+
+  .kaneo-comment-editor-prose a.kaneo-resolved-link:hover,
+  .kaneo-tiptap-prose a.kaneo-resolved-link:hover {
+    border-color: color-mix(in srgb, var(--ring) 56%, var(--border));
+    background: color-mix(in srgb, var(--accent) 52%, transparent);
+    text-decoration: none;
+  }
+
   .kaneo-comment-editor-prose .kaneo-resolved-link-favicon,
   .kaneo-tiptap-prose .kaneo-resolved-link-favicon {
-    display: inline-block;
+    display: block;
     width: 0.9em;
     height: 0.9em;
-    margin-right: 0.28em;
-    vertical-align: -0.12em;
+    flex-shrink: 0;
     border-radius: 2px;
+  }
+
+  .kaneo-comment-editor-prose .kaneo-resolved-link-label,
+  .kaneo-tiptap-prose .kaneo-resolved-link-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .kaneo-comment-editor-prose :not(pre) > code {

@@ -12,10 +12,12 @@ import {
   parseXStatusUrl,
   type ProviderLinkPreview,
 } from "../extract-html-metadata";
+import { formatConciseLinkTitle } from "../format-link-title";
 
 export type ExternalLinkPreview = {
   url: string;
   title: string | null;
+  fullTitle: string | null;
   siteName: string | null;
   host: string | null;
   faviconUrl: string | null;
@@ -275,6 +277,7 @@ async function fetchHtmlPreview(
   title: string | null;
   siteName: string | null;
   faviconUrl: string | null;
+  finalUrl: string;
 } | null> {
   const fetched = await safeFetch(targetUrl, HTML_REQUEST_HEADERS, options);
   if (!fetched) return null;
@@ -297,7 +300,10 @@ async function fetchHtmlPreview(
 
   try {
     const html = await readBoundedText(response, { stopAtHeadEnd: true });
-    return extractHtmlMetadata(html, finalUrl);
+    return {
+      ...extractHtmlMetadata(html, finalUrl),
+      finalUrl,
+    };
   } catch {
     return null;
   }
@@ -312,6 +318,7 @@ async function resolveExternalLinkPreview(
   const emptyResult: ExternalLinkPreview = {
     url: normalizedUrl,
     title: null,
+    fullTitle: null,
     siteName: null,
     host,
     faviconUrl: null,
@@ -321,6 +328,7 @@ async function resolveExternalLinkPreview(
     title: string | null;
     siteName: string | null;
     faviconUrl: string | null;
+    finalUrl?: string;
   } | null>;
 
   const strategies: PreviewStrategy[] = [];
@@ -357,13 +365,31 @@ async function resolveExternalLinkPreview(
   for (const runStrategy of strategies) {
     const result = await runStrategy();
     if (result?.title) {
-      return {
-        url: normalizedUrl,
-        title: result.title,
+      let formatUrl = parsedUrl;
+      if (result.finalUrl) {
+        try {
+          formatUrl = new URL(result.finalUrl);
+        } catch {
+          formatUrl = parsedUrl;
+        }
+      }
+
+      const formatted = formatConciseLinkTitle({
+        url: formatUrl,
+        rawTitle: result.title,
         siteName: result.siteName,
-        host,
-        faviconUrl: result.faviconUrl,
-      };
+      });
+
+      if (formatted.title) {
+        return {
+          url: normalizedUrl,
+          title: formatted.title,
+          fullTitle: formatted.fullTitle || formatted.title,
+          siteName: result.siteName,
+          host,
+          faviconUrl: result.faviconUrl,
+        };
+      }
     }
   }
 

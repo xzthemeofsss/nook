@@ -38,14 +38,20 @@ export function ExternalLinkInline({
     setFaviconFailed(false);
   }, [safeFaviconUrl]);
 
+  const tooltipTitle = resolvedTitle
+    ? preview?.fullTitle?.trim() || resolvedTitle
+    : null;
+
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      title={resolvedTitle ? `${resolvedTitle}\n${href}` : href}
+      title={tooltipTitle ? `${tooltipTitle}\n${href}` : href}
       className={cn(
-        "text-info-foreground underline decoration-current/45 underline-offset-[3px] transition-colors hover:decoration-current",
+        resolvedTitle
+          ? "inline-flex max-w-[min(18rem,100%)] items-center gap-1 rounded-[5px] border border-border/70 bg-accent/45 px-1.5 py-[0.06em] align-baseline font-medium text-[0.92em] leading-[1.35] text-foreground/90 no-underline transition-colors hover:border-border hover:bg-accent/75 hover:text-foreground"
+          : "text-info-foreground underline decoration-current/45 underline-offset-[3px] transition-colors hover:decoration-current",
         linkClassName,
       )}
       {...(stopPropagation ? stopCardLinkEvents : undefined)}
@@ -60,10 +66,10 @@ export function ExternalLinkInline({
               decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setFaviconFailed(true)}
-              className="mr-1 inline-block size-[0.9em] align-[-0.12em] rounded-[2px]"
+              className="size-[0.9em] shrink-0 rounded-[2px]"
             />
           ) : null}
-          {resolvedTitle}
+          <span className="min-w-0 truncate">{resolvedTitle}</span>
         </>
       ) : (
         text

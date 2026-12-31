@@ -151,7 +151,7 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
                   <LinkifiedText
                     text={title}
                     stopPropagation
-                    linkClassName="pointer-events-auto relative z-10"
+                    linkClassName="pointer-events-auto relative z-10 max-w-[min(26rem,100%)]"
                   />
                 </div>
                 <button
@@ -174,7 +174,11 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
                 data-task-action="title"
                 className="block w-full break-words font-heading font-semibold text-2xl text-foreground leading-8 tracking-[-0.01em]"
               >
-                <LinkifiedText text={title} stopPropagation />
+                <LinkifiedText
+                  text={title}
+                  stopPropagation
+                  linkClassName="max-w-[min(26rem,100%)]"
+                />
               </div>
             )
           ) : (

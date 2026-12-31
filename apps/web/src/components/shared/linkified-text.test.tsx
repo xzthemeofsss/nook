@@ -92,10 +92,11 @@ describe("LinkifiedText", () => {
     expect(onKeyDown).not.toHaveBeenCalled();
   });
 
-  it("renders resolved title and favicon when QueryClientProvider is present and hides broken favicons", async () => {
+  it("renders resolved title chip with fullTitle tooltip and favicon when QueryClientProvider is present and hides broken favicons", async () => {
     vi.mocked(getExternalLinkPreview).mockResolvedValueOnce({
       url: "https://example.com/docs",
-      title: "Nook Documentation",
+      title: "Nook Docs…",
+      fullTitle: "Nook Documentation — Complete Guide",
       siteName: "Nook",
       host: "example.com",
       faviconUrl: "https://example.com/favicon.ico",
@@ -112,13 +113,14 @@ describe("LinkifiedText", () => {
     );
 
     const link = await waitFor(() =>
-      screen.getByRole("link", { name: "Nook Documentation" }),
+      screen.getByRole("link", { name: "Nook Docs…" }),
     );
     expect(link).toHaveAttribute("href", "https://example.com/docs");
     expect(link).toHaveAttribute(
       "title",
-      "Nook Documentation\nhttps://example.com/docs",
+      "Nook Documentation — Complete Guide\nhttps://example.com/docs",
     );
+    expect(link).toHaveClass("inline-flex", "no-underline");
 
     const favicon = container.querySelector("img");
     expect(favicon).not.toBeNull();
