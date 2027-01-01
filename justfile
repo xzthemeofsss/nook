@@ -48,3 +48,26 @@ build-web:
 build-api:
     corepack pnpm build:dependencies
     corepack pnpm --filter @kaneo/api build
+
+# Run mobile typecheck, unit tests, and lint
+mobile-check:
+    corepack pnpm --filter @kaneo/editor build
+    corepack pnpm --filter @kaneo/mobile typecheck
+    corepack pnpm --filter @kaneo/mobile test
+    corepack pnpm --filter @kaneo/mobile lint
+
+# Check local macOS iOS build toolchain, signing, simulators, and devices
+mobile-ios-doctor:
+    bash scripts/mobile/ios-build.sh doctor
+
+# Generate apps/mobile/ios via Expo prebuild (pass --clean or --no-install)
+mobile-ios-prebuild *args:
+    bash scripts/mobile/ios-build.sh prebuild {{args}}
+
+# Build and install Nook on a connected iPhone/iPad (pass --device NAME or --release)
+mobile-ios *args:
+    bash scripts/mobile/ios-build.sh device {{args}}
+
+# Build and launch Nook on an iOS Simulator (pass --device NAME or --release)
+mobile-ios-sim *args:
+    bash scripts/mobile/ios-build.sh simulator {{args}}

@@ -25,6 +25,7 @@ import { LinearGradientFallback } from "@/features/board/fade";
 import { Avatar, AvatarStack } from "@/components/avatar";
 import { ProjectIcon, StatusIcon } from "@/components/icons";
 import { ListGroupHeader } from "@/components/rows";
+import { T3StatusPill } from "@/components/t3-status-pill";
 import {
   EmptyState,
   ErrorState,
@@ -57,6 +58,7 @@ import { qk, useAction } from "@/lib/query";
 import { useRealtime } from "@/lib/realtime";
 import { useRequiredSession } from "@/lib/session";
 import { STATUS_ARCHIVED, STATUS_PLANNED } from "@/lib/style";
+import { primaryT3Link } from "@/lib/t3-code";
 import { font, inset, useColors } from "@/theme";
 
 const LANE_GAP = 12;
@@ -471,6 +473,7 @@ export default function BoardScreen() {
               />
               {lane.tasks.map((t) => {
                 const overdue = !lane.isFinal && isOverdue(t.dueDate);
+                const t3Link = primaryT3Link(t.t3CodeLinks);
                 return (
                   <Touch
                     key={t.id}
@@ -479,7 +482,7 @@ export default function BoardScreen() {
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
-                      gap: 12,
+                      gap: 10,
                       height: 52,
                       paddingHorizontal: inset,
                       borderBottomWidth: 1,
@@ -496,6 +499,9 @@ export default function BoardScreen() {
                     <Txt variant="body" numberOfLines={1} style={{ flex: 1 }}>
                       {t.title}
                     </Txt>
+                    {t3Link ? (
+                      <T3StatusPill status={t3Link.t3Status} showMark compact />
+                    ) : null}
                     {overdue ? (
                       <Txt variant="caption" weight="medium" tone="danger">
                         {formatDueShort(t.dueDate)}

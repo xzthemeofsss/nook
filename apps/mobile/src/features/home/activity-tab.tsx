@@ -3,10 +3,12 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { AgentBadge } from "@/components/agent-badge";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, ErrorState, Loading, Scroll } from "@/components/screen";
 import { Txt } from "@/components/text";
 import { Touch } from "@/components/ui";
+import { isAgentRole } from "@/lib/agent";
 import { userMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import type { Workspace } from "@/lib/api/types";
@@ -62,6 +64,7 @@ export function ActivityTab({ workspace }: { workspace: Workspace }) {
                 t("mobile:activity.someone");
               const ticket = ticketId(a.projectSlug, a.taskNumber);
               const isComment = a.type === "comment";
+              const isAgent = isAgentRole(a.userRole);
               const sentence = isComment
                 ? t("mobile:activity.commentedOn", {
                     target: ticket || a.taskTitle,
@@ -100,16 +103,28 @@ export function ActivityTab({ workspace }: { workspace: Workspace }) {
                     }}
                   >
                     <View style={{ flexDirection: "row", gap: 8 }}>
-                      <Txt
-                        variant="bodySm"
-                        tone="body"
-                        style={{ flex: 1, lineHeight: 20 }}
-                      >
-                        <Txt variant="bodySm" weight="semibold">
-                          {name}
-                        </Txt>{" "}
-                        {sentence}
-                      </Txt>
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: 6,
+                          }}
+                        >
+                          <Txt variant="bodySm" weight="semibold">
+                            {name}
+                          </Txt>
+                          {isAgent ? <AgentBadge compact /> : null}
+                          <Txt
+                            variant="bodySm"
+                            tone="body"
+                            style={{ lineHeight: 20 }}
+                          >
+                            {sentence}
+                          </Txt>
+                        </View>
+                      </View>
                       <Txt
                         variant="caption"
                         tone="faint"

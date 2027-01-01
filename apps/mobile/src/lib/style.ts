@@ -153,6 +153,9 @@ export const ROLE_HINTS: Record<string, string> = {
   get member() {
     return i18n.t("mobile:meta.roleHint.member");
   },
+  get agent() {
+    return i18n.t("mobile:meta.roleHint.agent");
+  },
   get viewer() {
     return i18n.t("mobile:meta.roleHint.viewer");
   },
@@ -166,6 +169,8 @@ function singleRoleLabel(role: string): string {
       return i18n.t("mobile:meta.role.admin");
     case "member":
       return i18n.t("mobile:meta.role.member");
+    case "agent":
+      return i18n.t("mobile:meta.role.agent");
     case "viewer":
       return i18n.t("mobile:meta.role.viewer");
     default:

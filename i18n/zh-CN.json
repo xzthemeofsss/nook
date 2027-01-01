@@ -4908,7 +4908,7 @@
 				"delivery": "通知渠道和事件",
 				"deliveryHint": "邮件、ntfy、Gotify、Webhook",
 				"invitations": "邀请",
-				"permissionDenied": "请先在系统设置中允许 Kaneo 发送通知。",
+				"permissionDenied": "请先在系统设置中允许 Nook 发送通知。",
 				"phone": "手机通知",
 				"phoneHint": "大约每 15 分钟检查一次",
 				"title": "通知"
@@ -5234,12 +5234,14 @@
 			},
 			"role": {
 				"admin": "管理员",
+				"agent": "Agent",
 				"member": "成员",
 				"owner": "所有者",
 				"viewer": "访客"
 			},
 			"roleHint": {
 				"admin": "还可以管理成员和设置",
+				"agent": "可读取项目并更新任务的自动化 Agent",
 				"member": "可以创建和编辑任务",
 				"owner": "拥有全部权限，包括删除工作区",
 				"viewer": "可以查看项目和任务"
@@ -5499,7 +5501,7 @@
 			"email": "邮箱",
 			"emailCode": "通过邮件获取登录验证码",
 			"invalidClient": "此服务器不允许设备登录。请让管理员在 DEVICE_AUTH_CLIENT_IDS 中添加“kaneo-cli”，或使用密码或 API 密钥登录。",
-			"newToKaneo": "初次使用 Kaneo？",
+			"newToKaneo": "初次使用 Nook？",
 			"noPassword": "无需密码",
 			"or": "或",
 			"password": "密码",
@@ -5507,13 +5509,13 @@
 			"selfHosted": "自托管",
 			"sendTo": "发送至 {{email}}",
 			"serverAddress": "服务器地址",
-			"serverAddressHint": "请输入 Kaneo 的 HTTPS 地址。如果 API 在其他主机上运行，请输入 API 的 HTTPS 地址。",
+			"serverAddressHint": "请输入 Nook 的 HTTPS 地址。如果 API 在其他主机上运行，请输入 API 的 HTTPS 地址。",
 			"signIn": "登录",
 			"signUp": {
 				"name": "姓名",
 				"passwordHint": "至少 8 个字符"
 			},
-			"tagline": "简单的项目管理。连接 Kaneo Cloud 或你自己的实例。",
+			"tagline": "简洁高效的项目管理。连接你的 Nook 实例或 Kaneo Cloud。",
 			"togglePassword": "切换密码显示",
 			"useApiKey": "使用 API 密钥",
 			"unlock": {
@@ -5552,6 +5554,36 @@
 				"titleLabel": "标题",
 				"url": "URL",
 				"openFailed": "无法打开此链接。"
+			},
+			"t3Code": {
+				"changeStatus": "线程状态",
+				"copyThreadLink": "复制线程链接",
+				"desktopLinkCopied": "当前设备未安装 T3 Code，已复制线程链接。",
+				"empty": "暂无关联线程",
+				"openThread": "打开线程",
+				"statusSynced": "任务状态已同步到 {{status}}",
+				"statusUpdated": "线程状态已更新",
+				"statuses": {
+					"cancelled": "已取消",
+					"completed": "单轮完成",
+					"failed": "失败",
+					"idle": "空闲",
+					"interrupted": "已中断",
+					"preparing": "准备中",
+					"queued": "排队中",
+					"rolled_back": "已回滚",
+					"running": "运行中",
+					"settled": "已 Settle",
+					"starting": "启动中",
+					"waiting": "等待中"
+				},
+				"threadLinkCopied": "已复制线程链接",
+				"title": "T3 Code",
+				"unlink": "取消关联",
+				"unlinkConfirm": "取消关联",
+				"unlinkMessage": "从当前任务移除 {{thread}}。",
+				"unlinkTitle": "取消关联 T3 Code 线程？",
+				"unlinked": "已取消关联线程"
 			},
 			"menu": {
 				"delete": "删除任务",
@@ -5742,7 +5774,7 @@
 			"title": "工作区"
 		},
 		"permissions": {
-			"photos": "Kaneo 使用你的照片为任务和评论添加图片，以及设置你的头像。"
+			"photos": "Nook 使用你的照片为任务和评论添加图片，以及设置你的头像。"
 		}
 	}
 }

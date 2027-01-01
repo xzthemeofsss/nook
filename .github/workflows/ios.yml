@@ -1,0 +1,217 @@
+name: iOS App
+
+# Pull requests verify the Nook iOS Simulator build. Signed IPA builds require a
+# manual run from main and the ios-release environment's signing secrets.
+
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "packages/editor/**"
+      - "packages/typescript-config/**"
+      - "i18n/**"
+      - "scripts/mobile/ios-build.sh"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "patches/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  simulator-app:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - &setup_pnpm
+        name: Setup pnpm
+        uses: pnpm/action-setup@73e49b6ed30ce59336e9252425796cfcfac155f8 # v6.1.1
+
+      - &setup_node
+        name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.14.1
+          cache: ${{ github.event_name == 'pull_request' && 'pnpm' || '' }}
+
+      - &install
+        name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - &checks
+        name: Run mobile checks
+        run: |
+          pnpm --filter @kaneo/editor build
+          pnpm --filter @kaneo/mobile typecheck
+          pnpm --filter @kaneo/mobile test
+          pnpm --filter @kaneo/mobile lint
+
+      - &prebuild
+        name: Generate the iOS project
+        run: pnpm --filter @kaneo/mobile exec expo prebuild --platform ios --clean --no-install
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/mobile/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: ios-pods-${{ hashFiles('apps/mobile/ios/Podfile.lock', 'apps/mobile/ios/Podfile') }}
+          restore-keys: |
+            ios-pods-
+
+      - &pod_install
+        name: Install CocoaPods
+        working-directory: apps/mobile/ios
+        run: pod install --deployment || pod install
+
+      - name: Build unsigned Simulator app
+        run: |
+          xcodebuild \
+            -workspace apps/mobile/ios/Nook.xcworkspace \
+            -scheme Nook \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -derivedDataPath apps/mobile/ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package Simulator artifact
+        working-directory: apps/mobile
+        run: |
+          version=$(node -p 'require("./app.json").expo.version')
+          short=$(git rev-parse --short HEAD)
+          name="nook-ios-${version}-${short}-simulator"
+          ditto -c -k --sequesterRsrc --keepParent \
+            ios/build/Build/Products/Release-iphonesimulator/Nook.app \
+            "$RUNNER_TEMP/$name.app.zip"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+        id: artifact
+
+      - name: Upload Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.artifact.outputs.name }}.app.zip
+          retention-days: 14
+
+  release-ipa:
+    if: github.event_name == 'workflow_dispatch'
+    environment: ios-release
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Require a reviewed release source
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Signed iOS release builds require a manual dispatch from main."
+            exit 1
+          fi
+
+      - *checkout
+      - *setup_pnpm
+      - *setup_node
+      - *install
+      - *checks
+      - *prebuild
+      - *pod_install
+
+      - name: Configure Apple signing credentials
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          if [ -z "$IOS_CERTIFICATE_BASE64" ] || [ -z "$IOS_CERTIFICATE_PASSWORD" ] || [ -z "$IOS_PROVISIONING_PROFILE_BASE64" ] || [ -z "$IOS_TEAM_ID" ]; then
+            echo "::error::Configure IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD, IOS_PROVISIONING_PROFILE_BASE64, and IOS_TEAM_ID in the ios-release environment."
+            exit 1
+          fi
+          KEYCHAIN_PATH="$RUNNER_TEMP/nook-signing.keychain-db"
+          KEYCHAIN_PASS="$(uuidgen)"
+          CERT_PATH="$RUNNER_TEMP/cert.p12"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+
+          echo "$IOS_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          echo "IOS_TEAM_ID=$IOS_TEAM_ID" >> "$GITHUB_ENV"
+
+      - name: Archive and export signed IPA
+        working-directory: apps/mobile
+        run: |
+          version=$(node -p 'require("./app.json").expo.version')
+          short=$(git rev-parse --short HEAD)
+          name="nook-ios-${version}-${short}"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>ad-hoc</string>
+            <key>teamID</key>
+            <string>${IOS_TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>site.neight.nook</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild \
+            -workspace ios/Nook.xcworkspace \
+            -scheme Nook \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Nook.xcarchive" \
+            DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            archive
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$RUNNER_TEMP/Nook.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+
+          mv "$RUNNER_TEMP/export/Nook.ipa" "$RUNNER_TEMP/$name.ipa"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+        id: artifact
+
+      - name: Upload signed IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.artifact.outputs.name }}.ipa
+          retention-days: 30

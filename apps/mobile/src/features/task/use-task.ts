@@ -10,6 +10,8 @@ import type {
   ExternalLink,
   Label,
   Project,
+  T3CodeConnection,
+  T3CodeTaskLink,
   Task,
   TaskRelation,
   TimeEntry,
@@ -30,6 +32,8 @@ export type TaskExtras = {
   timeEntries: TimeEntry[];
   relations: TaskRelation[];
   links: ExternalLink[];
+  t3CodeLinks: T3CodeTaskLink[];
+  t3CodeConnection: T3CodeConnection | null;
   fields: CustomFieldDefinition[];
   fieldValues: CustomFieldValue[];
 };
@@ -65,15 +69,25 @@ export function useTaskExtras(taskId: string, projectId?: string) {
     queryKey: qk.taskExtras(taskId),
     enabled: !!projectId,
     queryFn: async (): Promise<TaskExtras> => {
-      const [activities, timeEntries, relations, links, fields, fieldValues] =
-        await Promise.all([
-          soft(api.activities(taskId), [] as Activity[]),
-          soft(api.timeEntries(taskId), [] as TimeEntry[]),
-          soft(api.relations(taskId), [] as TaskRelation[]),
-          soft(api.externalLinks(taskId), [] as ExternalLink[]),
-          soft(api.customFields(projectId!), [] as CustomFieldDefinition[]),
-          soft(api.taskCustomFieldValues(taskId), [] as CustomFieldValue[]),
-        ]);
+      const [
+        activities,
+        timeEntries,
+        relations,
+        links,
+        t3CodeLinks,
+        t3CodeConnection,
+        fields,
+        fieldValues,
+      ] = await Promise.all([
+        soft(api.activities(taskId), [] as Activity[]),
+        soft(api.timeEntries(taskId), [] as TimeEntry[]),
+        soft(api.relations(taskId), [] as TaskRelation[]),
+        soft(api.externalLinks(taskId), [] as ExternalLink[]),
+        soft(api.taskT3CodeLinks(taskId), [] as T3CodeTaskLink[]),
+        soft(api.t3CodeConnection(projectId!), null),
+        soft(api.customFields(projectId!), [] as CustomFieldDefinition[]),
+        soft(api.taskCustomFieldValues(taskId), [] as CustomFieldValue[]),
+      ]);
       return {
         activities: [...activities].sort((a, b) =>
           a.createdAt.localeCompare(b.createdAt),
@@ -83,6 +97,8 @@ export function useTaskExtras(taskId: string, projectId?: string) {
         ),
         relations,
         links,
+        t3CodeLinks,
+        t3CodeConnection,
         fields: [...fields].sort(
           (a, b) => (a.position ?? 0) - (b.position ?? 0),
         ),

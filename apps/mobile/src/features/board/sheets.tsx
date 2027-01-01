@@ -22,6 +22,7 @@ import {
   Switch,
   Touch,
 } from "@/components/ui";
+import { memberPickerHint } from "@/lib/agent";
 import type { BoardTask, Label, WorkspaceMember } from "@/lib/api/types";
 import { ticketId } from "@/lib/format";
 import {
@@ -470,7 +471,7 @@ export function QuickActionsSheet({
               m.id === currentUserId
                 ? t("mobile:board.memberYou", { name: m.name })
                 : m.name,
-            hint: m.email,
+            hint: memberPickerHint(m, t("mobile:meta.role.agent")),
             leading: <Avatar name={m.name} image={m.image} size={28} />,
           })),
         ]}

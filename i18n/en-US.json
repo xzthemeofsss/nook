@@ -4924,13 +4924,13 @@
 			"uploadFailed": "Upload failed ({{status}})"
 		},
 		"signIn": {
-			"tagline": "Project management that doesn't become the project. Connect to Kaneo Cloud or your own instance.",
+			"tagline": "Fast, focused project management. Connect to your Nook instance or Kaneo Cloud.",
 			"cloud": "Kaneo Cloud",
 			"selfHosted": "Self-hosted",
 			"captcha": "This server requires a browser check for this step. Use “Continue in browser” instead.",
 			"invalidClient": "This server doesn’t allow device sign-in. Ask its admin to add “kaneo-cli” to DEVICE_AUTH_CLIENT_IDS, or sign in with a password or API key.",
 			"serverAddress": "Server address",
-			"serverAddressHint": "Enter the HTTPS address you open Kaneo at. If the API runs on another host, enter its HTTPS address.",
+			"serverAddressHint": "Enter the HTTPS address you open Nook at. If the API runs on another host, enter its HTTPS address.",
 			"connect": "Connect",
 			"recent": "Recent",
 			"change": "Change",
@@ -4945,7 +4945,7 @@
 			"sendTo": "Send to {{email}}",
 			"noPassword": "No password needed",
 			"useApiKey": "Use an API key",
-			"newToKaneo": "New to Kaneo?",
+			"newToKaneo": "New to Nook?",
 			"createAccount": "Create account",
 			"code": {
 				"title": "Sign in with a code",
@@ -5048,6 +5048,36 @@
 				"titleLabel": "Title",
 				"optional": "Optional",
 				"openFailed": "Couldn’t open this link."
+			},
+			"t3Code": {
+				"title": "T3 Code",
+				"empty": "No linked threads",
+				"changeStatus": "Thread status",
+				"statusUpdated": "Thread status updated",
+				"statusSynced": "Task status synced to {{status}}",
+				"unlink": "Unlink thread",
+				"unlinkTitle": "Unlink T3 Code thread?",
+				"unlinkMessage": "Remove {{thread}} from this task.",
+				"unlinkConfirm": "Unlink",
+				"unlinked": "Thread unlinked",
+				"copyThreadLink": "Copy thread link",
+				"threadLinkCopied": "Thread link copied",
+				"openThread": "Open thread",
+				"desktopLinkCopied": "T3 Code isn’t installed on this device. Thread link copied.",
+				"statuses": {
+					"idle": "Idle",
+					"preparing": "Preparing",
+					"queued": "Queued",
+					"starting": "Starting",
+					"running": "Running",
+					"waiting": "Waiting",
+					"completed": "Turn finished",
+					"settled": "Settled",
+					"interrupted": "Interrupted",
+					"failed": "Failed",
+					"cancelled": "Cancelled",
+					"rolled_back": "Rolled back"
+				}
 			},
 			"time": {
 				"title": "Time",
@@ -5507,12 +5537,14 @@
 				"owner": "Owner",
 				"admin": "Admin",
 				"member": "Member",
+				"agent": "Agent",
 				"viewer": "Viewer"
 			},
 			"roleHint": {
 				"owner": "Full control, including deleting the workspace",
 				"admin": "Can also manage members and settings",
 				"member": "Can create and edit tasks",
+				"agent": "Automated agent that can read projects and update tasks",
 				"viewer": "Can view projects and tasks"
 			}
 		},
@@ -5534,7 +5566,7 @@
 				"delivery": "Delivery and events",
 				"deliveryHint": "Email, ntfy, Gotify, webhooks",
 				"invitations": "Invitations",
-				"permissionDenied": "Allow notifications for Kaneo in system settings first."
+				"permissionDenied": "Allow notifications for Nook in system settings first."
 			},
 			"connection": {
 				"title": "Connection",
@@ -5744,7 +5776,7 @@
 			}
 		},
 		"permissions": {
-			"photos": "Kaneo uses your photos to attach images to tasks and comments, and for your profile photo."
+			"photos": "Nook uses your photos to attach images to tasks and comments, and for your profile photo."
 		}
 	}
 }

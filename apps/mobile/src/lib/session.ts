@@ -38,9 +38,19 @@ const defaultPrefs: AppPreferences = {
   backgroundNotifications: true,
 };
 
-type State = { ready: boolean; session: Session | null; prefs: AppPreferences };
+type State = {
+  ready: boolean;
+  session: Session | null;
+  prefs: AppPreferences;
+  signedOutManually: boolean;
+};
 
-let state: State = { ready: false, session: null, prefs: defaultPrefs };
+let state: State = {
+  ready: false,
+  session: null,
+  prefs: defaultPrefs,
+  signedOutManually: false,
+};
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>) {
@@ -97,7 +107,7 @@ export const sessionStore = {
       lastServerUrl: session.serverUrl,
       recentServers: recent,
     });
-    set({ session });
+    set({ session, signedOutManually: false });
   },
 
   async updateUser(name: string, email: string) {
@@ -108,7 +118,7 @@ export const sessionStore = {
   async clear() {
     await secure.remove(SESSION_KEY);
     await this.updatePrefs({ lastWorkspaceId: null });
-    set({ session: null });
+    set({ session: null, signedOutManually: true });
   },
 
   async updatePrefs(patch: Partial<AppPreferences>) {
